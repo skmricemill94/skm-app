@@ -22,8 +22,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans Tamil',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 .num,.stat b,.amt,.sum b,.prod span{font-family:Manrope,'Noto Sans Tamil',sans-serif;font-variant-numeric:tabular-nums}
-header{background:#0E3B2B;color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;border-bottom:2px solid #B8913A}
-header .logo{width:44px;height:44px;border-radius:50%;background:#0E3B2B;color:#E9D49A;display:grid;place-items:center;font:800 13px Manrope,sans-serif;letter-spacing:.5px;flex:none;box-shadow:0 0 0 2px #B8913A,0 0 0 4px rgba(184,145,58,.25)}
+header{background:linear-gradient(90deg,#0E3B2B 30%,rgba(14,59,43,.15) 75%),url(header-bg.svg) right center/cover no-repeat,#0E3B2B;color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;border-bottom:2px solid #B8913A}
+header .logo{width:48px;height:48px;border-radius:50%;flex:none;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
 header b{display:block;font-size:14.5px;line-height:1.3;font-weight:700}header small{color:#CFE0D6;font-size:12px}
 header .dt{margin-left:auto;text-align:right;font-size:12px;color:#E9D49A;white-space:nowrap}
 main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-direction:column;gap:12px}
@@ -86,7 +86,7 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 .b-wm-full{top:0!important;left:0!important;width:100%!important;height:100%!important;opacity:.07!important}
 .b-wm{position:absolute;z-index:0;left:4%;width:92%;top:30%;height:56%;opacity:.15;pointer-events:none}
 .b-top{display:flex;align-items:center;gap:12px;background:#0E3B2B;color:#fff;margin:calc(-1*var(--py)) calc(-1*var(--px)) 0;padding:16px var(--px);border-bottom:3px solid #B8913A}
-.b-logo{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none;color:#E9D49A;font:800 13px Manrope,sans-serif;box-shadow:0 0 0 2px #B8913A}
+.b-logo{width:58px;height:58px;border-radius:50%;flex:none;display:block}
 .b-mill{display:flex;flex-direction:column;flex:1}.b-mill b{font-size:16px;color:#F1E3B5;line-height:1.3}.b-mill span{font-size:10.5px;color:#CFE0D6}
 .b-doc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.b-doc b{font:800 13px Manrope,sans-serif;white-space:nowrap}.b-doc span{font-size:10.5px;color:#CFE0D6}
 .b-kind{background:#B8913A;color:#0E3B2B!important;font-weight:700;font-size:11px!important;padding:2px 10px;border-radius:10px}
@@ -111,7 +111,7 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 </style>
 </head>
 <body>
-<header><div class="logo">SKM</div><div><b id="millName">ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை</b><small id="pageTitle">முகப்பு</small></div><div class="dt"><span id="hdDate"></span><br><small id="syncDot" style="font-size:11px"></small></div></header>
+<header><img class="logo" src="logo.svg" alt="SKM"><div><b id="millName">ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை</b><small id="pageTitle">முகப்பு</small></div><div class="dt"><span id="hdDate"></span><br><small id="syncDot" style="font-size:11px"></small></div></header>
 <main id="app"></main>
 <nav id="nav">
 <a href="#home" data-t="home" data-ic="home">முகப்பு</a><a href="#ops" data-t="ops" data-ic="paddy">அவியல்</a><a href="#sales" data-t="sales" data-ic="cart">விற்பனை</a><a href="#acc" data-t="acc" data-ic="wallet">கணக்கு</a><a href="#more" data-t="more" data-ic="grid">மேலும்</a>
@@ -392,7 +392,7 @@ function billHTML(d) {
   }
   const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div><div><small>நெல் தரம்</small><b>${d.quality === 'bad' ? 'குறைபாடு · ' + esc((d.defList || []).join(', ')) : 'தரமானது'}</b></div>${d.driver || d.vehicle ? `<div><small>டிரைவர் / வண்டி</small><b>${esc([d.driver, d.vehicle].filter(Boolean).join(' · '))}</b></div>` : ''}` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
   return `<div class="bill">${billBgSVG(s)}
-  <div class="b-top"><div class="b-logo">SKM</div><div class="b-mill"><b>${esc(s.millName)}</b><span>${esc([s.place, s.address].filter(Boolean).join(', '))}</span><span>போன்: ${esc(s.phone)}</span></div>
+  <div class="b-top"><img class="b-logo" src="logo.svg" alt="SKM"><div class="b-mill"><b>${esc(s.millName)}</b><span>${esc([s.place, s.address].filter(Boolean).join(', '))}</span><span>போன்: ${esc(s.phone)}</span></div>
    <div class="b-doc"><span class="b-kind">${title}</span><b>${esc(d.no)}</b><span>${dmy(d.date)}</span></div></div>
   <div class="b-party"><div><small>வாடிக்கையாளர்</small><b class="b-name">${esc(d.name || 'நேரடி வாடிக்கையாளர்')}</b><span>${esc([d.town, d.phone].filter(Boolean).join(' · '))}</span></div><div class="b-q">${q}</div></div>
   ${table}
