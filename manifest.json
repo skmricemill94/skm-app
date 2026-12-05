@@ -1,0 +1,17 @@
+{
+  "name": "SKM அரிசி ஆலை பில்",
+  "short_name": "SKM பில்",
+  "description": "ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை - பில் மற்றும் கணக்கு",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF1EC",
+  "theme_color": "#0E3B2B",
+  "lang": "ta",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
