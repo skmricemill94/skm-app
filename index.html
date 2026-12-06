@@ -108,6 +108,7 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 #print{display:none}
 @media print{@page{size:A5 portrait;margin:0}html,body{background:#fff}header,main,nav,.toast,.modal{display:none!important}#print{display:block}#print .bill{--py:9mm;--px:10mm;max-width:none;width:148mm;height:210mm;min-height:0;overflow:hidden;border-radius:0;box-shadow:none;font-size:10pt}}
 @media(prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}main>*{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
+.sug{display:flex;flex-direction:column;gap:6px}.sugi{display:block;width:100%;text-align:left;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.sugi:active{background:var(--gbg)}
 </style>
 </head>
 <body>
@@ -293,15 +294,93 @@ const nextNo = (t, prefix, date) => {
   const f = fy(date); const n = DB.all(t).filter(x => x.no && x.no.endsWith('/' + f) && x.no.startsWith(prefix)).length + 1;
   return prefix + String(n).padStart(6, '0') + '/' + f;
 };
-const findCustomer = en => { const k = String(en || '').trim().toLowerCase(); return k ? DB.all('customers').find(x => (x.nameEn || '').toLowerCase() === k || x.name.toLowerCase() === k) : null; };
-function rememberCustomer(r) {
-  if (!r.name) return;
-  const c = findCustomer(r.nameEn || r.name);
-  const v = { name: r.name, nameEn: r.nameEn || '', town: r.town || '', townEn: r.townEn || '', phone: r.phone || '' };
-  if (c) DB.put('customers', Object.assign(c, { name: v.name, nameEn: v.nameEn || c.nameEn, town: v.town || c.town, townEn: v.townEn || c.townEn, phone: v.phone || c.phone }));
-  else DB.put('customers', Object.assign({ id: uid() }, v));
+/* ---------- customers: one record per person (same name in another town = another person) ---------- */
+const ckey = n => { let t = String(n || '').toLowerCase().split(/[\s.]+/).filter(w => w.length > 1).join('').replace(/[^a-z஀-௿]/g, '');
+  [['sh', 's'], ['ee', 'i'], ['w', 'v'], ['th', 't'], ['dh', 'd'], ['aa', 'a'], ['oo', 'u'], ['y', 'i']].forEach(([a, b]) => { t = t.split(a).join(b); });
+  return t.replace(/(.)\1+/g, '$1'); };
+const digits = v => String(v || '').replace(/\D/g, '');
+const sameTown = (c, r) => { const a = (c.townEn || '').toLowerCase().replace(/[\s.]/g, ''), b = (r.townEn || '').toLowerCase().replace(/[\s.]/g, '');
+  return (!!a && a === b) || (!!c.town && c.town === r.town); };
+function custMatches(q, max, townQ) {
+  q = String(q || '').trim(); if (!q) return [];
+  if (!townQ && /\s/.test(q) && !/^[\d\s]+$/.test(q)) { const ws = q.split(/\s+/); const t = ws.pop(); const r = custMatches(ws.join(' '), 400, t); if (r.length) return r.slice(0, max || 8); }
+  const d = digits(q), all = DB.all('customers');
+  let hits;
+  if (d.length >= 4 && d.length === q.replace(/\s/g, '').length) hits = all.filter(c => digits(c.phone).includes(d));
+  else {
+    const ql = q.toLowerCase(), k = ckey(q);
+    hits = all.map(c => { const en = (c.nameEn || '').toLowerCase(), ck = ckey(c.nameEn || c.name);
+      const sc = en.startsWith(ql) || c.name.startsWith(q) ? 3 : (k && ck.startsWith(k)) ? 2 : (en.includes(ql) || c.name.includes(q) || (k.length > 2 && ck.includes(k))) ? 1 : 0;
+      return [sc, c]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0] || (a[1].name.length - b[1].name.length)).map(x => x[1]);
+  }
+  if (townQ) { const tq = String(townQ).toLowerCase().replace(/[\s.]/g, ''); hits = hits.filter(c => (c.townEn || '').toLowerCase().replace(/[\s.]/g, '').startsWith(tq) || (c.town || '').startsWith(townQ)); }
+  return hits.slice(0, max || 8);
 }
-const customerList = () => `<datalist id="custs">${DB.all('customers').map(c => `<option value="${esc(c.nameEn || c.name)}">${esc(c.name + (c.town ? ' · ' + c.town : ''))}</option>`).join('')}</datalist>`;
+/* known towns (from the customer list) so a typed town gets the same Tamil spelling */
+function knownTowns() { const m = new Map(); DB.all('customers').forEach(c => { if (c.townEn && c.town) { const k = c.townEn.toLowerCase().replace(/[\s.]/g, ''); if (!m.has(k)) m.set(k, { en: c.townEn, ta: c.town, n: 0 }); m.get(k).n++; } }); return m; }
+function townSuggest(obj) {
+  const box = $('#townSug'); if (!box) return;
+  const v = String(obj.town || '').toLowerCase().replace(/[\s.]/g, ''); if (v.length < 2) { box.innerHTML = ''; return; }
+  const kt = knownTowns(), exact = kt.get(v);
+  if (exact && !obj.townFix) { obj.townTa = exact.ta; const t = $('#ta_town'); if (t) t.value = exact.ta; }
+  const list = [...kt.values()].filter(t => t.en.toLowerCase().replace(/[\s.]/g, '').startsWith(v) && t.en.toLowerCase().replace(/[\s.]/g, '') !== v).sort((a, b) => b.n - a.n).slice(0, 6);
+  box.innerHTML = (list.length ? '<small class="muted" style="width:100%">நம் பட்டியலில் உள்ள ஊர்கள், தொட்டுத் தேர்ந்தெடுங்கள்:</small>' : '') + list.map(t => `<button class="chip" data-town="${esc(t.en)}|${esc(t.ta)}">${esc(t.ta)}</button>`).join('');
+  box.onclick = e => { const b = e.target.closest('[data-town]'); if (!b) return; const [en, ta] = b.dataset.town.split('|'); obj.town = en; obj.townTa = ta; obj.townFix = false; $('#en_town').value = en; $('#ta_town').value = ta; box.innerHTML = ''; if (obj._custTownChanged) obj._custTownChanged(); };
+}
+const custLine = c => `<b>${esc(c.name)}</b> · ${esc(c.town || 'ஊர் இல்லை')}${c.phone ? ' · ' + esc(c.phone) : ''}`;
+/* picker: phone first, then name; shows "name · town · phone" suggestions, tap to fill */
+function bindCustPicker(obj, phoneSel) {
+  const box = $('#custSug'), badge = $('#custBadge'), ph = $(phoneSel); if (!box) return;
+  const showBadge = () => { const c = obj.custId && DB.get('customers', obj.custId);
+    badge.innerHTML = c ? `<div class="between" style="background:var(--gbg);border-radius:10px;padding:8px 10px"><span>✓ பழைய வாடிக்கையாளர்: ${custLine(c)}</span><button class="btn sm o" data-act="custClear" style="flex:none">மாற்று</button></div>` : ''; };
+  const show = list => { box.innerHTML = list.length ? '<small class="muted">இவர்களில் ஒருவரா? தொடுங்கள் (இல்லையென்றால் புதியவராக எழுதுங்கள்)</small>' + list.map(c => `<button class="sugi" data-pickc="${esc(c.id)}">${custLine(c)}</button>`).join('') : ''; };
+  const pick = c => {
+    obj.custId = c.id; obj.name = c.nameEn || ''; obj.nameTa = c.name; obj.nameFix = false; obj.phone = c.phone || '';
+    const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+    set('#en_name', obj.name); set('#ta_name', obj.nameTa); if (ph) ph.value = obj.phone;
+    if ($('#en_town')) { obj.town = c.townEn || ''; obj.townTa = c.town || ''; obj.townFix = false; set('#en_town', obj.town); set('#ta_town', obj.townTa); }
+    const ab = $('#alt_name'); if (ab) ab.innerHTML = '';
+    box.innerHTML = ''; showBadge();
+  };
+  box.onclick = e => { const b = e.target.closest('[data-pickc]'); if (!b) return; const c = DB.get('customers', b.dataset.pickc); if (c) pick(c); };
+  obj._custNameChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } show(obj.name.trim().length >= 2 ? custMatches(obj.name, 8, obj.town && $('#en_town') ? obj.town : '') : []); };
+  obj._custTownChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } if (obj.name.trim().length >= 2) show(custMatches(obj.name, 8, obj.town)); };
+  if (ph) ph.oninput = () => {
+    obj.phone = ph.value; const d = digits(ph.value);
+    if (obj.custId) { const c = DB.get('customers', obj.custId); if (!c || digits(c.phone) !== d) { obj.custId = ''; showBadge(); } }
+    if (d.length < 4) return show([]);
+    const list = custMatches(d);
+    if (d.length === 10) { const exact = list.filter(c => digits(c.phone) === d); if (exact.length === 1 && !obj.name.trim()) return pick(exact[0]); if (exact.length) return show(exact); }
+    show(list);
+  };
+  showBadge();
+}
+/* before saving a bill: find the customer, or ask when someone with the same name (same town) or same phone already exists */
+function resolveCustomer(r, opts, done) {
+  const all = DB.all('customers');
+  const upd = c => { DB.put('customers', Object.assign(c, { phone: c.phone || r.phone || '' })); done(c.id); };
+  if (r.custId) { const c = DB.get('customers', r.custId); if (c) return upd(c); }
+  if (!r.name) return done('');
+  const k = ckey(r.nameEn || r.name), d = digits(r.phone);
+  const byName = all.filter(c => (ckey(c.nameEn || c.name) === k || c.name === r.name) && (r.town ? sameTown(c, r) : true));
+  const byPhone = d.length >= 10 ? all.filter(c => digits(c.phone) === d && !byName.includes(c)) : [];
+  const cands = byName.concat(byPhone).slice(0, 6);
+  const create = () => {
+    if (opts && opts.needTown && !r.town && !d) { toast('புதிய வாடிக்கையாளர்: ஊர் அல்லது போன் கொடுங்கள்'); return done(null); }
+    const c = { id: uid(), name: r.name, nameEn: r.nameEn || '', town: r.town || '', townEn: r.townEn || '', phone: r.phone || '' };
+    DB.put('customers', c); done(c.id);
+  };
+  if (!cands.length) return create();
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><b>${r.town ? 'இதே பெயரில், இதே ஊரில்' : 'இதே பெயரில்'}${byPhone.length ? ' / இதே போனில்' : ''} ஏற்கனவே உள்ளவர்கள். இவர்களில் ஒருவரா?</b>
+    ${cands.map(c => `<button class="sugi" data-same="${esc(c.id)}">${custLine(c)}</button>`).join('')}
+    <button class="btn" data-same="new">இல்லை, இவர் புதிய வாடிக்கையாளர்</button><button class="btn o" data-same="cancel">திரும்பிப் போ</button></div>`;
+  m.onclick = e => { const b = e.target.closest('[data-same]'); if (!b) return; const v = b.dataset.same; m.remove();
+    if (v === 'cancel') return done(null); if (v === 'new') return create(); const c = DB.get('customers', v); if (c) upd(c); else create(); };
+  document.body.appendChild(m);
+}
+function rememberCustomer(r) { resolveCustomer(r, {}, () => {}); }
+const custBox = () => `<div id="custBadge"></div><div id="custSug" class="sug"></div>`;
 
 /* ---------- bill ---------- */
 /* farmer watermark for the bill: drawn here, no outside image */
@@ -508,10 +587,10 @@ function viewOpForm() {
   const s = DB.settings(), d = draft, c = calcOp(d, s);
   setTitle(d.id ? 'திருத்து ' + d.no : d.kind === 'parboil' ? 'புதிய அவியல்' : 'புதிய மாற்று');
   const types = s.paddyTypes.split(',').map(x => x.trim()).filter(Boolean);
-  app.innerHTML = `<div class="card">${customerList()}
-   ${taField('name', 'வாடிக்கையாளர் பெயர்', d.name, d.nameTa, 'list="custs" placeholder="உ.ம். rajesh kannan"')}
-   ${taField('town', 'ஊர்', d.town, d.townTa, 'placeholder="உ.ம். vaniyakkudi"')}
-   <label>போன்<input id="f_phone" value="${esc(d.phone)}" inputmode="numeric"></label>
+  app.innerHTML = `<div class="card"><label>போன் (அடித்ததும் பழைய வாடிக்கையாளர் தானாக வருவார்)<input id="f_phone" value="${esc(d.phone)}" inputmode="numeric" autocomplete="off"></label>
+   ${taField('name', 'வாடிக்கையாளர் பெயர்', d.name, d.nameTa, 'placeholder="உ.ம். rajesh kannan"')}
+   ${custBox()}
+   ${taField('town', 'ஊர்', d.town, d.townTa, 'placeholder="உ.ம். vaniyakkudi"')}<div class="chips" id="townSug" style="gap:6px"></div>
    <label>தேதி<input id="f_date" type="date" value="${esc(d.date)}"></label>
    <span class="muted">நெல் வகை</span><div class="chips">${types.map(t => `<button class="chip ${d.paddy === t ? 'on' : ''}" data-paddy="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
   <div class="card"><b>நெல் கொண்டு வந்த வண்டி / டிரைவர்</b><datalist id="drivers">${DB.all('drivers').map(x => `<option value="${esc(x.nameEn || x.name)}">${esc(x.name + (x.vehicle ? ' · ' + x.vehicle : ''))}</option>`).join('')}</datalist>
@@ -533,9 +612,10 @@ function viewOpForm() {
   <label>குறிப்பு<textarea id="f_rem">${esc(d.remarks)}</textarea></label>
   <button class="btn" data-act="saveOp">சேமி</button><button class="btn o" data-act="back">ரத்து</button>`;
   const bind = (id, k) => { const el = $(id); if (el) el.oninput = () => { d[k] = el.value; }; };
-  bindTa(d, ['name', 'town', 'driver'], k => { if (k === 'name') fillCustomer(); if (k === 'driver') fillDriver(); });
+  bindTa(d, ['name', 'town', 'driver'], k => { if (k === 'name') d._custNameChanged(); if (k === 'town') { townSuggest(d); d._custTownChanged(); } if (k === 'driver') fillDriver(); });
+  bindCustPicker(d, '#f_phone');
   bind('#f_veh', 'vehicle');
-  bind('#f_phone', 'phone'); bind('#f_date', 'date'); bind('#f_recv', 'received'); bind('#f_rem', 'remarks');
+  bind('#f_date', 'date'); bind('#f_recv', 'received'); bind('#f_rem', 'remarks');
   app.querySelectorAll('[data-rb],[data-rk]').forEach(el => el.oninput = () => {
     const i = +(el.dataset.rb ?? el.dataset.rk); d.rows[i][el.dataset.rb !== undefined ? 'bags' : 'kg'] = el.value;
     $('#sumBox').innerHTML = sumHTML(d, calcOp(d, s), s);
@@ -554,12 +634,6 @@ function fillDriver() {
   const c = findDriver(draft.driver); if (!c) return;
   draft.driverTa = c.name; draft.driverFix = c.name !== toTa(draft.driver); $('#ta_driver').value = c.name;
   if (!draft.vehicle && c.vehicle) { draft.vehicle = c.vehicle; $('#f_veh').value = c.vehicle; }
-}
-function fillCustomer() {
-  const c = findCustomer(draft.name); if (!c) return;
-  draft.nameTa = c.name; draft.nameFix = c.name !== toTa(draft.name); $('#ta_name').value = c.name;
-  if (!draft.town) { draft.town = c.townEn || ''; draft.townTa = c.town || ''; draft.townFix = !!c.town && c.town !== toTa(draft.town); $('#en_town').value = draft.town; $('#ta_town').value = draft.townTa; }
-  if (!draft.phone) { draft.phone = c.phone || ''; $('#f_phone').value = draft.phone; }
 }
 const defectNames = (s, key) => String(s[key || 'defects'] || '').split(',').map(x => x.trim()).filter(Boolean);
 const otherOpen = (d, s) => !!d.otherOpen || Object.keys(d.defects || {}).some(k => d.defects[k].on && (k.startsWith('c:') || defectNames(s, 'defectsOther').includes(k)));
@@ -588,14 +662,18 @@ function saveOp() {
   const old = d.id ? DB.get('ops', d.id) : null;
   const rec = Object.assign({}, old || {}, {
     id: d.id || uid(), kind: d.kind, no: old ? old.no : nextNo('ops', d.kind === 'parboil' ? 'PB' : 'EX', d.date), date: d.date,
-    name: (d.nameTa || d.name).trim(), nameEn: d.name.trim(), town: (d.townTa || d.town).trim(), townEn: d.town.trim(), phone: d.phone.trim(), driver: (d.driverTa || d.driver || '').trim(), driverEn: (d.driver || '').trim(), vehicle: (d.vehicle || '').trim().toUpperCase(), paddy: d.paddy, rows: d.rows.filter(r => num(r.kg) > 0),
+    custId: d.custId || '', name: (d.nameTa || d.name).trim(), nameEn: d.name.trim(), town: (d.townTa || d.town).trim(), townEn: d.town.trim(), phone: d.phone.trim(), driver: (d.driverTa || d.driver || '').trim(), driverEn: (d.driver || '').trim(), vehicle: (d.vehicle || '').trim().toUpperCase(), paddy: d.paddy, rows: d.rows.filter(r => num(r.kg) > 0),
     remarks: d.remarks.trim(), defects: d.quality === 'bad' ? JSON.parse(JSON.stringify(d.defects || {})) : {}, rate: s.rate, mootaiKg: s.mootaiKg, status: old ? old.status : 'active', created: old ? old.created : Date.now()
   }, c);
   if (!old) rec.payments = num(d.received) > 0 ? [{ amt: num(d.received), date: d.date }] : [];
   if (d.nameFix) learnTa(d.name, d.nameTa); if (d.townFix) learnTa(d.town, d.townTa); if (d.driverFix) learnTa(d.driver, d.driverTa);
   if (rec.driver) { const dv = findDriver(rec.driverEn || rec.driver); DB.put('drivers', Object.assign(dv || { id: uid() }, { name: rec.driver, nameEn: rec.driverEn || (dv && dv.nameEn) || '', vehicle: rec.vehicle || (dv && dv.vehicle) || '' })); }
-  DB.put('ops', rec); rememberCustomer(rec);
-  draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no);
+  resolveCustomer(rec, { needTown: true }, cid => {
+    if (cid === null) return;
+    rec.custId = cid || '';
+    DB.put('ops', rec);
+    draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no);
+  });
 }
 
 function viewDoc() {
@@ -678,7 +756,7 @@ function viewSaleForm() {
   if (ws) h += `<div class="card"><b>வியாபாரி</b><div class="chips">${DB.all('traders').map(x => `<button class="chip ${cart.traderId === x.id ? 'on' : ''}" data-tr="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="saleNewTr" style="border-style:dashed">+ புதிய வியாபாரி</button></div>
     ${cart.newTr ? `<div class="card" style="box-shadow:none;border:1px solid var(--line)">${taField('trn', 'புதிய வியாபாரி பெயர்', cart.newTr.trn || '', cart.newTr.trnTa || '')}<label>போன் (விருப்பம்)<input id="trn_phone" value="${esc(cart.newTr.phone || '')}" inputmode="numeric"></label>${catPicker(cart.newTr.cats, 'data-ntc')}<div class="row"><button class="btn o sm" data-act="saleNewTrCancel">ரத்து</button><button class="btn sm" data-act="saleNewTrSave">சேர்த்துத் தேர்ந்தெடு</button></div></div>` : ''}
     ${trSel ? `<span class="muted">வாங்கும் பொருட்கள்: ${trCats(trSel).map(catName).join(', ')} · இதுவரை நிலுவை: <b class="${traderBal(trSel.id) > 0 ? 'red' : ''}">${money(traderBal(trSel.id))}</b></span>` : '<span class="muted">வியாபாரியைத் தேர்ந்தெடுங்கள், அல்லது புதியவரைச் சேருங்கள்</span>'}</div>`;
-  else h += `<div class="card">${customerList()}${taField('name', 'வாடிக்கையாளர் (விருப்பம்)', cart.name, cart.nameTa, 'list="custs" placeholder="இல்லையென்றால் நேரடி வாடிக்கையாளர்"')}<label>போன்<input id="s_phone" value="${esc(cart.phone)}" inputmode="numeric"></label></div>`;
+  else h += `<div class="card"><label>போன் (விருப்பம்)<input id="s_phone" value="${esc(cart.phone)}" inputmode="numeric" autocomplete="off"></label>${taField('name', 'வாடிக்கையாளர் (விருப்பம்)', cart.name, cart.nameTa, 'placeholder="இல்லையென்றால் நேரடி வாடிக்கையாளர்"')}${custBox()}</div>`;
   if (cats.length) h += `<span class="muted">என்ன விற்கிறோம்?</span><div class="chips">${cats.map(c => `<button class="chip ${cart.cat === c ? 'on' : ''}" data-scat="${c}">${catName(c)}</button>`).join('')}</div>`;
   if (ws && !trSel) {
     /* nothing to sell until a buyer is chosen */
@@ -698,7 +776,7 @@ function viewSaleForm() {
   app.innerHTML = h;
   const b = (id, k, after) => { const el = $(id); if (el) el.oninput = () => { cart[k] = el.value; if (after) after(); }; };
   if (cart.newTr) bindTa(cart.newTr, ['trn']);
-  if (!ws) { bindTa(cart, ['name'], () => { const c = findCustomer(cart.name); if (c) { cart.nameTa = c.name; cart.nameFix = c.name !== toTa(cart.name); $('#ta_name').value = c.name; if (!cart.phone) { cart.phone = c.phone || ''; $('#s_phone').value = cart.phone; } } }); b('#s_phone', 'phone'); }
+  if (!ws) { bindTa(cart, ['name'], () => cart._custNameChanged()); bindCustPicker(cart, '#s_phone'); }
   b('#p_moo', 'pmoo', () => $('#p_tot').textContent = money(num(cart.pmoo) * num(cart.prate))); b('#p_rate', 'prate', () => $('#p_tot').textContent = money(num(cart.pmoo) * num(cart.prate)));
   const wt = () => { const r = $('#w_rate').value; cart.wrate = r; $('#w_tot').textContent = money(num(cart.wqty) * num(r)); };
   b('#w_qty', 'wqty', wt); b('#w_rate', 'wrate', wt);
@@ -733,8 +811,8 @@ function saveSale() {
   const tr = ws ? DB.get('traders', cart.traderId) : null;
   const rec = Object.assign({ id: uid(), kind: 'sale', ws, traderId: ws ? tr.id : '', no: nextNo('sales', 'INV', date), date, name: ws ? tr.name : (cart.nameTa || cart.name).trim(), nameEn: ws ? (tr.nameEn || '') : cart.name.trim(), phone: ws ? (tr.phone || '') : cart.phone.trim(), town: ws ? (tr.town || '') : '', gstPct: s.gstPct, created: Date.now(), payments: paid > 0 ? [{ amt: paid, date }] : [] }, t);
   if (!ws && cart.nameFix) learnTa(cart.name, cart.nameTa);
-  DB.put('sales', rec); if (!ws) rememberCustomer(rec);
-  cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast('பில் போடப்பட்டது: ' + rec.no);
+  const fin = cid => { if (cid === null) return; if (cid) rec.custId = cid; DB.put('sales', rec); cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast('பில் போடப்பட்டது: ' + rec.no); };
+  if (ws || !rec.name) fin(''); else { rec.custId = cart.custId || ''; resolveCustomer(rec, {}, fin); }
 }
 
 let salesQ = '';
@@ -745,7 +823,7 @@ function viewSales() {
   liveSearch('#salesQ', show); show(salesQ);
 }
 
-let moreTab = 'customers', editing = null;
+let moreTab = 'customers', editing = null, custQ = '';
 function viewMore() {
   setTitle('மேலும்');
   const tabs = `<div class="chips">${[['customers', 'வாடிக்கையாளர்'], ['traders', 'வியாபாரிகள்'], ['products', 'பொருட்கள்'], ['settings', 'அமைப்புகள்']].map(t => `<button class="chip ${moreTab === t[0] ? 'on' : ''}" data-mt="${t[0]}">${t[1]}</button>`).join('')}</div>`;
@@ -767,8 +845,15 @@ function viewMore() {
     if (editing && editing.trForm) bindTa(editing, ['name']);
   } else {
     const cs = DB.all('customers');
-    app.innerHTML = tabs + `<button class="btn" data-act="newCust">+ புதிய வாடிக்கையாளர்</button>${editing ? editCustHTML() : ''}${cs.length ? cs.map(c => { const mine = DB.all('ops').concat(DB.all('sales')).filter(x => x.name === c.name); const due = mine.filter(x => x.kind !== 'exchange').reduce((a, x) => a + balOf(x), 0); const rice = mine.filter(x => x.kind !== 'sale' && x.status === 'active').reduce((a, x) => a + (riceBal(x) || 0), 0); return `<button class="item" data-ec="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc([c.town, c.phone].filter(Boolean).join(' · '))}</small></span><span class="amt"><span class="${due > 0 ? 'red' : ''}">${due > 0 ? 'நிலுவை ' + money(due) : ''}</span>${rice > 0 ? `<small>அரிசி மீதம் ${kg(rice)} கி</small>` : ''}</span></button>`; }).join('') : '<div class="card muted">பில் போடும்போது வாடிக்கையாளர் தானாகச் சேர்க்கப்படுவார்.</div>'}`;
-    if (editing) bindTa({ name: editing.nameEn || '', town: editing.townEn || '', nameFix: !!editing.nameEn, townFix: !!editing.townEn }, ['name', 'town']);
+    const bills = DB.all('ops').concat(DB.all('sales')), byC = {};
+    bills.forEach(x => { const k = x.custId || ('n:' + x.name + '|' + (x.town || '')); (byC[k] = byC[k] || []).push(x); });
+    const mineOf = c => (byC[c.id] || []).concat(byC['n:' + c.name + '|' + (c.town || '')] || []);
+    const q = custQ.trim(), list = q ? custMatches(q, 60) : cs.slice().sort((a, b) => (b._u || 0) - (a._u || 0)).slice(0, 40);
+    app.innerHTML = tabs + `<button class="btn" data-act="newCust">+ புதிய வாடிக்கையாளர்</button>${editing ? editCustHTML() : ''}
+      <label>தேடு (பெயர் / போன்) · மொத்தம் ${cs.length} பேர்<input id="custQ" value="${esc(custQ)}" placeholder="உ.ம். murugan அல்லது 98431" autocomplete="off"></label>
+      <div id="custList">${list.length ? list.map(c => { const mine = mineOf(c); const due = mine.filter(x => x.kind !== 'exchange').reduce((a, x) => a + balOf(x), 0); const rice = mine.filter(x => x.kind !== 'sale' && x.status === 'active').reduce((a, x) => a + (riceBal(x) || 0), 0); return `<button class="item" data-ec="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc([c.town, c.phone].filter(Boolean).join(' · '))}${c.old ? ' · பழைய வாடிக்கையாளர் (' + esc(c.old) + ')' : ''}</small></span><span class="amt"><span class="${due > 0 ? 'red' : ''}">${due > 0 ? 'நிலுவை ' + money(due) : ''}</span>${rice > 0 ? `<small>அரிசி மீதம் ${kg(rice)} கி</small>` : ''}</span></button>`; }).join('') : `<div class="card muted">${q ? 'யாரும் இல்லை' : 'பில் போடும்போது வாடிக்கையாளர் தானாகச் சேர்க்கப்படுவார்.'}</div>`}${!q && cs.length > 40 ? '<small class="muted">சமீபத்திய 40 பேர் மட்டும் காட்டப்படுகிறது. மற்றவர்களைத் தேடுங்கள்.</small>' : ''}</div>`;
+    const ci = $('#custQ'); if (ci) { ci.oninput = () => { custQ = ci.value; clearTimeout(ci._t); ci._t = setTimeout(() => { const pos = ci.selectionStart; render(); const n = $('#custQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }; }
+    if (editing) { const eo = { name: editing.nameEn || '', town: editing.townEn || '', nameFix: !!editing.nameEn, townFix: !!editing.townEn }; bindTa(eo, ['name', 'town'], k => { if (k === 'town') townSuggest(eo); }); }
   }
 }
 function editProdHTML() { const p = editing; return `<div class="card"><label>பெயர்<input id="e_name" value="${esc(p.name)}"></label>
@@ -796,7 +881,7 @@ function tradersHTML() {
   return `<button class="btn" data-act="newTrader">+ புதிய வியாபாரி</button>` + ts.map(t => { const b = traderBal(t.id); return `<button class="item" data-act="trOpen" data-tid="${esc(t.id)}"><span class="ki">${icon('users', 22)}</span><span class="mid"><b>${esc(t.name)}</b><small>${esc(trCats(t).map(catName).join(', '))}${t.town || t.phone ? ' · ' + esc([t.town, t.phone].filter(Boolean).join(' · ')) : ''}</small></span><span class="amt ${b > 0 ? 'red' : ''}">${money(b)}<small>நிலுவை</small></span></button>`; }).join('') +
     '<h2>மொத்த விலை வரலாறு</h2>' + WS_CATS.map(c => { const h = wsRateHist(c).slice(0, 6); return `<div class="card"><b>${catName(c)}</b>${h.length ? h.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} ${esc(x.unit)}</small><b class="num">₹${kg(x.rate)} / ${esc(x.unit)}</b></div>`).join('') : '<span class="muted">இன்னும் விற்பனை இல்லை</span>'}</div>`; }).join('');
 }
-function editCustHTML() { const c = editing; return `<div class="card">${taField('name', 'பெயர்', c.nameEn || '', c.name || '')}${taField('town', 'ஊர்', c.townEn || '', c.town || '')}<label>போன்<input id="e_phone" value="${esc(c.phone || '')}" inputmode="numeric"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveCust">சேமி</button></div></div>`; }
+function editCustHTML() { const c = editing; return `<div class="card">${taField('name', 'பெயர்', c.nameEn || '', c.name || '')}${taField('town', 'ஊர்', c.townEn || '', c.town || '')}<div class="chips" id="townSug" style="gap:6px"></div><label>போன்<input id="e_phone" value="${esc(c.phone || '')}" inputmode="numeric"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveCust">சேமி</button></div></div>`; }
 
 /* ---------- கணக்கு: வரவு-செலவு, ஆட்கள், வருகை, சம்பளம் ---------- */
 const EXP = [
@@ -1139,6 +1224,7 @@ app.addEventListener('click', e => {
   if (act === 'addDef') { draft.otherOpen = true; draft.defects = draft.defects || {}; draft.defects['c:' + Date.now().toString(36)] = { on: true, kg: '', label: '' }; render(); const ls = app.querySelectorAll('[data-dl]'); if (ls.length) ls[ls.length - 1].focus(); return; }
   if (act === 'addRow') { draft.rows.push({ bags: '', kg: '' }); render(); const ins = app.querySelectorAll('[data-rb]'); ins[ins.length - 1].focus(); }
   else if (act === 'saveOp') saveOp();
+  else if (act === 'custClear') { const o = draft || cart; if (o) { o.custId = ''; o.name = ''; o.nameTa = ''; o.phone = ''; if ($('#en_town') && draft) { o.town = ''; o.townTa = ''; } render(); } }
   else if (act === 'saveSale') saveSale();
   else if (act === 'addPaddy') { if (num(cart.pmoo) <= 0 || num(cart.prate) <= 0) return toast('மூட்டையும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: 'paddy', name: 'நெல் · ' + cart.pty, unit: 'மூட்டை', price: r2(num(cart.prate)), qty: r2(num(cart.pmoo)) }); cart.pmoo = ''; cart.prate = ''; render(); }
   else if (act === 'addWs') { const rate = num($('#w_rate').value), q = num($('#w_qty').value); if (q <= 0 || rate <= 0) return toast('கிலோவும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: cart.cat, name: catName(cart.cat), unit: 'கிலோ', price: r2(rate), qty: r2(q) }); cart.wqty = ''; cart.wrate = ''; render(); }
@@ -1192,14 +1278,28 @@ app.addEventListener('click', e => {
     const ne = $('#en_name').value.trim(), nt = $('#ta_name').value.trim() || ne, te = $('#en_town').value.trim(), tt = $('#ta_town').value.trim() || te;
     if (!nt) return toast('பெயர் கொடுங்கள்');
     if (nt !== toTa(ne)) learnTa(ne, nt); if (tt !== toTa(te)) learnTa(te, tt);
-    DB.put('customers', Object.assign(editing, { name: nt, nameEn: ne, town: tt, townEn: te, phone: $('#e_phone').value.trim() })); editing = null; render(); toast('சேமிக்கப்பட்டது');
+    const doSave = () => { DB.put('customers', Object.assign(editing, { name: nt, nameEn: ne, town: tt, townEn: te, phone: $('#e_phone').value.trim() })); editing = null; render(); toast('சேமிக்கப்பட்டது'); };
+    const isNew = !DB.get('customers', editing.id), r0 = { name: nt, nameEn: ne, town: tt, townEn: te };
+    const dup = isNew && DB.all('customers').find(c => (ckey(c.nameEn || c.name) === ckey(ne || nt) || c.name === nt) && sameTown(c, r0));
+    if (dup) ask(`${dup.name} · ${dup.town || ''}${dup.phone ? ' · ' + dup.phone : ''} ஏற்கனவே பட்டியலில் உள்ளார். இவர் வேறு நபர் என்றால் மட்டும் சேர்க்கவும்.`, 'வேறு நபர், சேர்', doSave); else doSave();
   }
 });
 document.querySelectorAll('#nav a').forEach(a => { a.innerHTML = icon(a.dataset.ic) + '<span>' + a.textContent + '</span>'; });
 $('#hdDate').textContent = new Date().toLocaleDateString('ta-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); draft = null; cart = null; goTab(a.dataset.t); }));
 fromHash();
-setSyncDot(); syncNow();
+async function importSeed() {
+  /* the old Paddy+ customer list (2025 + 2026), loaded once on every phone; same ids everywhere, edits sync as usual */
+  try {
+    if (store.get('rm_seed', '') === 'v1' || !/^https?:/.test(location.protocol)) return;
+    const r = await fetch('customers-seed.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const list = await r.json(), cur = store.get('rm_customers', []), ids = new Set(cur.map(x => x.id)); let n = 0;
+    list.forEach(c => { if (!ids.has(c.id)) { cur.push(Object.assign({ _u: 1 }, c)); n++; } });
+    store.set('rm_customers', cur); store.set('rm_seed', 'v1');
+    if (n && calmView()) render();
+  } catch (e) {}
+}
+setSyncDot(); importSeed().then(() => syncNow());
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
 }
 </script>
