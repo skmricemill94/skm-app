@@ -137,6 +137,9 @@ const DB = {
   all(t) { return store.get('rm_' + t, []).filter(x => !x._del); },
   raw(t) { return store.get('rm_' + t, []); },
   put(t, obj) { obj._u = Date.now(); const a = DB.raw(t); const i = a.findIndex(x => x.id === obj.id); if (i >= 0) a[i] = obj; else a.unshift(obj); store.set('rm_' + t, a); if (SYNC_TABLES.includes(t)) queue({ t, rec: obj }); return obj; },
+  putMany(t, list) { const now = Date.now(), a = DB.raw(t), idx = new Map(a.map((x, i) => [x.id, i])), q = store.get('rm_queue', []);
+    list.forEach((obj, k) => { obj._u = now; const i = idx.get(obj.id); if (i >= 0) a[i] = obj; else { a.push(obj); idx.set(obj.id, a.length - 1); } if (SYNC_TABLES.includes(t)) q.push({ t, rec: obj, qid: now.toString(36) + k.toString(36) + Math.random().toString(36).slice(2, 5) }); });
+    store.set('rm_' + t, a); store.set('rm_queue', q); syncSoon(); },
   del(t, id) { const x = DB.raw(t).find(r => r.id === id); if (x) DB.put(t, Object.assign({}, x, { _del: true })); },
   get(t, id) { return DB.all(t).find(x => x.id === id); },
   settings() { const st = store.get('rm_settings', {}); if (st.defects === 'ஈரப்பதம் அதிகம், கருக்காய், மணல், கரம்பை') delete st.defects; return Object.assign({}, DEFAULT_SETTINGS, st); },
@@ -830,11 +833,17 @@ function viewMore() {
   if (moreTab === 'settings') {
     const s = DB.settings();
     const f = (k, l, type) => `<label>${l}<input data-set="${k}" value="${esc(s[k])}" ${type ? 'inputmode="decimal"' : ''}></label>`;
-    app.innerHTML = tabs + linkCardHTML() + `<div class="card"><b>கட்டணம் & கணக்கு</b>${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${f('paddyTypes', 'நெல் வகைகள் (comma போட்டுப் பிரிக்கவும்)')}</div><div class="card"><b>மாதச் சம்பள விதி</b>${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}</div>
+    app.innerHTML = tabs + linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியலை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div><div class="card"><b>கட்டணம் & கணக்கு</b>${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${f('paddyTypes', 'நெல் வகைகள் (comma போட்டுப் பிரிக்கவும்)')}</div><div class="card"><b>மாதச் சம்பள விதி</b>${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}</div>
     <div class="card"><b>மில் விவரம் (பில்லில் வரும்)</b>${f('millName', 'மில் பெயர்')}${f('place', 'ஊர்')}${f('address', 'முகவரி')}${f('phone', 'போன்')}</div>
     <div class="card"><b>பில் பின்னணிப் படம்</b><div class="chips">${BG_OPTS.map(o => `<button class="chip ${bgKind(s) === o[0] ? 'on' : ''}" data-bg="${o[0]}">${o[1]}</button>`).join('')}</div></div>
     <div class="card"><b>GST (விருப்பம்)</b><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input data-set="gstOn" type="checkbox" style="width:24px;height:24px" ${s.gstOn ? 'checked' : ''}> விற்பனையில் GST option காட்டு</label>${f('gstPct', 'GST %', 1)}${f('gstin', 'GSTIN எண்')}</div>
     <button class="btn" data-act="saveSettings">சேமி</button>`;
+    const sf = $('#seedFile'); if (sf) sf.onchange = () => { const f = sf.files[0]; if (!f) return; const rd = new FileReader();
+      rd.onload = () => { try { const list = JSON.parse(rd.result); if (!Array.isArray(list)) throw 0; const have = new Set(DB.raw('customers').map(x => x.id)); let n = 0;
+        const add = list.filter(c => c && c.id && c.name && !have.has(c.id)).map(c => ({ id: c.id, name: c.name, nameEn: c.nameEn || '', town: c.town || '', townEn: c.townEn || '', phone: c.phone || '', old: c.old || '' })); n = add.length;
+        if (n) DB.putMany('customers', add);
+        toast(n + ' வாடிக்கையாளர்கள் சேர்க்கப்பட்டனர்'); sf.value = ''; } catch (x) { toast('இந்தக் கோப்பைப் படிக்க முடியவில்லை'); } };
+      rd.readAsText(f); };
   } else if (moreTab === 'products') {
     const ps = DB.all('products');
     app.innerHTML = tabs + `<button class="btn" data-act="newProd">+ புதிய பொருள்</button>${editing ? editProdHTML() : ''}` +
@@ -1288,18 +1297,7 @@ document.querySelectorAll('#nav a').forEach(a => { a.innerHTML = icon(a.dataset.
 $('#hdDate').textContent = new Date().toLocaleDateString('ta-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); draft = null; cart = null; goTab(a.dataset.t); }));
 fromHash();
-async function importSeed() {
-  /* the old Paddy+ customer list (2025 + 2026), loaded once on every phone; same ids everywhere, edits sync as usual */
-  try {
-    if (store.get('rm_seed', '') === 'v1' || !/^https?:/.test(location.protocol)) return;
-    const r = await fetch('customers-seed.json', { cache: 'no-cache' }); if (!r.ok) return;
-    const list = await r.json(), cur = store.get('rm_customers', []), ids = new Set(cur.map(x => x.id)); let n = 0;
-    list.forEach(c => { if (!ids.has(c.id)) { cur.push(Object.assign({ _u: 1 }, c)); n++; } });
-    store.set('rm_customers', cur); store.set('rm_seed', 'v1');
-    if (n && calmView()) render();
-  } catch (e) {}
-}
-setSyncDot(); importSeed().then(() => syncNow());
+setSyncDot(); syncNow();
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
 }
 </script>
