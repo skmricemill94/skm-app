@@ -325,7 +325,7 @@ const ckey = n => { let t = String(n || '').toLowerCase().split(/[\s.]+/).filter
   [['sh', 's'], ['ee', 'i'], ['w', 'v'], ['th', 't'], ['dh', 'd'], ['aa', 'a'], ['oo', 'u'], ['y', 'i']].forEach(([a, b]) => { t = t.split(a).join(b); });
   return t.replace(/(.)\1+/g, '$1'); };
 const digits = v => String(v || '').replace(/\D/g, '');
-const sameTown = (c, r) => { const a = (c.townEn || '').toLowerCase().replace(/[\s.]/g, ''), b = (r.townEn || '').toLowerCase().replace(/[\s.]/g, '');
+const sameTown = (c, r) => { const a = ckey(c.townEn || ''), b = ckey(r.townEn || '');
   return (!!a && a === b) || (!!c.town && c.town === r.town); };
 function custMatches(q, max, townQ) {
   q = String(q || '').trim(); if (!q) return [];
@@ -339,17 +339,17 @@ function custMatches(q, max, townQ) {
       const sc = en.startsWith(ql) || c.name.startsWith(q) ? 3 : (k && ck.startsWith(k)) ? 2 : (en.includes(ql) || c.name.includes(q) || (k.length > 2 && ck.includes(k))) ? 1 : 0;
       return [sc, c]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0] || (a[1].name.length - b[1].name.length)).map(x => x[1]);
   }
-  if (townQ) { const tq = String(townQ).toLowerCase().replace(/[\s.]/g, ''); hits = hits.filter(c => (c.townEn || '').toLowerCase().replace(/[\s.]/g, '').startsWith(tq) || (c.town || '').startsWith(townQ)); }
+  if (townQ) { const tq = ckey(townQ); hits = hits.filter(c => (tq && ckey(c.townEn || '').startsWith(tq)) || (c.town || '').startsWith(townQ)); }
   return hits.slice(0, max || 8);
 }
 /* known towns (from the customer list) so a typed town gets the same Tamil spelling */
-function knownTowns() { const m = new Map(); DB.all('customers').forEach(c => { if (c.townEn && c.town) { const k = c.townEn.toLowerCase().replace(/[\s.]/g, ''); if (!m.has(k)) m.set(k, { en: c.townEn, ta: c.town, n: 0 }); m.get(k).n++; } }); return m; }
+function knownTowns() { const m = new Map(); DB.all('customers').forEach(c => { if (c.townEn && c.town) { const k = ckey(c.townEn); if (!k) return; if (!m.has(k)) m.set(k, { en: c.townEn, ta: c.town, n: 0 }); m.get(k).n++; } }); return m; }
 function townSuggest(obj) {
   const box = $('#townSug'); if (!box) return;
-  const v = String(obj.town || '').toLowerCase().replace(/[\s.]/g, ''); if (v.length < 2) { box.innerHTML = ''; return; }
+  const raw = String(obj.town || ''), v = ckey(raw); if (v.length < 2 || !/[a-z]/i.test(raw)) { box.innerHTML = ''; return; }
   const kt = knownTowns(), exact = kt.get(v);
-  if (exact && !obj.townFix) { obj.townTa = exact.ta; const t = $('#ta_town'); if (t) t.value = exact.ta; taChips('town', [exact.ta], 'நம் பட்டியலில் உள்ள ஊர் (தொடுங்கள்)'); }
-  const list = [...kt.values()].filter(t => t.en.toLowerCase().replace(/[\s.]/g, '').startsWith(v) && t.en.toLowerCase().replace(/[\s.]/g, '') !== v).sort((a, b) => b.n - a.n).slice(0, 6);
+  if (exact) { obj.townTa = exact.ta; obj.townFix = false; const t = $('#ta_town'); if (t) t.value = exact.ta; taChips('town', [exact.ta], 'நம் பட்டியலில் உள்ள ஊர் (தானாக எடுக்கப்படும்)'); }
+  const list = [...kt.entries()].filter(([k]) => k.startsWith(v) && k !== v).map(x => x[1]).sort((a, b) => b.n - a.n).slice(0, 6);
   box.innerHTML = (list.length ? '<small class="muted" style="width:100%">நம் பட்டியலில் உள்ள ஊர்கள், தொட்டுத் தேர்ந்தெடுங்கள்:</small>' : '') + list.map(t => `<button class="chip" data-town="${esc(t.en)}|${esc(t.ta)}">${esc(t.ta)}</button>`).join('');
   box.onclick = e => { const b = e.target.closest('[data-town]'); if (!b) return; const [en, ta] = b.dataset.town.split('|'); obj.town = en; obj.townTa = ta; obj.townFix = false; taSet('town', en, ta); box.innerHTML = ''; if (obj._custTownChanged) obj._custTownChanged(); };
 }
@@ -357,6 +357,7 @@ const custLine = c => `<b>${esc(c.name)}</b> · ${esc(c.town || 'ஊர் இ�
 /* picker: phone first, then name; shows "name · town · phone" suggestions, tap to fill */
 function bindCustPicker(obj, phoneSel) {
   const box = $('#custSug'), badge = $('#custBadge'), ph = $(phoneSel); if (!box) return;
+  const altN = $('#alt_name'); if (altN && box.nextSibling !== altN) box.parentNode.insertBefore(altN, box.nextSibling);
   const showBadge = () => { const c = obj.custId && DB.get('customers', obj.custId);
     badge.innerHTML = c ? `<div class="between" style="background:var(--gbg);border-radius:10px;padding:8px 10px"><span>✓ பழைய வாடிக்கையாளர்: ${custLine(c)}</span><button class="btn sm o" data-act="custClear" style="flex:none">மாற்று</button></div>` : ''; };
   const show = list => { box.innerHTML = list.length ? '<small class="muted">இவர்களில் ஒருவரா? தொடுங்கள் (இல்லையென்றால் புதியவராக எழுதுங்கள்)</small>' + list.map(c => `<button class="sugi" data-pickc="${esc(c.id)}">${custLine(c)}</button>`).join('') : ''; };
@@ -369,8 +370,18 @@ function bindCustPicker(obj, phoneSel) {
     box.innerHTML = ''; showBadge();
   };
   box.onclick = e => { const b = e.target.closest('[data-pickc]'); if (!b) return; const c = DB.get('customers', b.dataset.pickc); if (c) pick(c); };
-  obj._custNameChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } show(obj.name.trim().length >= 2 ? custMatches(obj.name, 8, obj.town && $('#in_town') ? obj.town : '') : []); };
-  obj._custTownChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } if (obj.name.trim().length >= 2) show(custMatches(obj.name, 8, obj.town)); };
+  const uniqueByName = () => { const nt = (obj.nameTa || '').trim(); if (!nt) return null;
+    let c = DB.all('customers').filter(x => x.name === nt);
+    if ($('#in_town') && (obj.townTa || obj.town)) c = c.filter(x => sameTown(x, { town: obj.townTa, townEn: obj.town }));
+    return c.length === 1 ? c[0] : null; };
+  obj._custNameChanged = how => { if (obj.custId) { obj.custId = ''; showBadge(); }
+    if (how === 'pick') { const u = uniqueByName(); if (u) return pick(u); }
+    const q = obj.name.trim().length >= 2 ? obj.name : (obj.nameTa || '');
+    show(q.trim().length >= 2 ? custMatches(q, 8, obj.town && $('#in_town') ? obj.town : '') : []); };
+  obj._custTownChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); }
+    const q = obj.name.trim() || obj.nameTa || ''; if (q.length < 2) return;
+    const list = custMatches(q, 8, obj.town); const exact = list.filter(x => x.name === obj.nameTa && sameTown(x, { town: obj.townTa, townEn: obj.town }));
+    if (exact.length === 1) return pick(exact[0]); show(list); };
   if (ph) ph.oninput = () => {
     obj.phone = ph.value; const d = digits(ph.value);
     if (obj.custId) { const c = DB.get('customers', obj.custId);
@@ -501,7 +512,7 @@ function billHTML(d) {
       <tr class="b-left"><td>மீதம்</td><td class="r">${kg(riceBal(d))}</td>${hasK ? `<td class="r">${kg(kurBal(d))}</td>` : ''}</tr></table>
       ${(d.deliveries || []).length ? `<div class="b-dl">${d.deliveries.map(x => dmy(x.date) + ' · ' + ((x.item || 'rice') === 'kur' ? 'குருணை ' : 'அரிசி ') + kg(x.kg) + ' கி').join(' &nbsp;|&nbsp; ')}</div>` : ''}</div>`;
   }
-  const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div><div><small>நெல் தரம்</small><b>${d.quality === 'bad' ? 'குறைபாடு · ' + esc((d.defList || []).join(', ')) : 'தரமானது'}</b></div>${d.driver || d.vehicle ? `<div><small>டிரைவர் / வண்டி</small><b>${esc([d.driver, d.vehicle].filter(Boolean).join(' · '))}</b></div>` : ''}` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
+  const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div><div><small>நெல் தரம்</small><b>${d.quality === 'bad' ? 'குறைபாடு · ' + esc((d.defList || []).join(', ')) : 'தரமானது'}</b></div>` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
   return `<div class="bill">${billBgSVG(s)}
   <div class="b-top"><img class="b-logo" src="logo.svg" alt="SKM"><div class="b-mill"><b>${esc(s.millName)}</b><span>${esc([s.place, s.address].filter(Boolean).join(', '))}</span><span>போன்: ${esc(s.phone)}</span></div>
    <div class="b-doc"><span class="b-kind">${title}</span><b>${esc(d.no)}</b><span>${dmy(d.date)}</span></div></div>
@@ -514,7 +525,6 @@ function billHTML(d) {
 function waText(d) {
   const s = DB.settings();
   const lines = [s.millName, (d.kind === 'sale' ? 'விற்பனை பில் ' : d.kind === 'parboil' ? 'அவியல் பில் ' : 'மாற்று பில் ') + d.no, 'தேதி: ' + dmy(d.date), 'பெயர்: ' + (d.name || '')];
-  if (d.driver || d.vehicle) lines.push('டிரைவர் / வண்டி: ' + [d.driver, d.vehicle].filter(Boolean).join(' · '));
   if (d.kind === 'sale') { d.items.forEach(it => lines.push(it.name + ' · ' + fq(it.qty) + ' ' + (it.unit || '') + ' × ' + money(it.price) + ' = ' + money(it.price * it.qty))); if (d.discount) lines.push('தள்ளுபடி: − ' + money(d.discount)); lines.push('மொத்தம்: ' + money(d.total)); if (d.ws) lines.push('இப்போது கொடுத்தது: ' + money(paidOf(d)), 'மொத்த நிலுவை: ' + money(traderBal(d.traderId))); }
   else { lines.push('எடை: ' + kg(d.totalKg) + ' கி (' + d.moo + ' மூ + ' + kg(d.rem) + ' கி)'); if (d.kind === 'parboil') lines.push('கட்டணம்: ' + money(d.charge)); }
   if (d.kind !== 'exchange' && !d.ws) lines.push('பெற்றது: ' + money(paidOf(d)), 'நிலுவை: ' + money(balOf(d)));
@@ -624,11 +634,10 @@ function viewOpForm() {
    ${custBox()}
    ${taField('town', 'ஊர்', d.town, d.townTa, 'placeholder="உ.ம். vaniyakkudi"')}<div class="chips" id="townSug" style="gap:6px"></div>
    <label>தேதி<input id="f_date" type="date" value="${esc(d.date)}"></label>
-   <span class="muted">நெல் வகை</span><div class="chips">${types.map(t => `<button class="chip ${d.paddy === t ? 'on' : ''}" data-paddy="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
-  <div class="card"><b>நெல் கொண்டு வந்த வண்டி / டிரைவர்</b>${(() => { const dl = DB.all('drivers').slice().sort((a, b) => (a.nameEn || a.name).localeCompare(b.nameEn || b.name)); return dl.length ? `<span class="muted">பட்டியலில் இருந்து தொடுங்கள்:</span><div class="chips">${dl.map(x => `<button class="chip ${draft.driverTa === x.name ? 'on' : ''}" data-pickdrv="${esc(x.id)}">${esc(x.name)}${x.vehicle ? ' · ' + esc(x.vehicle) : ''}</button>`).join('')}</div>` : '<span class="muted">டிரைவர்களை மேலும் → டிரைவர்கள் பக்கத்தில் சேர்த்தால் இங்கே தொட்டுத் தேர்ந்தெடுக்கலாம்.</span>'; })()}
-   ${taField('driver', 'டிரைவர் பெயர் (பட்டியலில் இல்லையென்றால்)', d.driver, d.driverTa, 'placeholder="உ.ம். murugan"')}
-   <label>டிரைவர் போன் (விருப்பம்)<input id="f_dphone" value="${esc(d.driverPhone || '')}" type="tel" inputmode="tel"></label>
-   <label>வண்டி எண் (விருப்பம்)<input id="f_veh" value="${esc(d.vehicle)}" placeholder="உ.ம். TN 63 AB 1234" style="text-transform:uppercase"></label></div>
+   <span class="muted">நெல் வகை</span><div class="chips">${types.map(t => `<button class="chip ${d.paddy === t && !d.paddyOther ? 'on' : ''}" data-paddy="${esc(t)}">${esc(t)}</button>`).join('')}<button class="chip ${d.paddyOther || (d.paddy && !types.includes(d.paddy)) ? 'on' : ''}" data-paddy="__other">மற்றவை</button></div>
+   ${d.paddyOther || (d.paddy && !types.includes(d.paddy)) ? `<label>நெல் வகை பெயர்<input id="f_pother" value="${esc(types.includes(d.paddy) ? '' : d.paddy)}" placeholder="உ.ம். கிச்சலி சம்பா"></label>` : ''}</div>
+  <div class="card"><b>நெல் கொண்டு வந்த டிரைவர்</b>${(() => { const dl = DB.all('drivers').slice().sort((x, y) => (x.nameEn || x.name).localeCompare(y.nameEn || y.name)); const cur = dl.find(x => x.name === d.driverTa || (x.nameEn && x.nameEn === d.driver));
+     return dl.length ? `<select id="f_drv" aria-label="டிரைவர்"><option value="">— டிரைவரைத் தேர்ந்தெடுங்கள் —</option>${dl.map(x => `<option value="${esc(x.id)}" ${cur && cur.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '<span class="muted">டிரைவர்களை மேலும் → டிரைவர்கள் பக்கத்தில் சேர்த்தால் இங்கே தேர்ந்தெடுக்கலாம்.</span>'; })()}<small class="muted">புதிய டிரைவர்: மேலும் → டிரைவர்கள் → + புதிய டிரைவர்</small></div>
   <div class="card"><div class="between"><b>எடை விவரம்</b><span class="muted" style="font-size:13px">${d.rows.length} வரி</span></div>
    ${d.rows.map((r, i) => `<div class="row" style="align-items:flex-end;gap:6px"><span class="muted" style="flex:0 0 22px;padding-bottom:14px;text-align:right">${i + 1}</span><label>${i === 0 ? 'சாக்கு' : ''}<input aria-label="சாக்கு" data-rb="${i}" value="${esc(r.bags)}" type="tel" inputmode="numeric" enterkeyhint="next"></label><label style="flex:1.4">${i === 0 ? 'கிலோ' : ''}<input aria-label="கிலோ" data-rk="${i}" value="${esc(r.kg)}" inputmode="decimal" enterkeyhint="${i === d.rows.length - 1 ? 'next' : 'next'}"></label>${d.rows.length > 1 ? `<button class="btn sm red" style="flex:0 0 44px;padding:0" data-del="${i}" aria-label="வரியை நீக்கு">×</button>` : ''}${i === d.rows.length - 1 ? '<button class="btn sm" style="flex:0 0 48px;padding:0;font-size:24px" data-act="addRow" aria-label="புதிய வரி">+</button>' : ''}</div>`).join('')}</div>
   <div class="card"><b>நெல்லின் தரம்</b>
@@ -645,9 +654,10 @@ function viewOpForm() {
   <label>குறிப்பு<textarea id="f_rem">${esc(d.remarks)}</textarea></label>
   <button class="btn" data-act="saveOp">சேமி</button><button class="btn o" data-act="back">ரத்து</button>`;
   const bind = (id, k) => { const el = $(id); if (el) el.oninput = () => { d[k] = el.value; }; };
-  bindTa(d, ['name', 'town', 'driver'], k => { if (k === 'name') d._custNameChanged(); if (k === 'town') { townSuggest(d); d._custTownChanged(); } if (k === 'driver') fillDriver(); });
+  bindTa(d, ['name', 'town'], (k, how) => { if (k === 'name') d._custNameChanged(how); if (k === 'town') { townSuggest(d); d._custTownChanged(); } });
   bindCustPicker(d, '#f_phone');
-  bind('#f_veh', 'vehicle'); bind('#f_dphone', 'driverPhone');
+  const po = $('#f_pother'); if (po) po.oninput = () => { d.paddy = po.value.trim(); };
+  const dv = $('#f_drv'); if (dv) dv.onchange = () => { const x = DB.get('drivers', dv.value); if (x) { d.driver = x.nameEn || x.name; d.driverTa = x.name; d.driverFix = false; d.driverPhone = x.phone || ''; d.vehicle = x.vehicle || ''; } else { d.driver = ''; d.driverTa = ''; d.driverPhone = ''; d.vehicle = ''; } };
   bind('#f_date', 'date'); bind('#f_recv', 'received'); bind('#f_rem', 'remarks');
   app.querySelectorAll('[data-rb],[data-rk]').forEach(el => el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault();
     const i = +(el.dataset.rb ?? el.dataset.rk);
@@ -816,7 +826,7 @@ function viewSaleForm() {
   app.innerHTML = h;
   const b = (id, k, after) => { const el = $(id); if (el) el.oninput = () => { cart[k] = el.value; if (after) after(); }; };
   if (cart.newTr) bindTa(cart.newTr, ['trn']);
-  if (!ws) { bindTa(cart, ['name'], () => cart._custNameChanged()); bindCustPicker(cart, '#s_phone'); }
+  if (!ws) { bindTa(cart, ['name'], (k, how) => cart._custNameChanged(how)); bindCustPicker(cart, '#s_phone'); }
   b('#p_moo', 'pmoo', () => $('#p_tot').textContent = money(num(cart.pmoo) * num(cart.prate))); b('#p_rate', 'prate', () => $('#p_tot').textContent = money(num(cart.pmoo) * num(cart.prate)));
   const wt = () => { const r = $('#w_rate').value; cart.wrate = r; $('#w_tot').textContent = money(num(cart.wqty) * num(r)); };
   b('#w_qty', 'wqty', wt); b('#w_rate', 'wrate', wt);
@@ -1261,7 +1271,7 @@ app.addEventListener('click', e => {
   if (ds.go === 'newSale') return newSale();
   if (ds.open) { const [t, id] = ds.open.split(':'); view = { name: 'doc', t: t === 'sale' ? 'sales' : 'ops', id }; render(); return window.scrollTo(0, 0); }
   if (ds.of) { opsFilter = ds.of; return render(); }
-  if (ds.paddy) { draft.paddy = ds.paddy; return render(); }
+  if (ds.paddy) { if (ds.paddy === '__other') { draft.paddyOther = true; draft.paddy = ''; render(); const p = $('#f_pother'); if (p) p.focus(); return; } draft.paddyOther = false; draft.paddy = ds.paddy; return render(); }
   if (ds.del !== undefined) { draft.rows.splice(+ds.del, 1); if (!draft.rows.length) draft.rows.push({ bags: '', kg: '' }); return render(); }
   if (ds.add) { const p = DB.get('products', ds.add), l = cart.lines.find(x => x.pid === p.id); if (l) l.qty = r2(num(l.qty) + 1); else cart.lines.push({ key: uid(), pid: p.id, cat: p.cat, name: p.name, unit: p.unit, price: num(p.price), qty: 1 }); return render(); }
   if (ds.lpm) { const [k, dlt] = ds.lpm.split('|'), l = cart.lines.find(x => x.key === k); l.qty = Math.max(0, r2(num(l.qty) + +dlt)); cart.lines = cart.lines.filter(x => num(x.qty) > 0); return render(); }
