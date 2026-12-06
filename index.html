@@ -270,20 +270,23 @@ function taAlts(ta) {
   });
   return out.slice(0, 5);
 }
-const taField = (key, label, en, ta, extra) => `<label>${label} (English-ல் type செய்யவும்)<input id="en_${key}" data-en="${key}" value="${esc(en)}" autocomplete="off" ${extra || ''}></label><label class="ta">தமிழில்<input id="ta_${key}" data-ta="${key}" value="${esc(ta)}" style="font-weight:600;background:var(--gbg)"></label><div class="chips" id="alt_${key}" style="gap:6px"></div>`;
+/* one box: type in English, Tamil choices appear below; tap one to put it in the same box */
+const taField = (key, label, en, ta, extra) => `<label>${label}<input id="in_${key}" value="${esc(ta || en || '')}" autocomplete="off" autocapitalize="none" spellcheck="false" ${(extra || '').replace(/list="[^"]*"/, '')}></label><input type="hidden" id="en_${key}" value="${esc(en || '')}"><input type="hidden" id="ta_${key}" value="${esc(ta || '')}"><div class="chips" id="alt_${key}" style="gap:6px"></div>`;
+function taSet(k, en, ta) { const i = $('#in_' + k), e = $('#en_' + k), t = $('#ta_' + k), b = $('#alt_' + k);
+  if (e) e.value = en || ''; if (t) t.value = ta || ''; if (i) i.value = ta || en || ''; if (b) b.innerHTML = ''; }
+function taChips(k, list, label) { const b = $('#alt_' + k); if (!b) return;
+  b.innerHTML = list.length ? `<small class="muted" style="width:100%">${label || 'தமிழில் (தொட்டால் பெட்டியில் மாறும்)'}:</small>` + list.map((a, i) => `<button class="chip ${i === 0 ? 'on' : ''}" style="min-height:40px;padding:0 12px;font-weight:600" data-altv="${esc(a)}">${esc(a)}</button>`).join('') : ''; }
 function bindTa(obj, keys, after) {
   keys.forEach(k => {
-    const en = $('#en_' + k), ta = $('#ta_' + k); if (!en) return;
-    const box = $('#alt_' + k);
-    const alts = () => { if (!box) return; const v = ta.value.trim();
-      if (!(v && /[a-z]/i.test(en.value))) { box.innerHTML = ''; return; }
-      if (box.dataset.open !== '1') { box.innerHTML = '<button class="chip" data-altopen="1" style="font-size:13px;min-height:34px">தமிழ் எழுத்து தவறா? திருத்த</button>'; return; }
-      _altsFull(); };
-    const _altsFull = () => { const v = ta.value.trim(); box.innerHTML = v && /[a-z]/i.test(en.value) ? '<small class="muted" style="width:100%">தவறாக இருந்தால் சரியானதைத் தொடுங்கள்:</small>' + taAlts(v).map(a => `<button class="chip" style="min-height:40px;padding:0 12px;font-weight:600" data-altv="${esc(a)}">${esc(a)}</button>`).join('') : ''; };
-    if (box) box.onclick = e => { if (e.target.closest('[data-altopen]')) { e.stopPropagation(); box.dataset.open = '1'; alts(); return; }
-      const b = e.target.closest('[data-altv]'); if (!b) return; e.stopPropagation(); ta.value = b.dataset.altv; obj[k + 'Ta'] = ta.value; obj[k + 'Fix'] = ta.value !== toTa(obj[k]); box.dataset.open = ''; alts(); };
-    en.oninput = () => { if (box) box.dataset.open = ''; obj[k] = en.value; obj[k + 'Fix'] = false; { obj[k + 'Ta'] = toTa(en.value); ta.value = obj[k + 'Ta']; } alts(); if (after) after(k); };
-    ta.oninput = () => { obj[k + 'Ta'] = ta.value; obj[k + 'Fix'] = ta.value !== toTa(obj[k]); };
+    const inp = $('#in_' + k), en = $('#en_' + k), ta = $('#ta_' + k), box = $('#alt_' + k); if (!inp) return;
+    const cands = () => { const v = inp.value.trim(); if (!/[a-z]/i.test(v)) { if (box) box.innerHTML = ''; return; }
+      const first = toTa(v); taChips(k, [...new Set([first, ...taAlts(first)])].filter(a => a && !/[\u0bbe-\u0bcd]{2}/.test(a)).slice(0, 6)); };
+    if (box) box.onclick = e => { const b = e.target.closest('[data-altv]'); if (!b) return; e.stopPropagation();
+      const t = b.dataset.altv; ta.value = t; obj[k + 'Ta'] = t; obj[k + 'Fix'] = t !== toTa(obj[k] || ''); inp.value = t; box.innerHTML = ''; if (after) after(k, 'pick'); };
+    inp.oninput = () => { const v = inp.value;
+      if (/[a-z]/i.test(v)) { obj[k] = v; en.value = v; obj[k + 'Ta'] = toTa(v); obj[k + 'Fix'] = false; ta.value = obj[k + 'Ta']; }
+      else { obj[k + 'Ta'] = v; ta.value = v; if (!v.trim()) { obj[k] = ''; en.value = ''; } obj[k + 'Fix'] = !!obj[k] && v !== toTa(obj[k]); }
+      cands(); if (after) after(k); };
   });
 }
 
@@ -345,10 +348,10 @@ function townSuggest(obj) {
   const box = $('#townSug'); if (!box) return;
   const v = String(obj.town || '').toLowerCase().replace(/[\s.]/g, ''); if (v.length < 2) { box.innerHTML = ''; return; }
   const kt = knownTowns(), exact = kt.get(v);
-  if (exact && !obj.townFix) { obj.townTa = exact.ta; const t = $('#ta_town'); if (t) t.value = exact.ta; }
+  if (exact && !obj.townFix) { obj.townTa = exact.ta; const t = $('#ta_town'); if (t) t.value = exact.ta; taChips('town', [exact.ta], 'நம் பட்டியலில் உள்ள ஊர் (தொடுங்கள்)'); }
   const list = [...kt.values()].filter(t => t.en.toLowerCase().replace(/[\s.]/g, '').startsWith(v) && t.en.toLowerCase().replace(/[\s.]/g, '') !== v).sort((a, b) => b.n - a.n).slice(0, 6);
   box.innerHTML = (list.length ? '<small class="muted" style="width:100%">நம் பட்டியலில் உள்ள ஊர்கள், தொட்டுத் தேர்ந்தெடுங்கள்:</small>' : '') + list.map(t => `<button class="chip" data-town="${esc(t.en)}|${esc(t.ta)}">${esc(t.ta)}</button>`).join('');
-  box.onclick = e => { const b = e.target.closest('[data-town]'); if (!b) return; const [en, ta] = b.dataset.town.split('|'); obj.town = en; obj.townTa = ta; obj.townFix = false; $('#en_town').value = en; $('#ta_town').value = ta; box.innerHTML = ''; if (obj._custTownChanged) obj._custTownChanged(); };
+  box.onclick = e => { const b = e.target.closest('[data-town]'); if (!b) return; const [en, ta] = b.dataset.town.split('|'); obj.town = en; obj.townTa = ta; obj.townFix = false; taSet('town', en, ta); box.innerHTML = ''; if (obj._custTownChanged) obj._custTownChanged(); };
 }
 const custLine = c => `<b>${esc(c.name)}</b> · ${esc(c.town || 'ஊர் இல்லை')}${c.phone ? ' · ' + esc(c.phone) : ''}`;
 /* picker: phone first, then name; shows "name · town · phone" suggestions, tap to fill */
@@ -360,13 +363,13 @@ function bindCustPicker(obj, phoneSel) {
   const pick = c => {
     obj.custId = c.id; obj.name = c.nameEn || ''; obj.nameTa = c.name; obj.nameFix = false; obj.phone = c.phone || '';
     const set = (id, v) => { const el = $(id); if (el) el.value = v; };
-    set('#en_name', obj.name); set('#ta_name', obj.nameTa); if (ph) ph.value = obj.phone;
-    if ($('#en_town')) { obj.town = c.townEn || ''; obj.townTa = c.town || ''; obj.townFix = false; set('#en_town', obj.town); set('#ta_town', obj.townTa); }
+    taSet('name', obj.name, obj.nameTa); if (ph) ph.value = obj.phone;
+    if ($('#in_town')) { obj.town = c.townEn || ''; obj.townTa = c.town || ''; obj.townFix = false; taSet('town', obj.town, obj.townTa); }
     const ab = $('#alt_name'); if (ab) ab.innerHTML = '';
     box.innerHTML = ''; showBadge();
   };
   box.onclick = e => { const b = e.target.closest('[data-pickc]'); if (!b) return; const c = DB.get('customers', b.dataset.pickc); if (c) pick(c); };
-  obj._custNameChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } show(obj.name.trim().length >= 2 ? custMatches(obj.name, 8, obj.town && $('#en_town') ? obj.town : '') : []); };
+  obj._custNameChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } show(obj.name.trim().length >= 2 ? custMatches(obj.name, 8, obj.town && $('#in_town') ? obj.town : '') : []); };
   obj._custTownChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } if (obj.name.trim().length >= 2) show(custMatches(obj.name, 8, obj.town)); };
   if (ph) ph.oninput = () => {
     obj.phone = ph.value; const d = digits(ph.value);
@@ -616,7 +619,7 @@ function viewOpForm() {
   const s = DB.settings(), d = draft, c = calcOp(d, s);
   setTitle(d.id ? 'திருத்து ' + d.no : d.kind === 'parboil' ? 'புதிய அவியல்' : 'புதிய மாற்று');
   const types = s.paddyTypes.split(',').map(x => x.trim()).filter(Boolean);
-  app.innerHTML = `<div class="card"><label>போன் (அடித்ததும் பழைய வாடிக்கையாளர் தானாக வருவார்)<input id="f_phone" value="${esc(d.phone)}" inputmode="numeric" autocomplete="off"></label>
+  app.innerHTML = `<div class="card"><label>போன் (அடித்ததும் பழைய வாடிக்கையாளர் தானாக வருவார்)<input id="f_phone" value="${esc(d.phone)}" type="tel" inputmode="tel" autocomplete="off"></label>
    ${taField('name', 'வாடிக்கையாளர் பெயர்', d.name, d.nameTa, 'placeholder="உ.ம். rajesh kannan"')}
    ${custBox()}
    ${taField('town', 'ஊர்', d.town, d.townTa, 'placeholder="உ.ம். vaniyakkudi"')}<div class="chips" id="townSug" style="gap:6px"></div>
@@ -624,10 +627,10 @@ function viewOpForm() {
    <span class="muted">நெல் வகை</span><div class="chips">${types.map(t => `<button class="chip ${d.paddy === t ? 'on' : ''}" data-paddy="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
   <div class="card"><b>நெல் கொண்டு வந்த வண்டி / டிரைவர்</b>${(() => { const dl = DB.all('drivers').slice().sort((a, b) => (a.nameEn || a.name).localeCompare(b.nameEn || b.name)); return dl.length ? `<span class="muted">பட்டியலில் இருந்து தொடுங்கள்:</span><div class="chips">${dl.map(x => `<button class="chip ${draft.driverTa === x.name ? 'on' : ''}" data-pickdrv="${esc(x.id)}">${esc(x.name)}${x.vehicle ? ' · ' + esc(x.vehicle) : ''}</button>`).join('')}</div>` : '<span class="muted">டிரைவர்களை மேலும் → டிரைவர்கள் பக்கத்தில் சேர்த்தால் இங்கே தொட்டுத் தேர்ந்தெடுக்கலாம்.</span>'; })()}
    ${taField('driver', 'டிரைவர் பெயர் (பட்டியலில் இல்லையென்றால்)', d.driver, d.driverTa, 'placeholder="உ.ம். murugan"')}
-   <label>டிரைவர் போன் (விருப்பம்)<input id="f_dphone" value="${esc(d.driverPhone || '')}" inputmode="numeric"></label>
+   <label>டிரைவர் போன் (விருப்பம்)<input id="f_dphone" value="${esc(d.driverPhone || '')}" type="tel" inputmode="tel"></label>
    <label>வண்டி எண் (விருப்பம்)<input id="f_veh" value="${esc(d.vehicle)}" placeholder="உ.ம். TN 63 AB 1234" style="text-transform:uppercase"></label></div>
-  <div class="card"><div class="between"><b>எடை விவரம்</b><button class="btn sm o" data-act="addRow">+ வரி</button></div>
-   ${d.rows.map((r, i) => `<div class="row" style="align-items:flex-end"><label>சாக்கு<input data-rb="${i}" value="${esc(r.bags)}" inputmode="numeric"></label><label style="flex:1.4">கிலோ<input data-rk="${i}" value="${esc(r.kg)}" inputmode="decimal"></label><button class="btn sm red" style="flex:0 0 48px;padding:0" data-del="${i}" aria-label="வரியை நீக்கு">×</button></div>`).join('')}</div>
+  <div class="card"><div class="between"><b>எடை விவரம்</b><span class="muted" style="font-size:13px">${d.rows.length} வரி</span></div>
+   ${d.rows.map((r, i) => `<div class="row" style="align-items:flex-end;gap:6px"><span class="muted" style="flex:0 0 22px;padding-bottom:14px;text-align:right">${i + 1}</span><label>${i === 0 ? 'சாக்கு' : ''}<input aria-label="சாக்கு" data-rb="${i}" value="${esc(r.bags)}" type="tel" inputmode="numeric" enterkeyhint="next"></label><label style="flex:1.4">${i === 0 ? 'கிலோ' : ''}<input aria-label="கிலோ" data-rk="${i}" value="${esc(r.kg)}" inputmode="decimal" enterkeyhint="${i === d.rows.length - 1 ? 'next' : 'next'}"></label>${d.rows.length > 1 ? `<button class="btn sm red" style="flex:0 0 44px;padding:0" data-del="${i}" aria-label="வரியை நீக்கு">×</button>` : ''}${i === d.rows.length - 1 ? '<button class="btn sm" style="flex:0 0 48px;padding:0;font-size:24px" data-act="addRow" aria-label="புதிய வரி">+</button>' : ''}</div>`).join('')}</div>
   <div class="card"><b>நெல்லின் தரம்</b>
    <div class="tabs"><button class="chip ${d.quality !== 'bad' ? 'on' : ''}" data-qual="ok">✓ தரமானது</button><button class="chip ${d.quality === 'bad' ? 'on' : ''}" data-qual="bad">குறைபாடு உள்ளது</button></div>
    ${d.quality !== 'bad' ? `<span class="muted">மூட்டைக்கு ${kg(s.riceKg)} கி அரிசி. மாற்றம் தேவையில்லை.</span>` : `<span class="muted">என்ன குறைபாடு? தேர்ந்தெடுத்து, பக்கத்தில் மூட்டைக்கு எத்தனை கிலோ அரிசி கொடுப்பது என்று போடுங்கள்.</span>
@@ -646,6 +649,10 @@ function viewOpForm() {
   bindCustPicker(d, '#f_phone');
   bind('#f_veh', 'vehicle'); bind('#f_dphone', 'driverPhone');
   bind('#f_date', 'date'); bind('#f_recv', 'received'); bind('#f_rem', 'remarks');
+  app.querySelectorAll('[data-rb],[data-rk]').forEach(el => el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault();
+    const i = +(el.dataset.rb ?? el.dataset.rk);
+    if (el.dataset.rb !== undefined) { const k = app.querySelector(`[data-rk="${i}"]`); if (k) k.focus(); }
+    else if (i === d.rows.length - 1) addRowFocus(); else { const nb = app.querySelector(`[data-rb="${i + 1}"]`); if (nb) nb.focus(); } });
   app.querySelectorAll('[data-rb],[data-rk]').forEach(el => el.oninput = () => {
     const i = +(el.dataset.rb ?? el.dataset.rk); d.rows[i][el.dataset.rb !== undefined ? 'bags' : 'kg'] = el.value;
     $('#sumBox').innerHTML = sumHTML(d, calcOp(d, s), s);
@@ -660,9 +667,11 @@ function viewOpForm() {
   const nk = $('#f_nk'); if (nk) nk.onchange = () => { d.noKur = nk.checked; upd(); };
 }
 const findDriver = en => { const k = String(en || '').trim().toLowerCase(); return k ? DB.all('drivers').find(x => (x.nameEn || '').toLowerCase() === k || x.name.toLowerCase() === k) : null; };
+function addRowFocus() { const y = window.scrollY; draft.rows.push({ bags: '', kg: '' }); render(); window.scrollTo(0, y);
+  const ins = app.querySelectorAll('[data-rb]'), last = ins[ins.length - 1]; if (last) { last.focus({ preventScroll: true }); last.scrollIntoView({ block: 'center' }); } }
 function fillDriver() {
   const c = findDriver(draft.driver); if (!c) return;
-  draft.driverTa = c.name; draft.driverFix = c.name !== toTa(draft.driver); $('#ta_driver').value = c.name;
+  draft.driverTa = c.name; draft.driverFix = c.name !== toTa(draft.driver); $('#ta_driver').value = c.name; taChips('driver', [c.name], 'பட்டியலில் உள்ள டிரைவர் (தொடுங்கள்)');
   if (!draft.vehicle && c.vehicle) { draft.vehicle = c.vehicle; $('#f_veh').value = c.vehicle; }
   if (!draft.driverPhone && c.phone) { draft.driverPhone = c.phone; const p = $('#f_dphone'); if (p) p.value = c.phone; }
 }
@@ -787,7 +796,7 @@ function viewSaleForm() {
   if (ws) h += `<div class="card"><b>வியாபாரி</b><div class="chips">${DB.all('traders').map(x => `<button class="chip ${cart.traderId === x.id ? 'on' : ''}" data-tr="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="saleNewTr" style="border-style:dashed">+ புதிய வியாபாரி</button></div>
     ${cart.newTr ? `<div class="card" style="box-shadow:none;border:1px solid var(--line)">${taField('trn', 'புதிய வியாபாரி பெயர்', cart.newTr.trn || '', cart.newTr.trnTa || '')}<label>போன் (விருப்பம்)<input id="trn_phone" value="${esc(cart.newTr.phone || '')}" inputmode="numeric"></label>${catPicker(cart.newTr.cats, 'data-ntc')}<div class="row"><button class="btn o sm" data-act="saleNewTrCancel">ரத்து</button><button class="btn sm" data-act="saleNewTrSave">சேர்த்துத் தேர்ந்தெடு</button></div></div>` : ''}
     ${trSel ? `<span class="muted">வாங்கும் பொருட்கள்: ${trCats(trSel).map(catName).join(', ')} · இதுவரை நிலுவை: <b class="${traderBal(trSel.id) > 0 ? 'red' : ''}">${money(traderBal(trSel.id))}</b></span>` : '<span class="muted">வியாபாரியைத் தேர்ந்தெடுங்கள், அல்லது புதியவரைச் சேருங்கள்</span>'}</div>`;
-  else h += `<div class="card"><label>போன் (விருப்பம்)<input id="s_phone" value="${esc(cart.phone)}" inputmode="numeric" autocomplete="off"></label>${taField('name', 'வாடிக்கையாளர் (விருப்பம்)', cart.name, cart.nameTa, 'placeholder="இல்லையென்றால் நேரடி வாடிக்கையாளர்"')}${custBox()}</div>`;
+  else h += `<div class="card"><label>போன் (விருப்பம்)<input id="s_phone" value="${esc(cart.phone)}" type="tel" inputmode="tel" autocomplete="off"></label>${taField('name', 'வாடிக்கையாளர் (விருப்பம்)', cart.name, cart.nameTa, 'placeholder="இல்லையென்றால் நேரடி வாடிக்கையாளர்"')}${custBox()}</div>`;
   if (cats.length) h += `<span class="muted">என்ன விற்கிறோம்?</span><div class="chips">${cats.map(c => `<button class="chip ${cart.cat === c ? 'on' : ''}" data-scat="${c}">${catName(c)}</button>`).join('')}</div>`;
   if (ws && !trSel) {
     /* nothing to sell until a buyer is chosen */
@@ -930,8 +939,8 @@ function themeCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get
 function applyLook() { const t = store.get('rm_theme', ''), z = store.get('rm_size', ''); const r = document.documentElement;
   if (t) r.dataset.theme = t; else delete r.dataset.theme; if (z) r.dataset.size = z; else delete r.dataset.size;
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'maroon' ? '#5C1414' : t === 'blue' ? '#0F3358' : '#0E3B2B'; }
-function editDrvHTML() { const c = editing; return `<div class="card"><b>${DB.get('drivers', c.id) ? 'டிரைவர் விவரம் மாற்று' : 'புதிய டிரைவர்'}</b>${taField('name', 'டிரைவர் பெயர்', c.name || '', c.nameTa || '', 'placeholder="உ.ம். murugan"')}<label>போன்<input id="d_phone" value="${esc(c.phone || '')}" inputmode="numeric"></label><label>வண்டி எண் (விருப்பம்)<input id="d_veh" value="${esc(c.vehicle || '')}" placeholder="உ.ம். TN 63 AB 1234" style="text-transform:uppercase"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveDrv">சேமி</button></div>${DB.get('drivers', c.id) ? '<button class="btn red sm" data-act="delDrv">இந்த டிரைவரை நீக்கு</button>' : ''}</div>`; }
-function editCustHTML() { const c = editing; return `<div class="card">${taField('name', 'பெயர்', c.nameEn || '', c.name || '')}${taField('town', 'ஊர்', c.townEn || '', c.town || '')}<div class="chips" id="townSug" style="gap:6px"></div><label>போன்<input id="e_phone" value="${esc(c.phone || '')}" inputmode="numeric"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveCust">சேமி</button></div></div>`; }
+function editDrvHTML() { const c = editing; return `<div class="card"><b>${DB.get('drivers', c.id) ? 'டிரைவர் விவரம் மாற்று' : 'புதிய டிரைவர்'}</b>${taField('name', 'டிரைவர் பெயர்', c.name || '', c.nameTa || '', 'placeholder="உ.ம். murugan"')}<label>போன்<input id="d_phone" value="${esc(c.phone || '')}" type="tel" inputmode="tel"></label><label>வண்டி எண் (விருப்பம்)<input id="d_veh" value="${esc(c.vehicle || '')}" placeholder="உ.ம். TN 63 AB 1234" style="text-transform:uppercase"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveDrv">சேமி</button></div>${DB.get('drivers', c.id) ? '<button class="btn red sm" data-act="delDrv">இந்த டிரைவரை நீக்கு</button>' : ''}</div>`; }
+function editCustHTML() { const c = editing; return `<div class="card">${taField('name', 'பெயர்', c.nameEn || '', c.name || '')}${taField('town', 'ஊர்', c.townEn || '', c.town || '')}<div class="chips" id="townSug" style="gap:6px"></div><label>போன்<input id="e_phone" value="${esc(c.phone || '')}" type="tel" inputmode="tel"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveCust">சேமி</button></div></div>`; }
 
 /* ---------- கணக்கு: வரவு-செலவு, ஆட்கள், வருகை, சம்பளம் ---------- */
 const EXP = [
@@ -1281,9 +1290,9 @@ app.addEventListener('click', e => {
   const d = view.name === 'doc' ? DB.get(view.t, view.id) : null;
   if (act === 'toggleOther') { draft.otherOpen = !otherOpen(draft, DB.settings()); return render(); }
   if (act === 'addDef') { draft.otherOpen = true; draft.defects = draft.defects || {}; draft.defects['c:' + Date.now().toString(36)] = { on: true, kg: '', label: '' }; render(); const ls = app.querySelectorAll('[data-dl]'); if (ls.length) ls[ls.length - 1].focus(); return; }
-  if (act === 'addRow') { draft.rows.push({ bags: '', kg: '' }); render(); const ins = app.querySelectorAll('[data-rb]'); ins[ins.length - 1].focus(); }
+  if (act === 'addRow') addRowFocus();
   else if (act === 'saveOp') saveOp();
-  else if (act === 'custClear') { const o = draft || cart; if (o) { o.custId = ''; o.name = ''; o.nameTa = ''; o.phone = ''; if ($('#en_town') && draft) { o.town = ''; o.townTa = ''; } render(); } }
+  else if (act === 'custClear') { const o = draft || cart; if (o) { o.custId = ''; o.name = ''; o.nameTa = ''; o.phone = ''; if ($('#in_town') && draft) { o.town = ''; o.townTa = ''; } render(); } }
   else if (act === 'saveSale') saveSale();
   else if (act === 'addPaddy') { if (num(cart.pmoo) <= 0 || num(cart.prate) <= 0) return toast('மூட்டையும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: 'paddy', name: 'நெல் · ' + cart.pty, unit: 'மூட்டை', price: r2(num(cart.prate)), qty: r2(num(cart.pmoo)) }); cart.pmoo = ''; cart.prate = ''; render(); }
   else if (act === 'addWs') { const rate = num($('#w_rate').value), q = num($('#w_qty').value); if (q <= 0 || rate <= 0) return toast('கிலோவும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: cart.cat, name: catName(cart.cat), unit: 'கிலோ', price: r2(rate), qty: r2(q) }); cart.wqty = ''; cart.wrate = ''; render(); }
@@ -1314,7 +1323,7 @@ app.addEventListener('click', e => {
   else if (act === 'trBack') { trOpen = null; editing = null; render(); }
   else if (act === 'newTrader') { editing = { trForm: true, id: uid(), name: '', nameTa: '', town: '', phone: '', cats: [] }; render(); }
   else if (act === 'trEdit') { const t = DB.get('traders', trOpen); editing = Object.assign({}, t, { trForm: true, isEdit: true, name: t.nameEn || t.name, nameTa: t.name, nameFix: !!t.nameEn, cats: trCats(t).slice() }); render(); }
-  else if (act === 'saleNewTr') { cart.newTr = { trn: '', trnTa: '', phone: '', cats: [] }; render(); const i = $('#en_trn'); if (i) i.focus(); }
+  else if (act === 'saleNewTr') { cart.newTr = { trn: '', trnTa: '', phone: '', cats: [] }; render(); const i = $('#in_trn'); if (i) i.focus(); }
   else if (act === 'saleNewTrCancel') { cart.newTr = null; render(); }
   else if (act === 'saleNewTrSave') {
     const nt = cart.newTr, ph = $('#trn_phone'); if (ph) nt.phone = ph.value;
