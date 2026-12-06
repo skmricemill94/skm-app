@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{var _t=localStorage.getItem('rm_theme');if(_t)document.documentElement.dataset.theme=JSON.parse(_t);var _z=localStorage.getItem('rm_size');if(_z)document.documentElement.dataset.size=JSON.parse(_z);}catch(e){}</script>
 <style>
 /* VOICE: a premium counter tool for a family rice mill — calm, confident, quick
    IDEA: a well-kept ledger: deep paddy green cover, thin gold rule, crisp white pages
@@ -18,6 +19,20 @@
    LAYOUT: phone-first column, max 640px, icon tiles, floating pill tab bar */
 :root{color-scheme:light dark;--bg:light-dark(#EEF1EC,#0C110E);--card:light-dark(#FFFFFF,#161D19);--ink:light-dark(#14201A,#E7EEE9);--mut:light-dark(#5F6B64,#9DAAA2);--line:light-dark(#E1E6E2,#26302A);--g:light-dark(#0E3B2B,#6CC79A);--g2:light-dark(#17573F,#4FA67C);--gbg:light-dark(#E8F1EC,#18291F);--gold:light-dark(#A07C2C,#D9B866);--goldbg:light-dark(#F6EFDF,#2B2516);--or:#B9500A;--red:light-dark(#B42318,#F08A80);--sh:0 1px 2px rgba(14,59,43,.05),0 6px 20px rgba(14,59,43,.07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* themes chosen per phone (மேலும் → அமைப்புகள் → தோற்றம்) */
+:root[data-theme=hc]{color-scheme:light;--bg:#FFFFFF;--card:#FFFFFF;--ink:#000000;--mut:#1F2A24;--line:#4A544E;--g:#0A3A27;--g2:#0A3A27;--gbg:#E3F1E8;--gold:#7A5A12;--goldbg:#F5EBD2;--red:#A3150B;--sh:none}
+:root[data-theme=hc] .card,:root[data-theme=hc] .tile,:root[data-theme=hc] .item,:root[data-theme=hc] .search input{border:1.5px solid #4A544E;box-shadow:none}
+:root[data-theme=hc] body{font-weight:500}:root[data-theme=hc] label{color:#000}:root[data-theme=hc] input,:root[data-theme=hc] select,:root[data-theme=hc] textarea{background:#fff;border:1.5px solid #4A544E}
+:root[data-theme=hc] .muted,:root[data-theme=hc] small{color:#1F2A24}:root[data-theme=hc] header small,:root[data-theme=hc] .hero small,:root[data-theme=hc] nav small{color:#CFE0D6}
+:root[data-theme=maroon]{color-scheme:light;--bg:#F6EEE0;--card:#FFFCF6;--ink:#2B1810;--mut:#6A5244;--line:#E5D5BE;--g:#7A1F1F;--g2:#952C2C;--gbg:#F5E2DA;--gold:#946C16;--goldbg:#F6EAD0;--red:#A3150B;--sh:0 1px 2px rgba(90,30,20,.06),0 6px 20px rgba(90,30,20,.08)}
+:root[data-theme=maroon] header{background:linear-gradient(90deg,#5C1414 30%,rgba(92,20,20,.2) 75%),url(header-bg.svg) right center/cover no-repeat,#5C1414}
+:root[data-theme=maroon] .hero,:root[data-theme=maroon] nav{background:#5C1414}:root[data-theme=maroon] nav a.on{color:#5C1414}
+:root[data-theme=blue]{color-scheme:light;--bg:#EDF2F8;--card:#FFFFFF;--ink:#0F1B2D;--mut:#4F5D70;--line:#D6DFEA;--g:#123E6B;--g2:#1C5592;--gbg:#E3ECF7;--gold:#9A6B10;--goldbg:#F7ECD6;--red:#B42318;--sh:0 1px 2px rgba(18,62,107,.06),0 6px 20px rgba(18,62,107,.08)}
+:root[data-theme=blue] header{background:linear-gradient(90deg,#0F3358 30%,rgba(15,51,88,.2) 75%),url(header-bg.svg) right center/cover no-repeat,#0F3358}
+:root[data-theme=blue] .hero,:root[data-theme=blue] nav{background:#0F3358}:root[data-theme=blue] nav a.on{color:#0F3358}
+:root[data-size=lg] body{font-size:18px}:root[data-size=lg] label{font-size:15px}:root[data-size=lg] input,:root[data-size=lg] select{font-size:18px;height:54px}
+:root[data-size=lg] .item b,:root[data-size=lg] .chip,:root[data-size=lg] .btn{font-size:17px}:root[data-size=lg] small{font-size:13.5px}
+.swatch{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-3px;border:1px solid rgba(0,0,0,.2)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans Tamil',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -260,9 +275,14 @@ function bindTa(obj, keys, after) {
   keys.forEach(k => {
     const en = $('#en_' + k), ta = $('#ta_' + k); if (!en) return;
     const box = $('#alt_' + k);
-    const alts = () => { if (!box) return; const v = ta.value.trim(); box.innerHTML = v && /[a-z]/i.test(en.value) ? '<small class="muted" style="width:100%">தவறாக இருந்தால் சரியானதைத் தொடுங்கள்:</small>' + taAlts(v).map(a => `<button class="chip" style="min-height:40px;padding:0 12px;font-weight:600" data-altv="${esc(a)}">${esc(a)}</button>`).join('') : ''; };
-    if (box) box.onclick = e => { const b = e.target.closest('[data-altv]'); if (!b) return; e.stopPropagation(); ta.value = b.dataset.altv; obj[k + 'Ta'] = ta.value; obj[k + 'Fix'] = ta.value !== toTa(obj[k]); alts(); };
-    en.oninput = () => { obj[k] = en.value; obj[k + 'Fix'] = false; { obj[k + 'Ta'] = toTa(en.value); ta.value = obj[k + 'Ta']; } alts(); if (after) after(k); };
+    const alts = () => { if (!box) return; const v = ta.value.trim();
+      if (!(v && /[a-z]/i.test(en.value))) { box.innerHTML = ''; return; }
+      if (box.dataset.open !== '1') { box.innerHTML = '<button class="chip" data-altopen="1" style="font-size:13px;min-height:34px">தமிழ் எழுத்து தவறா? திருத்த</button>'; return; }
+      _altsFull(); };
+    const _altsFull = () => { const v = ta.value.trim(); box.innerHTML = v && /[a-z]/i.test(en.value) ? '<small class="muted" style="width:100%">தவறாக இருந்தால் சரியானதைத் தொடுங்கள்:</small>' + taAlts(v).map(a => `<button class="chip" style="min-height:40px;padding:0 12px;font-weight:600" data-altv="${esc(a)}">${esc(a)}</button>`).join('') : ''; };
+    if (box) box.onclick = e => { if (e.target.closest('[data-altopen]')) { e.stopPropagation(); box.dataset.open = '1'; alts(); return; }
+      const b = e.target.closest('[data-altv]'); if (!b) return; e.stopPropagation(); ta.value = b.dataset.altv; obj[k + 'Ta'] = ta.value; obj[k + 'Fix'] = ta.value !== toTa(obj[k]); box.dataset.open = ''; alts(); };
+    en.oninput = () => { if (box) box.dataset.open = ''; obj[k] = en.value; obj[k + 'Fix'] = false; { obj[k + 'Ta'] = toTa(en.value); ta.value = obj[k + 'Ta']; } alts(); if (after) after(k); };
     ta.oninput = () => { obj[k + 'Ta'] = ta.value; obj[k + 'Fix'] = ta.value !== toTa(obj[k]); };
   });
 }
@@ -350,7 +370,10 @@ function bindCustPicker(obj, phoneSel) {
   obj._custTownChanged = () => { if (obj.custId) { obj.custId = ''; showBadge(); } if (obj.name.trim().length >= 2) show(custMatches(obj.name, 8, obj.town)); };
   if (ph) ph.oninput = () => {
     obj.phone = ph.value; const d = digits(ph.value);
-    if (obj.custId) { const c = DB.get('customers', obj.custId); if (!c || digits(c.phone) !== d) { obj.custId = ''; showBadge(); } }
+    if (obj.custId) { const c = DB.get('customers', obj.custId);
+      const other = d.length === 10 && DB.all('customers').some(x => x.id !== obj.custId && digits(x.phone) === d);
+      if (!c || (other && digits(c.phone) !== d)) { obj.custId = ''; showBadge(); }
+      else { badge.querySelector('span') && (badge.querySelector('span').innerHTML = '✓ பழைய வாடிக்கையாளர்: ' + custLine(Object.assign({}, c, { phone: ph.value.trim() || c.phone })) + (d && digits(c.phone) !== d ? ' <small>(போன் சேமிக்கப்படும்)</small>' : '')); return show([]); } }
     if (d.length < 4) return show([]);
     const list = custMatches(d);
     if (d.length === 10) { const exact = list.filter(c => digits(c.phone) === d); if (exact.length === 1 && !obj.name.trim()) return pick(exact[0]); if (exact.length) return show(exact); }
@@ -361,7 +384,10 @@ function bindCustPicker(obj, phoneSel) {
 /* before saving a bill: find the customer, or ask when someone with the same name (same town) or same phone already exists */
 function resolveCustomer(r, opts, done) {
   const all = DB.all('customers');
-  const upd = c => { DB.put('customers', Object.assign(c, { phone: c.phone || r.phone || '' })); done(c.id); };
+  const upd = c => { const np = (r.phone || '').trim(); const ch = {};
+    if (np && digits(np) !== digits(c.phone)) { if (c.phone) ch.phoneOld = c.phone; ch.phone = np; }
+    if (r.town && !c.town) { ch.town = r.town; ch.townEn = r.townEn || ''; }
+    if (Object.keys(ch).length) DB.put('customers', Object.assign(c, ch)); done(c.id); };
   if (r.custId) { const c = DB.get('customers', r.custId); if (c) return upd(c); }
   if (!r.name) return done('');
   const k = ckey(r.nameEn || r.name), d = digits(r.phone);
@@ -596,8 +622,9 @@ function viewOpForm() {
    ${taField('town', 'ஊர்', d.town, d.townTa, 'placeholder="உ.ம். vaniyakkudi"')}<div class="chips" id="townSug" style="gap:6px"></div>
    <label>தேதி<input id="f_date" type="date" value="${esc(d.date)}"></label>
    <span class="muted">நெல் வகை</span><div class="chips">${types.map(t => `<button class="chip ${d.paddy === t ? 'on' : ''}" data-paddy="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
-  <div class="card"><b>நெல் கொண்டு வந்த வண்டி / டிரைவர்</b><datalist id="drivers">${DB.all('drivers').map(x => `<option value="${esc(x.nameEn || x.name)}">${esc(x.name + (x.vehicle ? ' · ' + x.vehicle : ''))}</option>`).join('')}</datalist>
-   ${taField('driver', 'டிரைவர் பெயர்', d.driver, d.driverTa, 'list="drivers" placeholder="உ.ம். murugan"')}
+  <div class="card"><b>நெல் கொண்டு வந்த வண்டி / டிரைவர்</b>${(() => { const dl = DB.all('drivers').slice().sort((a, b) => (a.nameEn || a.name).localeCompare(b.nameEn || b.name)); return dl.length ? `<span class="muted">பட்டியலில் இருந்து தொடுங்கள்:</span><div class="chips">${dl.map(x => `<button class="chip ${draft.driverTa === x.name ? 'on' : ''}" data-pickdrv="${esc(x.id)}">${esc(x.name)}${x.vehicle ? ' · ' + esc(x.vehicle) : ''}</button>`).join('')}</div>` : '<span class="muted">டிரைவர்களை மேலும் → டிரைவர்கள் பக்கத்தில் சேர்த்தால் இங்கே தொட்டுத் தேர்ந்தெடுக்கலாம்.</span>'; })()}
+   ${taField('driver', 'டிரைவர் பெயர் (பட்டியலில் இல்லையென்றால்)', d.driver, d.driverTa, 'placeholder="உ.ம். murugan"')}
+   <label>டிரைவர் போன் (விருப்பம்)<input id="f_dphone" value="${esc(d.driverPhone || '')}" inputmode="numeric"></label>
    <label>வண்டி எண் (விருப்பம்)<input id="f_veh" value="${esc(d.vehicle)}" placeholder="உ.ம். TN 63 AB 1234" style="text-transform:uppercase"></label></div>
   <div class="card"><div class="between"><b>எடை விவரம்</b><button class="btn sm o" data-act="addRow">+ வரி</button></div>
    ${d.rows.map((r, i) => `<div class="row" style="align-items:flex-end"><label>சாக்கு<input data-rb="${i}" value="${esc(r.bags)}" inputmode="numeric"></label><label style="flex:1.4">கிலோ<input data-rk="${i}" value="${esc(r.kg)}" inputmode="decimal"></label><button class="btn sm red" style="flex:0 0 48px;padding:0" data-del="${i}" aria-label="வரியை நீக்கு">×</button></div>`).join('')}</div>
@@ -617,7 +644,7 @@ function viewOpForm() {
   const bind = (id, k) => { const el = $(id); if (el) el.oninput = () => { d[k] = el.value; }; };
   bindTa(d, ['name', 'town', 'driver'], k => { if (k === 'name') d._custNameChanged(); if (k === 'town') { townSuggest(d); d._custTownChanged(); } if (k === 'driver') fillDriver(); });
   bindCustPicker(d, '#f_phone');
-  bind('#f_veh', 'vehicle');
+  bind('#f_veh', 'vehicle'); bind('#f_dphone', 'driverPhone');
   bind('#f_date', 'date'); bind('#f_recv', 'received'); bind('#f_rem', 'remarks');
   app.querySelectorAll('[data-rb],[data-rk]').forEach(el => el.oninput = () => {
     const i = +(el.dataset.rb ?? el.dataset.rk); d.rows[i][el.dataset.rb !== undefined ? 'bags' : 'kg'] = el.value;
@@ -637,6 +664,7 @@ function fillDriver() {
   const c = findDriver(draft.driver); if (!c) return;
   draft.driverTa = c.name; draft.driverFix = c.name !== toTa(draft.driver); $('#ta_driver').value = c.name;
   if (!draft.vehicle && c.vehicle) { draft.vehicle = c.vehicle; $('#f_veh').value = c.vehicle; }
+  if (!draft.driverPhone && c.phone) { draft.driverPhone = c.phone; const p = $('#f_dphone'); if (p) p.value = c.phone; }
 }
 const defectNames = (s, key) => String(s[key || 'defects'] || '').split(',').map(x => x.trim()).filter(Boolean);
 const otherOpen = (d, s) => !!d.otherOpen || Object.keys(d.defects || {}).some(k => d.defects[k].on && (k.startsWith('c:') || defectNames(s, 'defectsOther').includes(k)));
@@ -665,12 +693,12 @@ function saveOp() {
   const old = d.id ? DB.get('ops', d.id) : null;
   const rec = Object.assign({}, old || {}, {
     id: d.id || uid(), kind: d.kind, no: old ? old.no : nextNo('ops', d.kind === 'parboil' ? 'PB' : 'EX', d.date), date: d.date,
-    custId: d.custId || '', name: (d.nameTa || d.name).trim(), nameEn: d.name.trim(), town: (d.townTa || d.town).trim(), townEn: d.town.trim(), phone: d.phone.trim(), driver: (d.driverTa || d.driver || '').trim(), driverEn: (d.driver || '').trim(), vehicle: (d.vehicle || '').trim().toUpperCase(), paddy: d.paddy, rows: d.rows.filter(r => num(r.kg) > 0),
+    custId: d.custId || '', name: (d.nameTa || d.name).trim(), nameEn: d.name.trim(), town: (d.townTa || d.town).trim(), townEn: d.town.trim(), phone: d.phone.trim(), driverPhone: (d.driverPhone || '').trim(), driver: (d.driverTa || d.driver || '').trim(), driverEn: (d.driver || '').trim(), vehicle: (d.vehicle || '').trim().toUpperCase(), paddy: d.paddy, rows: d.rows.filter(r => num(r.kg) > 0),
     remarks: d.remarks.trim(), defects: d.quality === 'bad' ? JSON.parse(JSON.stringify(d.defects || {})) : {}, rate: s.rate, mootaiKg: s.mootaiKg, status: old ? old.status : 'active', created: old ? old.created : Date.now()
   }, c);
   if (!old) rec.payments = num(d.received) > 0 ? [{ amt: num(d.received), date: d.date }] : [];
   if (d.nameFix) learnTa(d.name, d.nameTa); if (d.townFix) learnTa(d.town, d.townTa); if (d.driverFix) learnTa(d.driver, d.driverTa);
-  if (rec.driver) { const dv = findDriver(rec.driverEn || rec.driver); DB.put('drivers', Object.assign(dv || { id: uid() }, { name: rec.driver, nameEn: rec.driverEn || (dv && dv.nameEn) || '', vehicle: rec.vehicle || (dv && dv.vehicle) || '' })); }
+  if (rec.driver) { const dv = findDriver(rec.driverEn || rec.driver); DB.put('drivers', Object.assign(dv || { id: uid() }, { name: rec.driver, nameEn: rec.driverEn || (dv && dv.nameEn) || '', vehicle: rec.vehicle || (dv && dv.vehicle) || '', phone: rec.driverPhone || (dv && dv.phone) || '' })); }
   resolveCustomer(rec, { needTown: true }, cid => {
     if (cid === null) return;
     rec.custId = cid || '';
@@ -829,11 +857,11 @@ function viewSales() {
 let moreTab = 'customers', editing = null, custQ = '';
 function viewMore() {
   setTitle('மேலும்');
-  const tabs = `<div class="chips">${[['customers', 'வாடிக்கையாளர்'], ['traders', 'வியாபாரிகள்'], ['products', 'பொருட்கள்'], ['settings', 'அமைப்புகள்']].map(t => `<button class="chip ${moreTab === t[0] ? 'on' : ''}" data-mt="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const tabs = `<div class="chips">${[['customers', 'வாடிக்கையாளர்'], ['drivers', 'டிரைவர்கள்'], ['traders', 'வியாபாரிகள்'], ['products', 'பொருட்கள்'], ['settings', 'அமைப்புகள்']].map(t => `<button class="chip ${moreTab === t[0] ? 'on' : ''}" data-mt="${t[0]}">${t[1]}</button>`).join('')}</div>`;
   if (moreTab === 'settings') {
     const s = DB.settings();
     const f = (k, l, type) => `<label>${l}<input data-set="${k}" value="${esc(s[k])}" ${type ? 'inputmode="decimal"' : ''}></label>`;
-    app.innerHTML = tabs + linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியலை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div><div class="card"><b>கட்டணம் & கணக்கு</b>${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${f('paddyTypes', 'நெல் வகைகள் (comma போட்டுப் பிரிக்கவும்)')}</div><div class="card"><b>மாதச் சம்பள விதி</b>${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}</div>
+    app.innerHTML = tabs + themeCardHTML() + linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியலை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div><div class="card"><b>கட்டணம் & கணக்கு</b>${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${f('paddyTypes', 'நெல் வகைகள் (comma போட்டுப் பிரிக்கவும்)')}</div><div class="card"><b>மாதச் சம்பள விதி</b>${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}</div>
     <div class="card"><b>மில் விவரம் (பில்லில் வரும்)</b>${f('millName', 'மில் பெயர்')}${f('place', 'ஊர்')}${f('address', 'முகவரி')}${f('phone', 'போன்')}</div>
     <div class="card"><b>பில் பின்னணிப் படம்</b><div class="chips">${BG_OPTS.map(o => `<button class="chip ${bgKind(s) === o[0] ? 'on' : ''}" data-bg="${o[0]}">${o[1]}</button>`).join('')}</div></div>
     <div class="card"><b>GST (விருப்பம்)</b><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input data-set="gstOn" type="checkbox" style="width:24px;height:24px" ${s.gstOn ? 'checked' : ''}> விற்பனையில் GST option காட்டு</label>${f('gstPct', 'GST %', 1)}${f('gstin', 'GSTIN எண்')}</div>
@@ -849,6 +877,11 @@ function viewMore() {
     app.innerHTML = tabs + `<button class="btn" data-act="newProd">+ புதிய பொருள்</button>${editing ? editProdHTML() : ''}` +
       SCATS.filter(c => c[0] !== 'paddy').map(c => { const list = ps.filter(p => p.cat === c[0]); return list.length ? `<h2>${c[1]}</h2>` + list.map(p => `<button class="item" data-ep="${esc(p.id)}"><span class="mid"><b>${esc(p.name)}</b>${p.active ? '' : ' <span class="tag done">நிறுத்தப்பட்டது</span>'}<small>${esc(p.unit)} · விலை மாற்றம் ${(p.hist || []).length} முறை</small></span><span class="amt">${money(p.price)}<small>/ ${esc(p.unit)}</small></span></button>`).join('') : ''; }).join('') +
       '<span class="muted">நெல் விற்பனைக்கு ஒவ்வொரு முறையும் அன்றைய மூட்டை விலையைப் போடலாம், அதனால் நெல் இங்கே இல்லை.</span>';
+  } else if (moreTab === 'drivers') {
+    const ds = DB.all('drivers').slice().sort((a, b) => (a.nameEn || a.name).localeCompare(b.nameEn || b.name));
+    app.innerHTML = tabs + `<button class="btn" data-act="newDrv">+ புதிய டிரைவர்</button>${editing && editing.drv ? editDrvHTML() : ''}` +
+      (ds.length ? ds.map((x, i) => `<button class="item" data-edrv="${esc(x.id)}"><span class="mid"><b>${i + 1}. ${esc(x.name)}</b><small>${esc([x.phone, x.vehicle].filter(Boolean).join(' · ') || 'போன் / வண்டி இல்லை')}</small></span></button>`).join('') : '<div class="card muted">டிரைவர்கள் இல்லை. மேலே உள்ள பொத்தானில் சேர்க்கலாம். பில்லில் புதிய டிரைவர் பெயர் போட்டாலும் இங்கே தானாகச் சேரும்.</div>');
+    if (editing && editing.drv) { bindTa(editing, ['name']); }
   } else if (moreTab === 'traders') {
     app.innerHTML = tabs + tradersHTML();
     if (editing && editing.trForm) bindTa(editing, ['name']);
@@ -890,6 +923,14 @@ function tradersHTML() {
   return `<button class="btn" data-act="newTrader">+ புதிய வியாபாரி</button>` + ts.map(t => { const b = traderBal(t.id); return `<button class="item" data-act="trOpen" data-tid="${esc(t.id)}"><span class="ki">${icon('users', 22)}</span><span class="mid"><b>${esc(t.name)}</b><small>${esc(trCats(t).map(catName).join(', '))}${t.town || t.phone ? ' · ' + esc([t.town, t.phone].filter(Boolean).join(' · ')) : ''}</small></span><span class="amt ${b > 0 ? 'red' : ''}">${money(b)}<small>நிலுவை</small></span></button>`; }).join('') +
     '<h2>மொத்த விலை வரலாறு</h2>' + WS_CATS.map(c => { const h = wsRateHist(c).slice(0, 6); return `<div class="card"><b>${catName(c)}</b>${h.length ? h.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} ${esc(x.unit)}</small><b class="num">₹${kg(x.rate)} / ${esc(x.unit)}</b></div>`).join('') : '<span class="muted">இன்னும் விற்பனை இல்லை</span>'}</div>`; }).join('');
 }
+const THEMES = [['', 'தானாக (போன் அமைப்பு)', '#0E3B2B'], ['light', 'பகல் (வெள்ளை)', '#EEF1EC'], ['dark', 'இரவு (கருப்பு)', '#0C110E'], ['hc', 'உயர் தெளிவு (வெயிலில்)', '#000000'], ['maroon', 'கோயில் மெரூன்', '#7A1F1F'], ['blue', 'நீலம்', '#123E6B']];
+function themeCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get('rm_size', '');
+  return `<div class="card"><b>தோற்றம் (இந்த போனுக்கு மட்டும்)</b><div class="chips">${THEMES.map(t => `<button class="chip ${cur === t[0] ? 'on' : ''}" data-themeset="${t[0]}"><span class="swatch" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div>
+    <span class="muted">எழுத்து அளவு</span><div class="chips"><button class="chip ${sz !== 'lg' ? 'on' : ''}" data-sizeset="">சாதாரணம்</button><button class="chip ${sz === 'lg' ? 'on' : ''}" data-sizeset="lg">பெரியது</button></div></div>`; }
+function applyLook() { const t = store.get('rm_theme', ''), z = store.get('rm_size', ''); const r = document.documentElement;
+  if (t) r.dataset.theme = t; else delete r.dataset.theme; if (z) r.dataset.size = z; else delete r.dataset.size;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'maroon' ? '#5C1414' : t === 'blue' ? '#0F3358' : '#0E3B2B'; }
+function editDrvHTML() { const c = editing; return `<div class="card"><b>${DB.get('drivers', c.id) ? 'டிரைவர் விவரம் மாற்று' : 'புதிய டிரைவர்'}</b>${taField('name', 'டிரைவர் பெயர்', c.name || '', c.nameTa || '', 'placeholder="உ.ம். murugan"')}<label>போன்<input id="d_phone" value="${esc(c.phone || '')}" inputmode="numeric"></label><label>வண்டி எண் (விருப்பம்)<input id="d_veh" value="${esc(c.vehicle || '')}" placeholder="உ.ம். TN 63 AB 1234" style="text-transform:uppercase"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveDrv">சேமி</button></div>${DB.get('drivers', c.id) ? '<button class="btn red sm" data-act="delDrv">இந்த டிரைவரை நீக்கு</button>' : ''}</div>`; }
 function editCustHTML() { const c = editing; return `<div class="card">${taField('name', 'பெயர்', c.nameEn || '', c.name || '')}${taField('town', 'ஊர்', c.townEn || '', c.town || '')}<div class="chips" id="townSug" style="gap:6px"></div><label>போன்<input id="e_phone" value="${esc(c.phone || '')}" inputmode="numeric"></label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveCust">சேமி</button></div></div>`; }
 
 /* ---------- கணக்கு: வரவு-செலவு, ஆட்கள், வருகை, சம்பளம் ---------- */
@@ -1193,6 +1234,11 @@ function render() {
   const tab = { opForm: 'ops', doc: view.t === 'sales' ? 'sales' : 'ops', saleForm: 'sales' }[v] || v;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
   $('#millName').textContent = DB.settings().millName;
+  if (v === 'home') { const L = store.get('rm_link', {}), q = store.get('rm_queue', []);
+    let note = '';
+    if (!L.key) note = `<div class="card" style="border:2px solid #C0392B;background:#FDECEA"><b style="color:#C0392B">இந்த போன் Online-ல் இணைக்கப்படவில்லை</b><span>இதில் போடும் பில்கள் மற்ற போன்களில் தெரியாது, Google Sheet-லும் சேராது.</span><button class="btn" data-act="goLink">இப்போதே இணை</button></div>`;
+    else if (q.length) note = `<div class="card" style="border:2px solid #E0A100;background:#FFF7E0"><b>${q.length} பதிவுகள் இன்னும் Sheet-க்குப் போகவில்லை</b><span>${navigator.onLine ? 'அனுப்பிக்கொண்டிருக்கிறது…' : 'இணையம் இல்லை. இணையம் வந்ததும் தானாகப் போகும்.'}${L.err ? ' (பிழை: ' + esc(L.err) + ')' : ''}</span></div>`;
+    if (note) app.insertAdjacentHTML('afterbegin', note); }
 }
 function fromHash() { const h = location.hash.slice(1); view = { name: ['home', 'ops', 'sales', 'acc', 'more'].includes(h) ? h : 'home' }; editing = null; render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', fromHash);
@@ -1227,6 +1273,10 @@ app.addEventListener('click', e => {
   if (ds.pu) { editing.name = $('#e_name').value; editing.price = $('#e_price').value; editing.active = $('#e_active').checked; editing.unit = ds.pu; return render(); }
   if (ds.tpm) { const a = $('#tpAmt').value, n = $('#tpNote').value; view.tpMode = ds.tpm; render(); $('#tpAmt').value = a; $('#tpNote').value = n; return; }
   if (ds.ec) { editing = Object.assign({}, DB.get('customers', ds.ec)); render(); return window.scrollTo(0, 0); }
+  if (ds.edrv) { const x = DB.get('drivers', ds.edrv); editing = { drv: true, id: x.id, name: x.nameEn || '', nameTa: x.name, nameFix: true, phone: x.phone || '', vehicle: x.vehicle || '' }; render(); return window.scrollTo(0, 0); }
+  if (ds.themeset !== undefined) { store.set('rm_theme', ds.themeset); applyLook(); render(); return; }
+  if (ds.sizeset !== undefined) { store.set('rm_size', ds.sizeset); applyLook(); render(); return; }
+  if (ds.pickdrv) { const x = DB.get('drivers', ds.pickdrv); if (x && draft) { draft.driver = x.nameEn || x.name; draft.driverTa = x.name; draft.driverFix = false; draft.driverPhone = x.phone || ''; draft.vehicle = x.vehicle || draft.vehicle; render(); } return; }
   const act = ds.act; if (!act) return;
   const d = view.name === 'doc' ? DB.get(view.t, view.id) : null;
   if (act === 'toggleOther') { draft.otherOpen = !otherOpen(draft, DB.settings()); return render(); }
@@ -1251,6 +1301,7 @@ app.addEventListener('click', e => {
   else if (act === 'editOp') { draft = Object.assign({}, d, { quality: d.quality || 'ok', defects: JSON.parse(JSON.stringify(d.defects || {})), kurPer: d.kurPer ?? DB.settings().kurunaiKg, noKur: !!d.noKur, name: d.nameEn || d.name, nameTa: d.name, town: d.townEn || d.town || '', townTa: d.town || '', driver: d.driverEn || d.driver || '', driverTa: d.driver || '', vehicle: d.vehicle || '', nameFix: true, townFix: true, driverFix: !!d.driver, rows: d.rows.map(r => ({ bags: String(r.bags ?? ''), kg: String(r.kg ?? '') })), received: '', remarks: d.remarks || '' }); view = { name: 'opForm' }; render(); }
   else if (act === 'complete') ask(d.no + ' டெலிவரி முடிந்ததாகக் குறிக்கவா? பிறகு திருத்த முடியாது.', 'ஆம், முடிந்தது', () => { d.status = 'completed'; d.doneDate = today(); DB.put('ops', d); render(); toast('முடிந்ததாகக் குறிக்கப்பட்டது'); });
   else if (act === 'linkSave') { linkSetup($('#linkKey').value); }
+  else if (act === 'goLink') { moreTab = 'settings'; goTab('more'); }
   else if (act === 'syncNow') { syncNow().then(() => { render(); toast(link().ok ? 'Sync முடிந்தது' : 'இணைப்பு இல்லை: ' + link().err); }); }
   else if (act === 'saveSettings') {
     const s = DB.settings();
@@ -1275,6 +1326,10 @@ app.addEventListener('click', e => {
   else if (act === 'saveTrader') { const nm = (editing.nameTa || editing.name).trim(); if (!nm) return toast('பெயர் கொடுங்கள்'); if (!(editing.cats || []).length) return toast('வாங்கும் பொருட்களைத் தேர்ந்தெடுங்கள்'); if (editing.nameFix) learnTa(editing.name, editing.nameTa); DB.put('traders', { id: editing.id, name: nm, nameEn: editing.name.trim(), town: $('#t_town').value.trim(), phone: $('#t_phone').value.trim(), cats: editing.cats }); editing = null; render(); toast('சேமிக்கப்பட்டது'); }
   else if (act === 'trPay') { const a = num($('#tpAmt').value); if (a <= 0) return toast('தொகை கொடுங்கள்'); DB.put('tpay', { id: uid(), tid: trOpen, date: today(), created: Date.now(), amt: r2(a), mode: view.tpMode || 'ரொக்கம்', note: $('#tpNote').value.trim() }); render(); toast(money(a) + ' பெறப்பட்டது · நிலுவை ' + money(traderBal(trOpen))); }
   else if (act === 'trSale') { const tid = trOpen; newSale(); cart.mode = 'ws'; cart.cat = WS_CATS[0]; cart.traderId = tid; render(); }
+  else if (act === 'newDrv') { editing = { drv: true, id: uid(), name: '', nameTa: '', phone: '', vehicle: '' }; render(); }
+  else if (act === 'saveDrv') { const ne = ($('#en_name').value || '').trim(), nt = ($('#ta_name').value || '').trim() || toTa(ne); if (!nt) return toast('பெயர் கொடுங்கள்');
+    DB.put('drivers', { id: editing.id, name: nt, nameEn: ne, phone: $('#d_phone').value.trim(), vehicle: $('#d_veh').value.trim().toUpperCase() }); editing = null; render(); toast('சேமிக்கப்பட்டது'); }
+  else if (act === 'delDrv') { ask('இந்த டிரைவரை பட்டியலில் இருந்து நீக்கவா? பழைய பில்கள் மாறாது.', 'நீக்கு', () => { DB.del('drivers', editing.id); editing = null; render(); }); }
   else if (act === 'newCust') { editing = { id: uid(), name: '', town: '', phone: '' }; render(); }
   else if (act === 'cancelEdit') { editing = null; render(); }
   else if (act === 'saveProd') {
@@ -1296,6 +1351,8 @@ app.addEventListener('click', e => {
 document.querySelectorAll('#nav a').forEach(a => { a.innerHTML = icon(a.dataset.ic) + '<span>' + a.textContent + '</span>'; });
 $('#hdDate').textContent = new Date().toLocaleDateString('ta-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); draft = null; cart = null; goTab(a.dataset.t); }));
+/* staff phones: open the app with  …/skm-app/#link=KEY  once and it links itself (the key is never stored in the public code) */
+(() => { const m = location.hash.match(/^#link=([A-Za-z0-9]+)/); if (m) { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { if (!store.get('rm_link', {}).key) linkSetup(m[1]); }, 300); } })();
 fromHash();
 setSyncDot(); syncNow();
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
