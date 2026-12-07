@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>அரிசி ஆலை பில்</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0E3B2B">
@@ -124,6 +124,19 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 @media print{@page{size:A5 portrait;margin:0}html,body{background:#fff}header,main,nav,.toast,.modal{display:none!important}#print{display:block}#print .bill{--py:9mm;--px:10mm;max-width:none;width:148mm;height:210mm;min-height:0;overflow:hidden;border-radius:0;box-shadow:none;font-size:10pt}}
 @media(prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}main>*{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
 .sug{display:flex;flex-direction:column;gap:6px}.sugi{display:block;width:100%;text-align:left;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.sugi:active{background:var(--gbg)}
+
+/* phone fit: nothing wider than the screen, notch / home-bar safe, no iOS zoom on inputs */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:hidden}
+header{padding-top:calc(14px + env(safe-area-inset-top));padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+header>div{min-width:0;flex:1 1 auto}header b{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+header .dt{flex:0 1 auto;min-width:0;white-space:normal;max-width:70px;line-height:1.25}
+nav{bottom:calc(10px + env(safe-area-inset-bottom))}main,#app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.row>*,.between>*,.item>*,.chips>*,.card>*{min-width:0}
+b,span,small,label,.chip,.item,.btn,td,th,p,h1,h2,h3{overflow-wrap:anywhere}
+.chip{white-space:normal;text-align:center;height:auto;min-height:40px;line-height:1.25;padding-top:6px;padding-bottom:6px}
+input,select,textarea{font-size:16px !important;max-width:100%}
+img,svg{max-width:100%}.bill{max-width:100%}
+.modal .card{max-height:85vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -137,9 +150,10 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 {
 /* ---------- data layer (swap this block for Google Sheets later) ---------- */
 const mem = {};
+let custVer = 0, custCacheV = -1, custCacheL = [];
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? d); } catch (e) { return mem[k] ?? d; } },
-  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { if (k === 'rm_customers') custVer++; mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'gopuram', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
 const DEFAULT_PRODUCTS = [['NLR 25', 1150], ['RNR 25', 1450], ['DLX 25', 3000], ['KNM 50', 2000], ['BROKEN RICE 50', 1200], ['BROKEN RICE RNR', 1100], ['Black rice & Kurunai', 970], ['HUSK', 750], ['Husk 50 customer', 400], ['NLR 1 kg', 46], ['RNR RICE (கிலோ)', 58], ['DLX (கிலோ)', 54], ['BROKEN RICE (கிலோ)', 22], ['HUSK 1KG', 15]];
@@ -327,10 +341,12 @@ const ckey = n => { let t = String(n || '').toLowerCase().split(/[\s.]+/).filter
 const digits = v => String(v || '').replace(/\D/g, '');
 const sameTown = (c, r) => { const a = ckey(c.townEn || ''), b = ckey(r.townEn || '');
   return (!!a && a === b) || (!!c.town && c.town === r.town); };
+/* read-only copy of the customer list for fast searching while typing */
+function custAll() { if (custCacheV !== custVer) { custCacheL = DB.all('customers'); custCacheV = custVer; } return custCacheL; }
 function custMatches(q, max, townQ) {
   q = String(q || '').trim(); if (!q) return [];
   if (!townQ && /\s/.test(q) && !/^[\d\s]+$/.test(q)) { const ws = q.split(/\s+/); const t = ws.pop(); const r = custMatches(ws.join(' '), 400, t); if (r.length) return r.slice(0, max || 8); }
-  const d = digits(q), all = DB.all('customers');
+  const d = digits(q), all = custAll();
   let hits;
   if (d.length >= 4 && d.length === q.replace(/\s/g, '').length) hits = all.filter(c => digits(c.phone).includes(d));
   else {
@@ -343,7 +359,8 @@ function custMatches(q, max, townQ) {
   return hits.slice(0, max || 8);
 }
 /* known towns (from the customer list) so a typed town gets the same Tamil spelling */
-function knownTowns() { const m = new Map(); DB.all('customers').forEach(c => { if (c.townEn && c.town) { const k = ckey(c.townEn); if (!k) return; if (!m.has(k)) m.set(k, { en: c.townEn, ta: c.town, n: 0 }); m.get(k).n++; } }); return m; }
+let ktCache = null, ktV = -1;
+function knownTowns() { if (ktV === custVer && ktCache) return ktCache; const m = new Map(); custAll().forEach(c => { if (c.townEn && c.town) { const k = ckey(c.townEn); if (!k) return; if (!m.has(k)) m.set(k, { en: c.townEn, ta: c.town, n: 0 }); m.get(k).n++; } }); ktCache = m; ktV = custVer; return m; }
 function townSuggest(obj) {
   const box = $('#townSug'); if (!box) return;
   const raw = String(obj.town || ''), v = ckey(raw); if (v.length < 2 || !/[a-z]/i.test(raw)) { box.innerHTML = ''; return; }
@@ -371,7 +388,7 @@ function bindCustPicker(obj, phoneSel) {
   };
   box.onclick = e => { const b = e.target.closest('[data-pickc]'); if (!b) return; const c = DB.get('customers', b.dataset.pickc); if (c) pick(c); };
   const uniqueByName = () => { const nt = (obj.nameTa || '').trim(); if (!nt) return null;
-    let c = DB.all('customers').filter(x => x.name === nt);
+    let c = custAll().filter(x => x.name === nt);
     if ($('#in_town') && (obj.townTa || obj.town)) c = c.filter(x => sameTown(x, { town: obj.townTa, townEn: obj.town }));
     return c.length === 1 ? c[0] : null; };
   obj._custNameChanged = how => { if (obj.custId) { obj.custId = ''; showBadge(); }
@@ -385,7 +402,7 @@ function bindCustPicker(obj, phoneSel) {
   if (ph) ph.oninput = () => {
     obj.phone = ph.value; const d = digits(ph.value);
     if (obj.custId) { const c = DB.get('customers', obj.custId);
-      const other = d.length === 10 && DB.all('customers').some(x => x.id !== obj.custId && digits(x.phone) === d);
+      const other = d.length === 10 && custAll().some(x => x.id !== obj.custId && digits(x.phone) === d);
       if (!c || (other && digits(c.phone) !== d)) { obj.custId = ''; showBadge(); }
       else { badge.querySelector('span') && (badge.querySelector('span').innerHTML = '✓ பழைய வாடிக்கையாளர்: ' + custLine(Object.assign({}, c, { phone: ph.value.trim() || c.phone })) + (d && digits(c.phone) !== d ? ' <small>(போன் சேமிக்கப்படும்)</small>' : '')); return show([]); } }
     if (d.length < 4) return show([]);
