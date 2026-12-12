@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('rm_theme');if(_t)document.documentElement.dataset.theme=JSON.parse(_t);var _z=localStorage.getItem('rm_size');if(_z)document.documentElement.dataset.size=JSON.parse(_z);}catch(e){}</script>
-<style>
+<style>@font-face{font-family:'SKM Tamil';src:url(tamil.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* VOICE: a premium counter tool for a family rice mill — calm, confident, quick
    IDEA: a well-kept ledger: deep paddy green cover, thin gold rule, crisp white pages
    PICTURE: the working app; today's takings in a dark "ledger cover" card at the top
@@ -34,11 +34,11 @@
 :root[data-size=lg] .item b,:root[data-size=lg] .chip,:root[data-size=lg] .btn{font-size:17px}:root[data-size=lg] small{font-size:13.5px}
 .swatch{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-3px;border:1px solid rgba(0,0,0,.2)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans Tamil',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'SKM Tamil','Noto Sans Tamil',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
-.num,.stat b,.amt,.sum b,.prod span{font-family:Manrope,'Noto Sans Tamil',sans-serif;font-variant-numeric:tabular-nums}
+.num,.stat b,.amt,.sum b,.prod span{font-family:Manrope,'SKM Tamil','Noto Sans Tamil',sans-serif;font-variant-numeric:tabular-nums}
 header{background:linear-gradient(90deg,#0E3B2B 30%,rgba(14,59,43,.15) 75%),url(header-bg.svg) right center/cover no-repeat,#0E3B2B;color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;border-bottom:2px solid #B8913A}
-header .logo{width:48px;height:48px;border-radius:50%;flex:none;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+header .logo{width:48px;height:48px;border-radius:10px;flex:none;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
 header b{display:block;font-size:14.5px;line-height:1.3;font-weight:700}header small{color:#CFE0D6;font-size:12px}
 header .dt{margin-left:auto;text-align:right;font-size:12px;color:#E9D49A;white-space:nowrap}
 main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-direction:column;gap:12px}
@@ -78,7 +78,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #B8913A;outline-offset:2p
 .item .ki{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--gbg);color:var(--g)}
 .item .ki.exchange{background:var(--goldbg);color:var(--gold)}.item .ki.sale{background:light-dark(#FBEBDD,#33200F);color:light-dark(#A3480A,#F0A060)}
 .item .mid{flex:1}.item b{font-weight:700}
-.amt small{display:block;font-weight:600;font-size:11px;font-family:'Noto Sans Tamil',sans-serif}
+.amt small{display:block;font-weight:600;font-size:11px;font-family:'SKM Tamil','Noto Sans Tamil',sans-serif}
 .item small{display:block;color:var(--mut);font-size:12px}.item .amt{font-weight:800;white-space:nowrap;text-align:right}
 .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--gbg);color:var(--g);white-space:nowrap;font-weight:600;vertical-align:2px}.tag.done{background:var(--line);color:var(--mut)}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;cursor:pointer;min-height:80px;display:flex;flex-direction:column;gap:3px;box-shadow:var(--sh)}
@@ -101,9 +101,10 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 .b-wm-full{top:0!important;left:0!important;width:100%!important;height:100%!important;opacity:.07!important}
 .b-wm{position:absolute;z-index:0;left:4%;width:92%;top:30%;height:56%;opacity:.15;pointer-events:none}
 .b-top{display:flex;align-items:center;gap:12px;background:#0E3B2B;color:#fff;margin:calc(-1*var(--py)) calc(-1*var(--px)) 0;padding:16px var(--px);border-bottom:3px solid #B8913A}
-.b-logo{width:58px;height:58px;border-radius:50%;flex:none;display:block}
-.b-mill{display:flex;flex-direction:column;flex:1}.b-mill b{font-size:16px;color:#F1E3B5;line-height:1.3}.b-mill span{font-size:10.5px;color:#CFE0D6}
-.b-doc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.b-doc b{font:800 13px Manrope,sans-serif;white-space:nowrap}.b-doc span{font-size:10.5px;color:#CFE0D6}
+.b-logo{width:84px;height:84px;border-radius:14px;flex:none;display:block;background:#fff;padding:2px}
+.b-mill{display:flex;flex-direction:column;flex:1}.b-mill b{font-size:18px;color:#F6E7B8;line-height:1.3}.b-mill span{font-size:12px;color:#FFFFFF;font-weight:600;line-height:1.4}
+.b-top.tl{flex-direction:column;align-items:stretch;gap:8px}.b-top.tl>.b-logo{align-self:center}.b-row{display:flex;gap:12px;align-items:center;width:100%}.b-logo.dk{background:transparent;padding:0}.b-mill.al-center{text-align:center;align-items:center}.b-mill.al-right{text-align:right;align-items:flex-end}.b-top,.b-top *{overflow-wrap:normal;word-break:keep-all}.b-mill{min-width:0}.b-mill .ln{display:block;color:#F6E7B8;font-weight:700;line-height:1.25}.hdr-pv .bill{min-height:0!important;padding-bottom:0!important;box-shadow:none;border:1px solid var(--line,#ddd)}
+.b-doc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.b-doc b{font:800 13px Manrope,sans-serif;white-space:nowrap}.b-doc span{font-size:12px;color:#FFFFFF;font-weight:600}
 .b-kind{background:#B8913A;color:#0E3B2B!important;font-weight:700;font-size:11px!important;padding:2px 10px;border-radius:10px}
 .b-party{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #E4E8E5}
 .b-party>div{display:flex;flex-direction:column}.b-name{font-size:15px;color:#0E3B2B}
@@ -115,7 +116,7 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 .b-box{border:1px solid #E4E8E5;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}.b-h{font-weight:700;color:#0E3B2B;font-size:11px}
 .b-mini{width:100%;border-collapse:collapse;font-size:11px}.b-mini th{font-size:10px;color:#6B746F;font-weight:600;padding:2px 3px}.b-mini td{padding:3px 3px;white-space:nowrap;border-top:1px solid #EDF0EE}.b-left td{font-weight:800;color:#8A5A00;background:rgba(184,145,58,.14)}
 .b-dl{font-size:10px;color:#4E5752}
-.b-tot{display:flex;flex-direction:column;gap:3px}.b-r{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;border-bottom:1px dashed #E4E8E5}.b-r b{white-space:nowrap;font-family:Manrope,'Noto Sans Tamil',sans-serif}
+.b-tot{display:flex;flex-direction:column;gap:3px}.b-r{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;border-bottom:1px dashed #E4E8E5}.b-r b{white-space:nowrap;font-family:Manrope,'SKM Tamil','Noto Sans Tamil',sans-serif}
 .b-strong b{font-size:13px}.b-due{background:#0E3B2B;color:#F1E3B5;border-radius:6px;padding:7px 10px;border:0;font-size:13px;margin-top:3px}.b-due b{font-size:15px}
 .b-note{font-size:11px;background:rgba(14,59,43,.04);border-radius:6px;padding:6px 8px}
 .b-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:2px solid #B8913A;padding-top:8px;color:#0E3B2B;font-weight:600}
@@ -155,7 +156,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? d); } catch (e) { return mem[k] ?? d; } },
   set(k, v) { if (k === 'rm_customers') custVer++; mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'gopuram', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
+const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'plough', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
 const DEFAULT_PRODUCTS = [['NLR 25', 1150], ['RNR 25', 1450], ['DLX 25', 3000], ['KNM 50', 2000], ['BROKEN RICE 50', 1200], ['BROKEN RICE RNR', 1100], ['Black rice & Kurunai', 970], ['HUSK', 750], ['Husk 50 customer', 400], ['NLR 1 kg', 46], ['RNR RICE (கிலோ)', 58], ['DLX (கிலோ)', 54], ['BROKEN RICE (கிலோ)', 22], ['HUSK 1KG', 15]];
 /* ---------- online link: every change is queued and sent to the mill Google Sheet ---------- */
 const LINK_URL = 'https://script.google.com/macros/s/AKfycbypF0sljWi5i2pB-9Agy0YuIso1Ii8B75w5o-2-dyFnG5zxp4DGwAB0HowW_SHugM8w/exec';
@@ -505,8 +506,8 @@ const PLOUGH_SVG = {
   valley: `<defs><radialGradient id="\${k}G" cx="50%" cy="48%" r="60%"><stop offset="45%" stop-color="#fff"/><stop offset="95%" stop-color="#000"/></radialGradient><mask id="\${k}M"><rect width="400" height="300" fill="url(#\${k}G)"/></mask><g id="\${k}P"><g transform="translate(-18 -8)" fill="#0E3B2B" fill-opacity=".5"><path d="M228 168Q230 162 238 160L258 158Q262 146 272 144Q280 146 282 156L296 162L312 176L322 178Q330 182 330 190Q330 196 322 196L312 192Q304 194 298 186Q294 198 288 200L288 226H282L281 202Q262 204 246 202L246 226H240L239 200Q228 192 228 168Z"/><path d="M310 176Q312 162 322 158" fill="none" stroke="#0E3B2B" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/></g><g fill="#0E3B2B"><path d="M228 168Q230 162 238 160L258 158Q262 146 272 144Q280 146 282 156L296 162L312 176L322 178Q330 182 330 190Q330 196 322 196L312 192Q304 194 298 186Q294 198 288 200L288 226H282L281 202Q262 204 246 202L246 226H240L239 200Q228 192 228 168Z"/><path d="M276 200L275 226H281L282 200ZM252 202L254 226H260L258 202Z" fill-opacity=".75"/><path d="M312 180l-9 1l6 4Z" fill="#fff" fill-opacity=".5"/></g><g fill="none" stroke="#0E3B2B" stroke-linecap="round"><path d="M310 176Q312 162 322 158" stroke-width="2.6"/><path d="M305 173Q301 161 294 157" stroke-width="2.4"/><path d="M229 172Q221 190 226 212" stroke-width="2"/><path d="M226 212l-3 6M226 212l2 6" stroke-width="2"/></g><path d="M282 152L304 160" stroke="#B8913A" stroke-width="5" stroke-linecap="round"/><path d="M290 156L198 212" stroke="#0E3B2B" stroke-width="3.2" stroke-linecap="round"/><path d="M200 210L186 230L204 228Z" fill="#0E3B2B"/><path d="M194 214L176 178" stroke="#0E3B2B" stroke-width="3" stroke-linecap="round"/><g fill="#0E3B2B"><circle cx="160" cy="138" r="9.5"/><path d="M150 136Q160 121 171 135Q160 130 150 136Z"/><path d="M151 134q-8 0-11 7q6-3 11-3Z"/><path d="M152 150L169 148L177 182L157 186Z"/><path d="M155 184L179 181L184 206H172L168 195L163 209H151Z"/><path d="M158 208L152 227H159L164 209ZM176 205L181 227H188L182 205Z"/></g><g fill="none" stroke="#0E3B2B" stroke-linecap="round"><path d="M166 154L177 179" stroke-width="4.5"/><path d="M156 154Q148 146 144 136" stroke-width="4.5"/><path d="M144 136L132 104" stroke-width="2"/><path d="M132 104q-10 6-8 18" stroke-width="1.4"/></g></g><g id="\${k}S"><path d="M0 0C1-18 3-32 9-44C12-48 15-48 17-44" fill="none" stroke="#0E3B2B" stroke-width="1.6" stroke-linecap="round"/><g fill="#B8913A"><ellipse cx="9" cy="-42" rx="1.7" ry="3.4" transform="rotate(25 9 -42)"/><ellipse cx="12" cy="-46" rx="1.7" ry="3.4" transform="rotate(60 12 -46)"/><ellipse cx="15.5" cy="-45" rx="1.7" ry="3.4" transform="rotate(110 15.5 -45)"/><ellipse cx="17" cy="-40" rx="1.7" ry="3.4" transform="rotate(170 17 -40)"/></g><path d="M2-14C-6-20-10-28-12-36M4-22C12-28 16-34 18-40" fill="none" stroke="#0E3B2B" stroke-width="1.2" stroke-linecap="round"/></g></defs><g mask="url(#\${k}M)"><circle cx="200" cy="118" r="26" fill="#B8913A" fill-opacity=".45"/><path d="M234.0 118.0L244.0 118.0M166.0 118.0L156.0 118.0M200.0 152.0L200.0 162.0M200.0 84.0L200.0 74.0M224.0 142.0L231.1 149.1M176.0 142.0L168.9 149.1M224.0 94.0L231.1 86.9M176.0 94.0L168.9 86.9" stroke="#B8913A" stroke-width="2" stroke-linecap="round"/><path d="M0 200L60 150L110 186L170 130L240 190L300 146L360 184L400 160V230H0Z" fill="#0E3B2B" fill-opacity=".18"/><path d="M0 214H400V300H0Z" fill="#0E3B2B" fill-opacity=".2"/><g fill="none" stroke="#0E3B2B" stroke-opacity=".45" stroke-width="1.4"><path d="M200 214L-200 300"/><path d="M200 214L-150 300"/><path d="M200 214L-100 300"/><path d="M200 214L-50 300"/><path d="M200 214L0 300"/><path d="M200 214L50 300"/><path d="M200 214L100 300"/><path d="M200 214L150 300"/><path d="M200 214L200 300"/><path d="M200 214L250 300"/><path d="M200 214L300 300"/><path d="M200 214L350 300"/><path d="M200 214L400 300"/><path d="M200 214L450 300"/><path d="M200 214L500 300"/><path d="M200 214L550 300"/><path d="M200 214L600 300"/></g><path d="M30 214Q33.2 179.0 38 144" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round"/><path d="M38 144q-8 -6 -26 10" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M38 144q-6 -10 -24 -6" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M38 144q4 -12 16 -18" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M38 144q10 -8 26 2" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M38 144q10 2 18 16" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M38 144q-2 8 -10 20" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M370 214Q366.8 182.0 362 150" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round"/><path d="M362 150q-8 -6 -26 10" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M362 150q-6 -10 -24 -6" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M362 150q4 -12 16 -18" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M362 150q10 -8 26 2" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M362 150q10 2 18 16" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><path d="M362 150q-2 8 -10 20" fill="none" stroke="#0E3B2B" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/><use href="#\${k}P" transform="translate(150 90) scale(.55)"/><g fill="none" stroke="#0E3B2B" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".7"><path d="M250 120q5-5 10 0q5-5 10 0"/><path d="M276 104q4-4 8 0q4-4 8 0"/><path d="M234 140q4-4 8 0q4-4 8 0"/></g></g>`
 };
 const ploughSet = name => () => { const k = 'w' + (++wmN); return `<svg class="b-wm" viewBox="0 0 400 300" aria-hidden="true">${PLOUGH_SVG[name].replace(/\$\{k\}/g, k)}</svg>`; };
-const BG_OPTS = [['gopuram', '3 · கோபுரம் பின்னணி (தேர்ந்தது)'], ['plough', '1 · இரட்டைக் காளை ஏர்'], ['plough1', '2 · ஒற்றைக் காளை, உதய சூரியன்'], ['transplant', '4 · உழவும் நாற்று நடவும்'], ['badge', '5 · நெல் கதிர் முத்திரை'], ['valley', '6 · மலை அடிவார வயல்'], ['farmer', 'விவசாயி'], ['village', 'கிராம வயல்'], ['wreath', 'நெல் கதிர் வளையம்'], ['pattern', 'நெல் கதிர் pattern'], ['none', 'படம் இல்லை']];
-const bgKind = s => s.billBg === false ? 'none' : s.billBg === true || !s.billBg ? 'gopuram' : s.billBg;
+const BG_OPTS = [['plough', '1 · இரட்டைக் காளை ஏர்'], ['plough1', '2 · ஒற்றைக் காளை, உதய சூரியன்'], ['transplant', '4 · உழவும் நாற்று நடவும்'], ['badge', '5 · நெல் கதிர் முத்திரை'], ['valley', '6 · மலை அடிவார வயல்'], ['farmer', 'விவசாயி'], ['village', 'கிராம வயல்'], ['wreath', 'நெல் கதிர் வளையம்'], ['pattern', 'நெல் கதிர் pattern'], ['none', 'படம் இல்லை']];
+const bgKind = s => s.billBg === false ? 'none' : s.billBg === true || !s.billBg || s.billBg === 'gopuram' ? 'plough' : s.billBg;
 const billBgSVG = s => ({ plough: ploughSet('plough'), plough1: ploughSet('plough1'), gopuram: ploughSet('gopuram'), transplant: ploughSet('transplant'), badge: ploughSet('badge'), valley: ploughSet('valley'), farmer: farmerWM, village: villageWM, wreath: wreathWM, pattern: patternWM }[bgKind(s)] || (() => ''))();
 function billHTML(d) {
   const s = DB.settings(), isOp = d.kind !== 'sale';
@@ -527,12 +528,11 @@ function billHTML(d) {
       <tr><td>மொத்தம்</td><td class="r">${kg(d.rice)}</td>${hasK ? `<td class="r">${kg(d.kurunai)}</td>` : ''}</tr>
       <tr><td>கொடுத்தது</td><td class="r">${kg(riceGiven(d))}</td>${hasK ? `<td class="r">${kg(givenOf(d, 'kur'))}</td>` : ''}</tr>
       <tr class="b-left"><td>மீதம்</td><td class="r">${kg(riceBal(d))}</td>${hasK ? `<td class="r">${kg(kurBal(d))}</td>` : ''}</tr></table>
-      ${(d.deliveries || []).length ? `<div class="b-dl">${d.deliveries.map(x => dmy(x.date) + ' · ' + ((x.item || 'rice') === 'kur' ? 'குருணை ' : 'அரிசி ') + kg(x.kg) + ' கி').join(' &nbsp;|&nbsp; ')}</div>` : ''}</div>`;
+      ${(d.deliveries || []).length ? `<div class="b-dl">${d.deliveries.map(x => dmy(x.date) + ' · ' + ((x.item || 'rice') === 'kur' ? 'குருணை ' : 'அரிசி ') + kg(x.kg) + ' கி' + (x.riceType && x.given != null ? ' (' + esc(x.riceType) + ' ' + kg(x.given) + ' கி)' : '')).join(' &nbsp;|&nbsp; ')}</div>` : ''}</div>`;
   }
   const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div><div><small>நெல் தரம்</small><b>${d.quality === 'bad' ? 'குறைபாடு · ' + esc((d.defList || []).join(', ')) : 'தரமானது'}</b></div>` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
   return `<div class="bill">${billBgSVG(s)}
-  <div class="b-top"><img class="b-logo" src="logo.svg" alt="SKM"><div class="b-mill"><b>${esc(s.millName)}</b><span>${esc([s.place, s.address].filter(Boolean).join(', '))}</span><span>போன்: ${esc(s.phone)}</span></div>
-   <div class="b-doc"><span class="b-kind">${title}</span><b>${esc(d.no)}</b><span>${dmy(d.date)}</span></div></div>
+  ${billTopHTML(s, title, d.no, dmy(d.date))}
   <div class="b-party"><div><small>வாடிக்கையாளர்</small><b class="b-name">${esc(d.name || 'நேரடி வாடிக்கையாளர்')}</b><span>${esc([d.town, d.phone].filter(Boolean).join(' · '))}</span></div><div class="b-q">${q}</div></div>
   ${table}
   <div class="b-sum">${side || '<div></div>'}<div class="b-tot">${tots}</div></div>
@@ -630,7 +630,8 @@ function viewOps() {
   setTitle('அவியல் / மாற்று');
   app.innerHTML = `<div class="row"><button class="btn sm" data-go="newParboil">+ அவியல்</button><button class="btn sm o" data-go="newExchange">+ மாற்று</button></div>
   ${searchBox('opsQ', opsQ)}
-  <div class="tabs">${[['active', 'செயலில்'], ['completed', 'முடிந்தவை'], ['all', 'எல்லாம்']].map(t => `<button class="chip ${opsFilter === t[0] ? 'on' : ''}" data-of="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="tabs">${(() => { const all = DB.all('ops'), c = { active: all.filter(x => x.status === 'active').length, completed: all.filter(x => x.status === 'completed').length, all: all.length };
+    return [['active', 'செயலில்'], ['completed', 'முடிந்தவை'], ['all', 'எல்லாம்']].map(t => `<button class="chip ${opsFilter === t[0] ? 'on' : ''}" data-of="${t[0]}">${t[1]} <b style="margin-left:4px">${c[t[0]]}</b></button>`).join(''); })()}</div>
   <div id="opsRes" style="display:flex;flex-direction:column;gap:10px"></div>`;
   const show = q => {
     opsQ = q;
@@ -641,18 +642,29 @@ function viewOps() {
   liveSearch('#opsQ', show); show(opsQ);
 }
 
-function newOp(kind) { draft = { kind, name: '', nameTa: '', town: '', townTa: '', phone: '', driver: '', driverTa: '', vehicle: '', paddy: DB.settings().paddyTypes.split(',')[0].trim(), rows: [{ bags: '', kg: '' }], received: '', remarks: '', date: today(), quality: 'ok', defects: {}, kurPer: DB.settings().kurunaiKg, noKur: false }; view = { name: 'opForm' }; render(); }
+
+/* நெல் / அரிசி வகைகள்: {name, main, group}; விலைக் குழுக்கள்: {id, name, price} */
+function ptypes() { const s = DB.settings(); if (Array.isArray(s.types) && s.types.length) return s.types;
+  return String(s.paddyTypes || '').split(',').map(x => x.trim()).filter(Boolean).map(n => ({ name: n, main: true, group: '' })); }
+const pnames = () => ptypes().map(t => t.name);
+const pgroups = () => { const g = DB.settings().groups; return Array.isArray(g) ? g : []; };
+/* how many kg of rice type R make up 1 kg owed of paddy type P (same price group = 1) */
+function riceFactor(P, R) { if (!P || !R || P === R) return 1; const T = ptypes(), a = T.find(t => t.name === P), b = T.find(t => t.name === R);
+  if (!a || !b) return null; if (a.group && a.group === b.group) return 1;
+  const G = pgroups(), ga = G.find(g => g.id === a.group), gb = G.find(g => g.id === b.group);
+  const pa = num(ga && ga.price), pb = num(gb && gb.price); return pa > 0 && pb > 0 ? pa / pb : null; }
+function newOp(kind) { draft = { kind, name: '', nameTa: '', town: '', townTa: '', phone: '', driver: '', driverTa: '', vehicle: '', paddy: (ptypes().find(t => t.main) || ptypes()[0] || { name: '' }).name, rows: [{ bags: '', kg: '' }], received: '', remarks: '', date: today(), quality: 'ok', defects: {}, kurPer: DB.settings().kurunaiKg, noKur: false }; view = { name: 'opForm' }; render(); }
 function viewOpForm() {
   const s = DB.settings(), d = draft, c = calcOp(d, s);
   setTitle(d.id ? 'திருத்து ' + d.no : d.kind === 'parboil' ? 'புதிய அவியல்' : 'புதிய மாற்று');
-  const types = s.paddyTypes.split(',').map(x => x.trim()).filter(Boolean);
+  const T = ptypes(), types = T.filter(t => t.main).map(t => t.name), others = T.filter(t => !t.main).map(t => t.name);
   app.innerHTML = `<div class="card"><label>போன் (அடித்ததும் பழைய வாடிக்கையாளர் தானாக வருவார்)<input id="f_phone" value="${esc(d.phone)}" type="tel" inputmode="tel" autocomplete="off"></label>
    ${taField('name', 'வாடிக்கையாளர் பெயர்', d.name, d.nameTa, 'placeholder="உ.ம். rajesh kannan"')}
    ${custBox()}
    ${taField('town', 'ஊர்', d.town, d.townTa, 'placeholder="உ.ம். vaniyakkudi"')}<div class="chips" id="townSug" style="gap:6px"></div>
    <label>தேதி<input id="f_date" type="date" value="${esc(d.date)}"></label>
    <span class="muted">நெல் வகை</span><div class="chips">${types.map(t => `<button class="chip ${d.paddy === t && !d.paddyOther ? 'on' : ''}" data-paddy="${esc(t)}">${esc(t)}</button>`).join('')}<button class="chip ${d.paddyOther || (d.paddy && !types.includes(d.paddy)) ? 'on' : ''}" data-paddy="__other">மற்றவை</button></div>
-   ${d.paddyOther || (d.paddy && !types.includes(d.paddy)) ? `<label>நெல் வகை பெயர்<input id="f_pother" value="${esc(types.includes(d.paddy) ? '' : d.paddy)}" placeholder="உ.ம். கிச்சலி சம்பா"></label>` : ''}</div>
+   ${d.paddyOther || (d.paddy && !types.includes(d.paddy)) ? `${others.length ? `<div class="chips">${others.map(t => `<button class="chip ${d.paddy === t ? 'on' : ''}" data-paddyo="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}<label>${others.length ? 'பட்டியலில் இல்லையென்றால் பெயர்' : 'நெல் வகை பெயர்'}<input id="f_pother" value="${esc(types.includes(d.paddy) || others.includes(d.paddy) ? '' : d.paddy)}" placeholder="உ.ம். கிச்சலி சம்பா"></label>` : ''}</div>
   <div class="card"><b>நெல் கொண்டு வந்த டிரைவர்</b>${(() => { const dl = DB.all('drivers').slice().sort((x, y) => (x.nameEn || x.name).localeCompare(y.nameEn || y.name)); const cur = dl.find(x => x.name === d.driverTa || (x.nameEn && x.nameEn === d.driver));
      return dl.length ? `<select id="f_drv" aria-label="டிரைவர்"><option value="">— டிரைவரைத் தேர்ந்தெடுங்கள் —</option>${dl.map(x => `<option value="${esc(x.id)}" ${cur && cur.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '<span class="muted">டிரைவர்களை மேலும் → டிரைவர்கள் பக்கத்தில் சேர்த்தால் இங்கே தேர்ந்தெடுக்கலாம்.</span>'; })()}<small class="muted">புதிய டிரைவர்: மேலும் → டிரைவர்கள் → + புதிய டிரைவர்</small></div>
   <div class="card"><div class="between"><b>எடை விவரம்</b><span class="muted" style="font-size:13px">${d.rows.length} வரி</span></div>
@@ -750,7 +762,7 @@ function viewDoc() {
   const wa = 'https://wa.me/' + (ph ? (ph.length === 10 ? '91' + ph : ph) : '') + '?text=' + encodeURIComponent(waText(d));
   const canPay = d.kind !== 'exchange' && balOf(d) > 0;
   app.innerHTML = billHTML(d) + `
-  <div class="row"><button class="btn" data-act="print">அச்சிடு (A5)</button><a class="btn o" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></div>
+  <div class="row"><button class="btn" data-act="print">அச்சிடு (A5)</button>${DB.settings().showWa ? `<a class="btn o" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
   ${canPay ? `<div class="card"><b>பணம் பெறு</b><div class="row"><input id="payAmt" inputmode="decimal" placeholder="தொகை (நிலுவை ${money(balOf(d))})"><button class="btn sm" style="flex:0 0 auto" data-act="pay">சேர்</button></div></div>` : ''}
   ${d.ws ? `<button class="btn o" data-act="openTrader" data-tid="${esc(d.traderId)}">${esc(d.name)} கணக்குப் புத்தகம் · நிலுவை ${money(traderBal(d.traderId))}</button>` : ''}
   ${d.kind !== 'sale' ? riceCardHTML(d) : ''}
@@ -758,6 +770,8 @@ function viewDoc() {
   ${d.kind !== 'sale' && d.status === 'active' ? `<button class="btn o" data-act="editOp">திருத்து</button><button class="btn" data-act="complete">டெலிவரி முடிந்தது ✓</button>` : ''}
   ${d.kind !== 'sale' && d.status === 'completed' ? `<div class="card muted">டெலிவரி முடிந்தது${d.doneDate ? ' · ' + dmy(d.doneDate) : ''}. முடிந்த பதிவைத் திருத்த முடியாது.</div>` : ''}
   <button class="btn o" data-act="back">திரும்பு</button>`;
+  const dt = $('#dType'); if (dt) dt.onchange = () => { view.dType = dt.value; render(); };
+  const dg = $('#dGive'), dk = $('#dKg'); if (dg && dk) dg.oninput = () => { const f = num(dg.dataset.f); if (f > 0) dk.value = num(dg.value) ? r2(num(dg.value) / f) : ''; };
 }
 
 function riceCardHTML(d) {
@@ -767,12 +781,21 @@ function riceCardHTML(d) {
     (hasK ? `<div><span>குருணை: மொத்தம் ${kg(d.kurunai)} · கொடுத்தது ${kg(givenOf(d, 'kur'))}</span></div><div style="font-size:18px"><span>குருணை மீதம்</span><b class="${kb > 0 ? 'red' : ''}">${kg(kb)} கி</b></div>` : '') + '</div>';
   if (open && (rb > 0 || kb > 0)) {
     if (hasK) h += `<div class="tabs"><button class="chip ${item === 'rice' ? 'on' : ''}" data-di="rice">அரிசி கொடு</button><button class="chip ${item === 'kur' ? 'on' : ''}" data-di="kur">குருணை கொடு</button></div>`;
-    if (bal > 0) h += `<span class="muted">இப்போது கொடுக்கும் ${iname}</span><div class="chips">${(item === 'kur' ? [5, 10, 20] : [25, 50, 75, 100]).map(k => `<button class="chip" data-dq="${k}">${k} கி</button>`).join('')}<button class="chip" data-dq="${bal}">மீதம் முழுதும்</button></div>
+    if (bal > 0 && item === 'rice') {
+      const names = pnames(); if (d.paddy && !names.includes(d.paddy)) names.unshift(d.paddy);
+      const rt = view.dType && names.includes(view.dType) ? view.dType : (d.paddy || names[0] || ''), diff = !!d.paddy && rt !== d.paddy, f = diff ? riceFactor(d.paddy, rt) : 1;
+      h += `<label>கொடுக்கும் அரிசி வகை<select id="dType">${names.map(n => `<option ${n === rt ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+      if (diff) h += `<div class="card" style="background:var(--goldbg);box-shadow:none;padding:10px 12px"><span>போட்ட நெல்: <b>${esc(d.paddy)}</b> · கொடுப்பது: <b>${esc(rt)}</b></span>${f ? `<span>${esc(d.paddy)} 1 கி = ${esc(rt)} ${r2(f)} கி · மீதம் ${kg(bal)} கி = <b>${esc(rt)} ${kg(r2(bal * f))} கி</b></span>` : '<span class="red">இந்த இரண்டுக்கும் விலைக் குழு அமைக்கப்படவில்லை (அமைப்புகள் → அரிசி விலைக் குழுக்கள்). இரண்டு கட்டத்தையும் கையால் நிரப்புங்கள்.</span>'}</div>`;
+      h += `<span class="muted">இப்போது கொடுக்கும் ${diff ? esc(rt) + ' ' : ''}அரிசி</span><div class="chips">${[25, 50, 75, 100].map(k => `<button class="chip" data-dq="${k}">${k} கி</button>`).join('')}<button class="chip" data-dq="${diff && f ? r2(bal * f) : bal}">மீதம் முழுதும்</button></div>`;
+      h += diff ? `<div class="row"><label>கொடுக்கும் ${esc(rt)} கிலோ<input id="dGive" inputmode="decimal" placeholder="0" data-f="${f || ''}"></label><label>கணக்கில் கழியும் (${esc(d.paddy)}) கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label></div>` : `<div class="row"><label>கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label></div>`;
+      h += `<label>குறிப்பு<input id="dNote" placeholder="உ.ம். 2 மூட்டை"></label><button class="btn" data-act="deliver">அரிசி கொடுத்ததைச் சேர்</button>`;
+    }
+    else if (bal > 0) h += `<span class="muted">இப்போது கொடுக்கும் ${iname}</span><div class="chips">${[5, 10, 20].map(k => `<button class="chip" data-dq="${k}">${k} கி</button>`).join('')}<button class="chip" data-dq="${bal}">மீதம் முழுதும்</button></div>
     <div class="row"><label>கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label><label>குறிப்பு<input id="dNote" placeholder="உ.ம். 2 மூட்டை"></label></div><button class="btn" data-act="deliver">${iname} கொடுத்ததைச் சேர்</button>`;
     else h += `<span class="muted">${iname} முழுதும் கொடுக்கப்பட்டது.</span>`;
   }
   if (open && rb === 0 && kb === 0) h += '<span class="muted">அரிசியும் குருணையும் முழுதும் கொடுக்கப்பட்டது. கீழே "டெலிவரி முடிந்தது" அழுத்தலாம்.</span>';
-  if ((d.deliveries || []).length) h += '<b style="margin-top:4px">கொடுத்த விவரம்</b>' + d.deliveries.map(x => `<div class="between"><span>${dmy(x.date)} · ${(x.item || 'rice') === 'kur' ? 'குருணை' : 'அரிசி'}${x.note ? ' · <small class="muted">' + esc(x.note) + '</small>' : ''}</span><b>${kg(x.kg)} கி</b></div>`).join('');
+  if ((d.deliveries || []).length) h += '<b style="margin-top:4px">கொடுத்த விவரம்</b>' + d.deliveries.map(x => `<div class="between"><span>${dmy(x.date)} · ${(x.item || 'rice') === 'kur' ? 'குருணை' : 'அரிசி'}${x.riceType ? ' · ' + esc(x.riceType) : ''}${x.note ? ' · <small class="muted">' + esc(x.note) + '</small>' : ''}</span><b>${kg(x.kg)} கி${x.riceType && x.given != null ? ` <small>(${esc(x.riceType)} ${kg(x.given)} கி)</small>` : ''}</b></div>`).join('');
   return h + '</div>';
 }
 
@@ -804,7 +827,7 @@ function wsRateHist(cat) {
   return out.sort((a, b) => b.created - a.created);
 }
 
-function newSale() { cart = { mode: 'retail', cat: 'rice', lines: [], name: '', nameTa: '', phone: '', traderId: '', discount: '', paid: '', gstOn: false, q: '', pty: DB.settings().paddyTypes.split(',')[0].trim(), pmoo: '', prate: '', wqty: '', wrate: '' }; view = { name: 'saleForm' }; render(); }
+function newSale() { cart = { mode: 'retail', cat: 'rice', lines: [], name: '', nameTa: '', phone: '', traderId: '', discount: '', paid: '', gstOn: false, q: '', pty: (ptypes()[0] || { name: '' }).name, pmoo: '', prate: '', wqty: '', wrate: '' }; view = { name: 'saleForm' }; render(); }
 function saleTotals(s) {
   const items = cart.lines.filter(l => num(l.qty) > 0).map(l => ({ pid: l.pid, cat: l.cat, name: l.name, unit: l.unit, price: num(l.price), qty: r2(num(l.qty)) }));
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
@@ -851,7 +874,7 @@ function viewSaleForm() {
 }
 function paddyFormHTML(s) {
   const hist = wsRateHist('paddy').slice(0, 4);
-  return `<div class="card"><b>நெல் விற்பனை · அன்றைய விலை</b><div class="chips">${s.paddyTypes.split(',').map(x => x.trim()).filter(Boolean).map(x => `<button class="chip ${cart.pty === x ? 'on' : ''}" data-pty="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  return `<div class="card"><b>நெல் விற்பனை · அன்றைய விலை</b><div class="chips">${pnames().map(x => `<button class="chip ${cart.pty === x ? 'on' : ''}" data-pty="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="row"><label>எத்தனை மூட்டை (${s.mootaiKg} கி)<input id="p_moo" inputmode="decimal" value="${esc(cart.pmoo)}"></label><label>ஒரு மூட்டை விலை ₹<input id="p_rate" inputmode="decimal" value="${esc(cart.prate)}"></label></div>
       <div class="between"><span class="muted">தொகை</span><b id="p_tot" class="num">${money(num(cart.pmoo) * num(cart.prate))}</b></div><button class="btn" data-act="addPaddy">பில்லில் சேர்</button>${hist.length ? '<span class="muted">முந்தைய விலைகள்</span>' + hist.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} மூட்டை</small><b class="num">₹${kg(x.rate)} / மூட்டை</b></div>`).join('') : ''}</div>`;
 }
@@ -897,11 +920,13 @@ function viewMore() {
   if (moreTab === 'settings') {
     const s = DB.settings();
     const f = (k, l, type) => `<label>${l}<input data-set="${k}" value="${esc(s[k])}" ${type ? 'inputmode="decimal"' : ''}></label>`;
-    app.innerHTML = tabs + themeCardHTML() + linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியலை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div><div class="card"><b>கட்டணம் & கணக்கு</b>${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${f('paddyTypes', 'நெல் வகைகள் (comma போட்டுப் பிரிக்கவும்)')}</div><div class="card"><b>மாதச் சம்பள விதி</b>${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}</div>
+    app.innerHTML = tabs + hdrCardHTML() + themeCardHTML() + typesCardHTML() + linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியலை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div><div class="card"><b>கட்டணம் & கணக்கு</b>${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${f('paddyTypes', 'நெல் வகைகள் (comma போட்டுப் பிரிக்கவும்)')}</div><div class="card"><b>மாதச் சம்பள விதி</b>${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}</div>
     <div class="card"><b>மில் விவரம் (பில்லில் வரும்)</b>${f('millName', 'மில் பெயர்')}${f('place', 'ஊர்')}${f('address', 'முகவரி')}${f('phone', 'போன்')}</div>
     <div class="card"><b>பில் பின்னணிப் படம்</b><div class="chips">${BG_OPTS.map(o => `<button class="chip ${bgKind(s) === o[0] ? 'on' : ''}" data-bg="${o[0]}">${o[1]}</button>`).join('')}</div></div>
     <div class="card"><b>GST (விருப்பம்)</b><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input data-set="gstOn" type="checkbox" style="width:24px;height:24px" ${s.gstOn ? 'checked' : ''}> விற்பனையில் GST option காட்டு</label>${f('gstPct', 'GST %', 1)}${f('gstin', 'GSTIN எண்')}</div>
     <button class="btn" data-act="saveSettings">சேமி</button>`;
+    app.querySelectorAll('[data-gname],[data-gprice]').forEach(inp => inp.onchange = () => { const G = pgroups().map(g => Object.assign({}, g)); const i = +(inp.dataset.gname ?? inp.dataset.gprice); if (!G[i]) return; if (inp.dataset.gname !== undefined) G[i].name = inp.value.trim() || G[i].name; else G[i].price = num(inp.value); saveTypes(null, G); render(); });
+    app.querySelectorAll('[data-tgrp]').forEach(sel => sel.onchange = () => { const T = ptypes().map(t => Object.assign({}, t)); T[+sel.dataset.tgrp].group = sel.value; saveTypes(T); render(); });
     const sf = $('#seedFile'); if (sf) sf.onchange = () => { const f = sf.files[0]; if (!f) return; const rd = new FileReader();
       rd.onload = () => { try { const list = JSON.parse(rd.result); if (!Array.isArray(list)) throw 0; const have = new Set(DB.raw('customers').map(x => x.id)); let n = 0;
         const add = list.filter(c => c && c.id && c.name && !have.has(c.id)).map(c => ({ id: c.id, name: c.name, nameEn: c.nameEn || '', town: c.town || '', townEn: c.townEn || '', phone: c.phone || '', old: c.old || '' })); n = add.length;
@@ -960,8 +985,46 @@ function tradersHTML() {
     '<h2>மொத்த விலை வரலாறு</h2>' + WS_CATS.map(c => { const h = wsRateHist(c).slice(0, 6); return `<div class="card"><b>${catName(c)}</b>${h.length ? h.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} ${esc(x.unit)}</small><b class="num">₹${kg(x.rate)} / ${esc(x.unit)}</b></div>`).join('') : '<span class="muted">இன்னும் விற்பனை இல்லை</span>'}</div>`; }).join('');
 }
 const THEMES = [['', 'தானாக (போன் அமைப்பு)', '#0E3B2B'], ['light', 'பகல் (வெள்ளை)', '#EEF1EC'], ['dark', 'இரவு (கருப்பு)', '#0C110E'], ['hc', 'உயர் தெளிவு (வெயிலில்)', '#000000'], ['maroon', 'கோயில் மெரூன்', '#7A1F1F'], ['blue', 'நீலம்', '#123E6B']];
+function typesCardHTML() { const T = ptypes(), G = pgroups();
+  return `<div class="card"><b>நெல் / அரிசி வகைகள்</b><span class="muted">"முதன்மை" வகைகள் பில்லில் நேரடியாகத் தெரியும்; மற்றவை "மற்றவை" பொத்தானுக்குள் இருக்கும். ஒரே விலைக் குழுவில் உள்ளவை அரிசி மாற்றும்போது சம அளவு (1:1).</span>
+   ${T.map((t, i) => `<div class="row" style="align-items:center;gap:6px"><b style="flex:1 1 30%">${esc(t.name)}</b><button class="chip ${t.main ? 'on' : ''}" data-tmain="${i}" style="flex:0 0 auto">${t.main ? 'முதன்மை' : 'மற்றவை'}</button><select data-tgrp="${i}" aria-label="விலைக் குழு" style="flex:1 1 30%;height:44px"><option value="">—</option>${G.map(g => `<option value="${esc(g.id)}" ${t.group === g.id ? 'selected' : ''}>${esc(g.name)}${num(g.price) ? ' · ₹' + num(g.price) : ''}</option>`).join('')}</select><button class="btn sm red" data-tdel="${i}" style="flex:0 0 44px;padding:0" aria-label="நீக்கு">×</button></div>`).join('')}
+   <div class="row"><label style="flex:2">புதிய வகை<input id="t_new" placeholder="உ.ம். சோனா"></label><button class="btn sm" data-act="tAdd" style="flex:0 0 auto;align-self:flex-end">சேர்</button></div></div>
+  <div class="card"><b>அரிசி விலைக் குழுக்கள் (மாற்றுக் கணக்குக்கு)</b><span class="muted">போட்ட நெல் ஒன்று, வாங்கும் அரிசி வேறு குழு என்றால்: கொடுக்க வேண்டிய கிலோ = பாக்கி × (நெல் குழு விலை ÷ அரிசி குழு விலை). கொடுக்கும் நேரத்தில் கையால் மாற்றலாம்.</span>
+   ${G.length ? G.map((g, i) => `<div class="row" style="align-items:flex-end;gap:6px"><label style="flex:2">குழு பெயர்<input data-gname="${i}" value="${esc(g.name)}"></label><label style="flex:1">₹ / கிலோ<input data-gprice="${i}" value="${esc(g.price ?? '')}" inputmode="decimal"></label><button class="btn sm red" data-gdel="${i}" style="flex:0 0 44px;padding:0" aria-label="குழுவை நீக்கு">×</button></div><small class="muted">${esc(T.filter(t => t.group === g.id).map(t => t.name).join(', ') || 'இந்தக் குழுவில் வகை இல்லை')}</small>`).join('') : '<span class="muted">குழு இல்லை.</span>'}
+   <button class="btn sm o" data-act="gAdd">+ புதிய குழு</button></div>`; }
+function saveTypes(T, G) { const s = DB.settings(); if (T) { s.types = T; s.paddyTypes = T.map(t => t.name).join(', '); } if (G) s.groups = G; DB.saveSettings(s); }
+const LOGO_PX = { sm: 64, md: 84, lg: 108 };
+function hdrCfg(s) { const h = Object.assign({ align: 'left', logo: 'md', pos: 'left', style: 'A', addr: 'two' }, s.hdr || {});
+  if (!Array.isArray(h.lines) || !h.lines.length || h.lines.map(l => (l.t || '').trim()).join(' ') !== String(s.millName || '').trim()) h.lines = [{ t: s.millName, sz: 18 }]; return h; }
+function billTopHTML(s, title, no, date, H) { const h = H || hdrCfg(s);
+  const logo = h.logo === 'none' ? '' : `<img class="b-logo${h.style === 'B' ? ' dk' : ''}" src="${h.style === 'B' ? 'logo-dark.svg' : 'logo.svg'}" alt="SKM" style="width:min(${LOGO_PX[h.logo] || 84}px,${((LOGO_PX[h.logo] || 84) / 5.6).toFixed(1)}vw);height:min(${LOGO_PX[h.logo] || 84}px,${((LOGO_PX[h.logo] || 84) / 5.6).toFixed(1)}vw)">`;
+  const place = esc([s.place, s.address].filter(Boolean).join(', ')), ph = 'போன்: ' + esc(s.phone);
+  const mill = `<div class="b-mill al-${h.align}">${h.lines.filter(l => (l.t || '').trim()).map(l => `<span class="ln" style="font-size:min(${+l.sz || 18}px,${((+l.sz || 18) / 5.6).toFixed(2)}vw)">${esc(l.t)}</span>`).join('')}${h.addr === 'one' ? `<span>${place} · ${ph}</span>` : `<span>${place}</span><span>${ph}</span>`}</div>`;
+  const doc = `<div class="b-doc"><span class="b-kind">${title}</span><b>${esc(no)}</b><span>${date}</span></div>`;
+  return h.pos === 'top' && logo ? `<div class="b-top tl">${logo}<div class="b-row">${mill}${doc}</div></div>` : `<div class="b-top">${logo}${mill}${doc}</div>`; }
+document.addEventListener('input', e => { const t = e.target; if (!hdrDraft || !t.dataset) return;
+  if (t.dataset.hl !== undefined) { hdrDraft.lines[+t.dataset.hl].t = t.value; hdrPvUpdate(); }
+  else if (t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
+document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
+let hdrDraft = null;
+function hdrCardHTML() { const s = DB.settings(); if (!hdrDraft) hdrDraft = JSON.parse(JSON.stringify(hdrCfg(s))); const h = hdrDraft;
+  const ch = (k, v, lab) => `<button class="chip ${h[k] === v ? 'on' : ''}" data-hk="${k}" data-hv="${v}">${lab}</button>`;
+  const sizes = [12, 14, 16, 18, 20, 22, 24, 26, 28, 32];
+  return `<div class="card"><b>பில் ஹெட்டர் அமைப்பு</b><span class="muted">மில் பெயரை வரி வரியாகப் பிரித்து, ஒவ்வொரு வரிக்கும் எழுத்து அளவைத் தேர்ந்தெடுங்கள். கீழே உடனே பார்க்கலாம்.</span>
+   ${h.lines.map((l, i) => `<div class="row" style="align-items:flex-end;gap:6px"><label style="flex:3">வரி ${i + 1}<input data-hl="${i}" value="${esc(l.t)}"></label><label style="flex:1.2">அளவு<select data-hs="${i}">${sizes.map(z => `<option ${+l.sz === z ? 'selected' : ''}>${z}</option>`).join('')}</select></label><button class="btn sm o" data-hdel="${i}" style="flex:0 0 auto;color:#C0392B;border-color:#C0392B">×</button></div>`).join('')}
+   <button class="btn sm o" data-act="hAdd">+ புதிய வரி</button>
+   <span class="muted">பெயர் சீரமைப்பு</span><div class="chips">${ch('align', 'left', 'இடது')}${ch('align', 'center', 'நடு')}${ch('align', 'right', 'வலது')}</div>
+   <span class="muted">லோகோ அளவு</span><div class="chips">${ch('logo', 'sm', 'சிறியது')}${ch('logo', 'md', 'நடுத்தரம்')}${ch('logo', 'lg', 'பெரியது')}${ch('logo', 'none', 'லோகோ வேண்டாம்')}</div>
+   <span class="muted">லோகோ இடம்</span><div class="chips">${ch('pos', 'left', 'இடது பக்கம்')}${ch('pos', 'top', 'மேலே நடுவில்')}</div>
+   <span class="muted">லோகோ வகை</span><div class="chips">${ch('style', 'A', 'A · வெள்ளைக் கட்டம்')}${ch('style', 'B', 'B · பச்சையுடன் ஒன்றியது')}</div>
+   <span class="muted">முகவரி / போன்</span><div class="chips">${ch('addr', 'two', 'தனித்தனி வரி')}${ch('addr', 'one', 'ஒரே வரி')}</div>
+   <span class="muted">முன்னோட்டம்</span><div class="hdr-pv" id="hdrPv">${hdrPreview()}</div>
+   <div class="row"><button class="btn" data-act="hSave">சேமி</button><button class="btn o" data-act="hReset">பழையபடி</button></div></div>`; }
+function hdrPreview() { const s = DB.settings(); return `<div class="bill">${billTopHTML(s, 'அவியல் பில்', 'PB000001/26', dmy(today()), hdrDraft)}<div style="height:6px"></div></div>`; }
+function hdrPvUpdate() { const p = $('#hdrPv'); if (p) p.innerHTML = hdrPreview(); }
 function themeCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get('rm_size', '');
   return `<div class="card"><b>தோற்றம் (இந்த போனுக்கு மட்டும்)</b><div class="chips">${THEMES.map(t => `<button class="chip ${cur === t[0] ? 'on' : ''}" data-themeset="${t[0]}"><span class="swatch" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div>
+    <span class="muted">பில் பக்கத்தில் WhatsApp பொத்தான்</span><div class="chips"><button class="chip ${!DB.settings().showWa ? 'on' : ''}" data-wa="0">வேண்டாம்</button><button class="chip ${DB.settings().showWa ? 'on' : ''}" data-wa="1">காட்டு</button></div>
     <span class="muted">எழுத்து அளவு</span><div class="chips"><button class="chip ${sz !== 'lg' ? 'on' : ''}" data-sizeset="">சாதாரணம்</button><button class="chip ${sz === 'lg' ? 'on' : ''}" data-sizeset="lg">பெரியது</button></div></div>`; }
 function applyLook() { const t = store.get('rm_theme', ''), z = store.get('rm_size', ''); const r = document.documentElement;
   if (t) r.dataset.theme = t; else delete r.dataset.theme; if (z) r.dataset.size = z; else delete r.dataset.size;
@@ -1288,6 +1351,7 @@ app.addEventListener('click', e => {
   if (ds.go === 'newSale') return newSale();
   if (ds.open) { const [t, id] = ds.open.split(':'); view = { name: 'doc', t: t === 'sale' ? 'sales' : 'ops', id }; render(); return window.scrollTo(0, 0); }
   if (ds.of) { opsFilter = ds.of; return render(); }
+  if (ds.paddyo) { draft.paddyOther = true; draft.paddy = ds.paddyo; return render(); }
   if (ds.paddy) { if (ds.paddy === '__other') { draft.paddyOther = true; draft.paddy = ''; render(); const p = $('#f_pother'); if (p) p.focus(); return; } draft.paddyOther = false; draft.paddy = ds.paddy; return render(); }
   if (ds.del !== undefined) { draft.rows.splice(+ds.del, 1); if (!draft.rows.length) draft.rows.push({ bags: '', kg: '' }); return render(); }
   if (ds.add) { const p = DB.get('products', ds.add), l = cart.lines.find(x => x.pid === p.id); if (l) l.qty = r2(num(l.qty) + 1); else cart.lines.push({ key: uid(), pid: p.id, cat: p.cat, name: p.name, unit: p.unit, price: num(p.price), qty: 1 }); return render(); }
@@ -1302,7 +1366,7 @@ app.addEventListener('click', e => {
   if (ds.bg) { const st = DB.settings(); st.billBg = ds.bg; DB.saveSettings(st); render(); return toast('பில் பின்னணி மாற்றப்பட்டது'); }
   if (ds.qual) { draft.quality = ds.qual; return render(); }
   if (ds.rp) { draft.ricePer = ds.rp; $('#f_rp').value = ds.rp; app.querySelectorAll('[data-rp]').forEach(b => b.classList.toggle('on', b === el)); $('#sumBox').innerHTML = sumHTML(draft, calcOp(draft, DB.settings()), DB.settings()); return; }
-  if (ds.dq) { $('#dKg').value = ds.dq; $('#dNote').focus(); return; }
+  if (ds.dq) { const g = $('#dGive'); if (g) { g.value = ds.dq; g.oninput && g.oninput(); } else $('#dKg').value = ds.dq; $('#dNote').focus(); return; }
   if (ds.mt) { moreTab = ds.mt; editing = null; return render(); }
   if (ds.ep) { editing = Object.assign({}, DB.get('products', ds.ep)); render(); return window.scrollTo(0, 0); }
   if (ds.pc) { editing.name = $('#e_name').value; editing.price = $('#e_price').value; editing.active = $('#e_active').checked; editing.cat = ds.pc; return render(); }
@@ -1310,6 +1374,12 @@ app.addEventListener('click', e => {
   if (ds.tpm) { const a = $('#tpAmt').value, n = $('#tpNote').value; view.tpMode = ds.tpm; render(); $('#tpAmt').value = a; $('#tpNote').value = n; return; }
   if (ds.ec) { editing = Object.assign({}, DB.get('customers', ds.ec)); render(); return window.scrollTo(0, 0); }
   if (ds.edrv) { const x = DB.get('drivers', ds.edrv); editing = { drv: true, id: x.id, name: x.nameEn || '', nameTa: x.name, nameFix: true, phone: x.phone || '', vehicle: x.vehicle || '' }; render(); return window.scrollTo(0, 0); }
+  if (ds.tmain !== undefined) { const T = ptypes().map(t => Object.assign({}, t)); T[+ds.tmain].main = !T[+ds.tmain].main; saveTypes(T); render(); return; }
+  if (ds.tdel !== undefined) { const T = ptypes().map(t => Object.assign({}, t)); const n = T[+ds.tdel].name; ask(n + ' வகையை நீக்கவா? பழைய பில்கள் மாறாது.', 'நீக்கு', () => { T.splice(+ds.tdel, 1); saveTypes(T); render(); }); return; }
+  if (ds.gdel !== undefined) { const G = pgroups().map(g => Object.assign({}, g)); const g = G[+ds.gdel]; ask(g.name + ' குழுவை நீக்கவா? அதில் உள்ள வகைகள் "குழு இல்லை" ஆகும்.', 'நீக்கு', () => { G.splice(+ds.gdel, 1); const T = ptypes().map(t => Object.assign({}, t, t.group === g.id ? { group: '' } : {})); saveTypes(T, G); render(); }); return; }
+  if (ds.hk !== undefined) { hdrDraft[ds.hk] = ds.hv; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (ds.hdel !== undefined) { if (hdrDraft.lines.length > 1) hdrDraft.lines.splice(+ds.hdel, 1); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (ds.wa !== undefined) { const st = DB.settings(); st.showWa = ds.wa === '1'; DB.saveSettings(st); render(); return; }
   if (ds.themeset !== undefined) { store.set('rm_theme', ds.themeset); applyLook(); render(); return; }
   if (ds.sizeset !== undefined) { store.set('rm_size', ds.sizeset); applyLook(); render(); return; }
   if (ds.pickdrv) { const x = DB.get('drivers', ds.pickdrv); if (x && draft) { draft.driver = x.nameEn || x.name; draft.driverTa = x.name; draft.driverFix = false; draft.driverPhone = x.phone || ''; draft.vehicle = x.vehicle || draft.vehicle; render(); } return; }
@@ -1331,7 +1401,10 @@ app.addEventListener('click', e => {
     const k = num($('#dKg').value), bal = item === 'kur' ? kurBal(d) : riceBal(d);
     if (k <= 0) return toast('கிலோ கொடுங்கள்');
     if (k > bal + 0.001) return toast('மீதம் ' + kg(bal) + ' கி தான் இருக்கிறது');
-    d.deliveries = (d.deliveries || []).concat([{ date: today(), kg: r2(k), note: $('#dNote').value.trim(), item }]);
+    const g = $('#dGive'), dt = $('#dType'), extra = {};
+    if (item === 'rice' && dt && d.paddy && dt.value !== d.paddy) { if (num(g && g.value) <= 0) return toast('கொடுக்கும் ' + dt.value + ' கிலோ கொடுங்கள்'); extra.riceType = dt.value; extra.given = r2(num(g.value)); }
+    else if (item === 'rice' && dt) extra.riceType = '';
+    d.deliveries = (d.deliveries || []).concat([Object.assign({ date: today(), kg: r2(k), note: $('#dNote').value.trim(), item }, extra.riceType ? extra : {})]);
     DB.put('ops', d); render(); toast((item === 'kur' ? 'குருணை ' : 'அரிசி ') + kg(k) + ' கி சேர்க்கப்பட்டது · மீதம் ' + kg(item === 'kur' ? kurBal(d) : riceBal(d)) + ' கி');
   }
   else if (act === 'editOp') { draft = Object.assign({}, d, { quality: d.quality || 'ok', defects: JSON.parse(JSON.stringify(d.defects || {})), kurPer: d.kurPer ?? DB.settings().kurunaiKg, noKur: !!d.noKur, name: d.nameEn || d.name, nameTa: d.name, town: d.townEn || d.town || '', townTa: d.town || '', driver: d.driverEn || d.driver || '', driverTa: d.driver || '', vehicle: d.vehicle || '', nameFix: true, townFix: true, driverFix: !!d.driver, rows: d.rows.map(r => ({ bags: String(r.bags ?? ''), kg: String(r.kg ?? '') })), received: '', remarks: d.remarks || '' }); view = { name: 'opForm' }; render(); }
@@ -1339,6 +1412,11 @@ app.addEventListener('click', e => {
   else if (act === 'linkSave') { linkSetup($('#linkKey').value); }
   else if (act === 'goLink') { moreTab = 'settings'; goTab('more'); }
   else if (act === 'syncNow') { syncNow().then(() => { render(); toast(link().ok ? 'Sync முடிந்தது' : 'இணைப்பு இல்லை: ' + link().err); }); }
+  else if (act === 'hAdd') { hdrDraft.lines.push({ t: '', sz: 16 }); const y = scrollY; render(); scrollTo(0, y); }
+  else if (act === 'hSave') { const st = DB.settings(); hdrDraft.lines = hdrDraft.lines.filter(l => (l.t || '').trim()); if (!hdrDraft.lines.length) return toast('மில் பெயர் கொடுங்கள்'); st.hdr = JSON.parse(JSON.stringify(hdrDraft)); st.millName = hdrDraft.lines.map(l => l.t.trim()).join(' '); DB.saveSettings(st); hdrDraft = null; render(); toast('ஹெட்டர் சேமிக்கப்பட்டது'); }
+  else if (act === 'hReset') { hdrDraft = null; const st = DB.settings(); delete st.hdr; DB.saveSettings(st); render(); toast('பழைய அமைப்பு'); }
+  else if (act === 'tAdd') { const n = ($('#t_new').value || '').trim(); if (!n) return toast('வகையின் பெயர் கொடுங்கள்'); const T = ptypes().map(t => Object.assign({}, t)); if (T.some(t => t.name.toLowerCase() === n.toLowerCase())) return toast('ஏற்கனவே உள்ளது'); T.push({ name: n, main: false, group: '' }); saveTypes(T); render(); toast(n + ' சேர்க்கப்பட்டது'); }
+  else if (act === 'gAdd') { const G = pgroups().map(g => Object.assign({}, g)); G.push({ id: uid(), name: 'குழு ' + String.fromCharCode(65 + G.length), price: '' }); saveTypes(null, G); render(); }
   else if (act === 'saveSettings') {
     const s = DB.settings();
     app.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set; s[k] = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim(); });
