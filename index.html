@@ -159,12 +159,51 @@ img,svg{max-width:100%}.bill{max-width:100%}
 <script>
 {
 /* ---------- data layer (swap this block for Google Sheets later) ---------- */
-const mem = {};
+/* all data lives in memory (as JSON text, so every read is a fresh copy) and is saved to IndexedDB on the phone
+   (hundreds of MB). localStorage (≈5 MB) is only a fallback when IndexedDB is not available. */
+const memStr = {};
 let custVer = 0, custCacheV = -1, custCacheL = [];
+let dbReady = false, idb = null, storeErr = '', storeMode = 'idb';
+const LS_KEEP = new Set(['rm_theme', 'rm_size']);
+const pend = new Map(); let flushT = 0;
+function idbFlush() { flushT = 0; if (!idb || !pend.size) return; const items = [...pend]; pend.clear();
+  let tx; try { tx = idb.transaction('kv', 'readwrite'); const os = tx.objectStore('kv'); items.forEach(([k, v]) => os.put(v, k)); }
+  catch (e) { items.forEach(([k, v]) => { if (!pend.has(k)) pend.set(k, v); }); storeErr = String(e && e.name || e); storeAlert(); return; }
+  tx.oncomplete = () => { if (storeErr) { storeErr = ''; storeAlert(); } };
+  tx.onerror = tx.onabort = () => { items.forEach(([k, v]) => { if (!pend.has(k)) pend.set(k, v); }); storeErr = String(tx.error && tx.error.name || 'save error'); storeAlert(); }; }
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? d); } catch (e) { return mem[k] ?? d; } },
-  set(k, v) { if (k === 'rm_customers') custVer++; mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  get(k, d) { const v = memStr[k]; if (v == null) return d; try { return JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { if (k === 'rm_customers') custVer++; const str = JSON.stringify(v); memStr[k] = str;
+    if (LS_KEEP.has(k) || storeMode === 'ls') { try { localStorage.setItem(k, str); } catch (e) { if (storeMode === 'ls') { storeErr = String(e && e.name || e); storeAlert(); } } }
+    if (storeMode === 'idb') { pend.set(k, str); if (!flushT) flushT = setTimeout(idbFlush, 0); } },
+  keys() { return Object.keys(memStr); }
 };
+window.skmGet = k => store.get(k);
+function storeAlert() { let b = document.getElementById('storeAlert'); if (!storeErr) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'storeAlert'; b.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:99;background:#B5462E;color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)'; document.body.appendChild(b); }
+  b.textContent = 'கவனம்: போனில் தரவைச் சேமிக்க முடியவில்லை (' + storeErr + '). போனில் இடம் காலியாக்கி ஆப்பை மீண்டும் திறக்கவும். அதுவரை புதிய பில் போட வேண்டாம்.'; }
+function storeInit() {
+  const fromLS = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rm_')) memStr[k] = localStorage.getItem(k); } };
+  const fallback = () => { storeMode = 'ls'; try { fromLS(); } catch (e) { } dbReady = true; };
+  if (!window.indexedDB) { fallback(); return Promise.resolve(); }
+  return new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; dbReady = true; res(); } };
+    let rq; try { rq = indexedDB.open('skm-rice-mill', 1); } catch (e) { fallback(); return res(); }
+    rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+    rq.onerror = rq.onblocked = () => { if (!done) { done = true; fallback(); res(); } };
+    rq.onsuccess = () => { idb = rq.result; const tx = idb.transaction('kv', 'readonly'), os = tx.objectStore('kv'), ks = os.getAllKeys(), vs = os.getAll();
+      tx.oncomplete = () => { ks.result.forEach((k, i) => { memStr[k] = vs.result[i]; });
+        const hasData = ks.result.some(k => String(k).startsWith('rm_') && !LS_KEEP.has(k));
+        let lsKeys = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rm_')) lsKeys.push(k); } } catch (e) { }
+        if (hasData || !lsKeys.some(k => !LS_KEEP.has(k))) { lsKeys.filter(k => LS_KEEP.has(k)).forEach(k => { memStr[k] = localStorage.getItem(k); }); return fin(); }
+        /* first run after the update: move everything from localStorage into IndexedDB, then free localStorage */
+        const mt = idb.transaction('kv', 'readwrite'), mo = mt.objectStore('kv');
+        lsKeys.forEach(k => { const v = localStorage.getItem(k); memStr[k] = v; if (!LS_KEEP.has(k)) mo.put(v, k); });
+        mt.oncomplete = () => { lsKeys.forEach(k => { if (!LS_KEEP.has(k)) try { localStorage.removeItem(k); } catch (e) { } }); fin(); };
+        mt.onerror = mt.onabort = () => { idb = null; storeMode = 'ls'; fin(); }; };
+      tx.onerror = () => { idb = null; fallback(); res(); }; }; });
+}
+async function storeUsage() { try { if (storeMode === 'ls') { let n = 0; for (const k in memStr) n += (memStr[k] || '').length + k.length; return { used: n * 2, quota: 10 * 1024 * 1024, mode: 'ls' }; }
+  const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0, mode: 'idb' }; } catch (e) { return null; } }
 const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'plough', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
 const DEFAULT_PRODUCTS = [['NLR 25', 1150], ['RNR 25', 1450], ['DLX 25', 3000], ['KNM 50', 2000], ['BROKEN RICE 50', 1200], ['BROKEN RICE RNR', 1100], ['Black rice & Kurunai', 970], ['HUSK', 750], ['Husk 50 customer', 400], ['NLR 1 kg', 46], ['RNR RICE (கிலோ)', 58], ['DLX (கிலோ)', 54], ['BROKEN RICE (கிலோ)', 22], ['HUSK 1KG', 15]];
 /* ---------- online link: every change is queued and sent to the mill Google Sheet ---------- */
@@ -994,9 +1033,10 @@ function reportHTML() { const t = today(); if (!repDay) repDay = t; if (!repMont
 function backupHTML() { const n = t => DB.all(t).length;
   return `<div class="card"><b>முழு Backup</b><span class="muted">எல்லா பில்கள், வாடிக்கையாளர்கள், கணக்குகள், அமைப்புகள் ஒரே பைலாகச் சேமிக்கப்படும். மாதம் ஒருமுறை எடுத்து Google Drive-ல் வைத்துக்கொள்ளுங்கள். (Online இணைப்பு உள்ள போன்களில் தரவு Google Sheet-லும் இருக்கிறது.)</span>
    <div class="between"><span>பில்கள்</span><b>${n('ops') + n('sales')}</b></div><div class="between"><span>வாடிக்கையாளர்கள்</span><b>${n('customers')}</b></div><div class="between"><span>பொருட்கள்</span><b>${n('products')}</b></div>
-   <button class="btn" data-act="backup">Backup பைலை எடு</button></div>`; }
+   <button class="btn" data-act="backup">Backup பைலை எடு</button></div>
+   <div class="card"><b>போன் சேமிப்பு</b><span id="useInfo" class="muted">கணக்கிடுகிறது…</span></div>`; }
 function doBackup() { const data = { app: 'skm-rice-mill', at: new Date().toISOString(), tables: {} };
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rm_') && k !== 'rm_link' && k !== 'rm_queue') data.tables[k] = localStorage.getItem(k); }
+  store.keys().forEach(k => { if (k.startsWith('rm_') && k !== 'rm_link' && k !== 'rm_queue') data.tables[k] = memStr[k]; });
   const name = 'SKM-backup-' + today() + '.json', blob = new Blob([JSON.stringify(data)], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(() => {}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Backup பைல் சேமிக்கப்பட்டது: ' + name); }
@@ -1007,7 +1047,7 @@ function viewMore() {
   if (!MI) { app.innerHTML = `<div class="mgrid">${MORE_ITEMS.map(m => `<button class="mtile" data-mt="${m[0]}" style="background:${m[4]};color:${m[3]}">${ficon(m[2], 40)}<span>${m[1]}</span></button>`).join('')}</div>`; fitText('.mtile span'); return; }
   const tabs = `<div class="mback"><button class="chip" data-mt="menu">‹ மேலும்</button><b style="color:${MI[3]}">${ficon(MI[2], 22)} ${MI[1]}</b></div>`;
   if (moreTab === 'report') { app.innerHTML = tabs + reportHTML(); const rd = $('#repDay'), rm = $('#repMonth'); if (rd) rd.onchange = () => { repDay = rd.value || today(); render(); }; if (rm) rm.onchange = () => { repMonth = rm.value || today().slice(0, 7); render(); }; return; }
-  if (moreTab === 'backup') { app.innerHTML = tabs + backupHTML(); return; }
+  if (moreTab === 'backup') { app.innerHTML = tabs + backupHTML(); storeUsage().then(u => { const e = $('#useInfo'); if (!e) return; if (!u) { e.textContent = 'தெரியவில்லை'; return; } const mb = x => (x / 1048576).toFixed(1) + ' MB'; e.textContent = 'பயன்படுத்தியது ' + mb(u.used) + (u.quota ? ' / கிடைப்பது ' + (u.quota > 1073741824 ? (u.quota / 1073741824).toFixed(1) + ' GB' : mb(u.quota)) + ' (' + Math.max(0.1, u.used / u.quota * 100).toFixed(1) + '%)' : '') + (u.mode === 'ls' ? ' · பழைய சேமிப்பு முறை' : ''); }); return; }
   if (moreTab === 'settings') {
     const s = DB.settings();
     const f = (k, l, type) => `<label>${l}<input data-set="${k}" value="${esc(s[k])}" ${type ? 'inputmode="decimal"' : ''}></label>`;
@@ -1377,6 +1417,7 @@ function mergeIn(tables) {
 }
 async function getAll(key, since) { const r = await fetch(LINK_URL + '?key=' + encodeURIComponent(key) + '&since=' + since).then(x => x.json()); if (!r.ok) throw new Error(r.error === 'key' ? 'ரகசிய எண் தவறு' : r.error); return r; }
 async function syncNow() {
+  if (!dbReady) return;
   const L = link(); if (!L.key || syncing) return setSyncDot();
   syncing = true;
   try {
@@ -1431,6 +1472,7 @@ setInterval(syncNow, 60000);
 
 /* ---------- router & events ---------- */
 function render() {
+  if (!dbReady) return;
   const v = view.name;
   ({ home: viewHome, ops: viewOps, sales: viewSales, acc: viewAcc, more: viewMore, opForm: viewOpForm, saleForm: viewSaleForm, doc: viewDoc }[v] || viewHome)();
   const tab = { opForm: 'ops', doc: view.t === 'sales' ? 'sales' : 'ops', saleForm: 'sales' }[v] || v;
@@ -1596,6 +1638,8 @@ document.querySelectorAll('#nav a').forEach(a => { a.innerHTML = icon(a.dataset.
 $('#hdDate').textContent = new Date().toLocaleDateString('ta-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); draft = null; cart = null; goTab(a.dataset.t); }));
 /* staff phones: open the app with  …/skm-app/#link=KEY  once and it links itself (the key is never stored in the public code) */
+storeInit().then(() => {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
 (() => { const m = location.hash.match(/^#link=([A-Za-z0-9]+)/); if (m) { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { if (!store.get('rm_link', {}).key) linkSetup(m[1]); }, 300); } })();
 (() => { const m = location.hash.match(/^#pb=(.+)$/); if (!m) { fromHash(); return; }
   let P = null; try { P = JSON.parse(unb64u(m[1])); } catch (e) { }
@@ -1608,6 +1652,8 @@ document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e =
   setTimeout(() => printBill(P.d), 600);
 })();
 setSyncDot(); syncNow();
+  storeUsage().then(u => { if (u && u.quota && u.used / u.quota > 0.8) { storeErr = ''; const b = document.createElement('div'); b.className = 'card'; b.style.cssText = 'background:#F8E3DC;color:#B5462E;margin:10px'; b.textContent = 'போன் சேமிப்பு ' + Math.round(u.used / u.quota * 100) + '% நிரம்பியுள்ளது. Backup எடுத்து, போனில் இடம் காலியாக்கவும்.'; document.querySelector('main') && document.querySelector('main').prepend(b); } });
+});
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
 }
 </script>
