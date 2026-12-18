@@ -52,6 +52,10 @@ main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-dir
 .pager{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 0}.pager>span{min-width:96px;text-align:center}.pager .chip{min-width:48px;font-size:20px}.pager .chip[disabled]{opacity:.35}.pgsz{flex-direction:row!important;align-items:center;gap:6px;font-size:13px}.pgsz select{width:auto;min-height:40px;padding:4px 8px}
 .fbox{display:flex;flex-direction:column;gap:8px}.fpanel{gap:10px}.fcount{background:var(--g);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}.sumc{gap:8px}.tl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.tlr{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr auto;gap:8px;align-items:center;font-size:14px}.tlr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlr i{display:block;height:8px;border-radius:4px;background:var(--g);opacity:.75}.tlr b{font-size:13px;white-space:nowrap}
 .millw{display:flex;flex-direction:column;gap:12px}.millw .between b,.millw .amt{white-space:nowrap}.millw .between{gap:8px}.millw .between>span{min-width:0;flex:1 1 auto}.stk{padding:6px 0;border-top:1px solid var(--line)}
+.item.billi{align-items:flex-start}.item.billi .mid{display:flex;flex-direction:column;gap:2px}.item.billi .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.item.billi .nmt{font-size:16px;min-width:0;overflow-wrap:normal;word-break:keep-all}.item.billi .nmt.anon{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}.item.billi .amt{font-size:16px;flex:none}.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.pill{font-size:12px;line-height:1.5;padding:1px 9px;border-radius:10px;background:var(--gbg);color:var(--g);font-weight:700;white-space:nowrap}.pill.red{background:#F8E3DC;color:#B5462E}.pill.gold{background:#F6EBD0;color:#7A5A12}.pill.done{background:#E9EEF0;color:#4C5E66}
+.between>b,.between>.num,.between b.num{white-space:nowrap;flex:none}.between>span{min-width:0}
+@media(max-width:350px){nav a{font-size:10.5px!important;letter-spacing:-.4px}}[data-hs]{min-width:64px}
+.wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}.wrow.off span{opacity:.45}.wtick{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--g);background:var(--g);color:#fff;font-weight:800;cursor:pointer}.wrow.off .wtick{background:transparent}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mtile{border:0;border-radius:20px;padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font:inherit;min-width:0}.mtile span{font-weight:800;font-size:15.5px;display:block;max-width:100%;white-space:nowrap;overflow:hidden}.mtile:active{transform:scale(.97)}
 .mback{display:flex;align-items:center;gap:10px}.mback b{display:flex;align-items:center;gap:6px;font-size:17px}
 .gbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px}
@@ -131,7 +135,7 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 .b-tot{display:flex;flex-direction:column;gap:3px}.b-r{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;border-bottom:1px dashed #E4E8E5}.b-r b{white-space:nowrap;font-family:Manrope,'SKM Tamil','Noto Sans Tamil',sans-serif}
 .b-strong b{font-size:13px}.b-due{background:#0E3B2B;color:#F1E3B5;border-radius:6px;padding:7px 10px;border:0;font-size:13px;margin-top:3px}.b-due b{font-size:15px}
 .b-note{font-size:11px;background:rgba(14,59,43,.04);border-radius:6px;padding:6px 8px}
-.b-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:2px solid #B8913A;padding-top:8px;color:#0E3B2B;font-weight:600}
+.b-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:2px solid #B8913A;padding-top:10px;color:#0E3B2B;text-align:center}.b-wish{font-size:13.5px;line-height:1.55;font-weight:600;max-width:92%}.b-wish .fest{display:block;color:#8A6620;font-weight:800;font-size:14.5px;margin-bottom:2px}.b-wish .wname{display:block;font-size:16.5px;font-weight:800;color:#0E3B2B;margin-bottom:2px;letter-spacing:.2px}.b-wish .wname::after{content:'';display:block;width:56px;height:2px;background:#B8913A;margin:3px auto 4px;border-radius:2px}.b-wish .from{display:block;font-size:11.5px;font-weight:600;color:#5c6b62;margin-top:3px}.b-note{font-size:10.5px;color:#5c6b62}
 .b-sign{border-top:1px solid #1B1F1D;padding-top:3px;font-size:10.5px;min-width:130px;text-align:center;margin-top:26px}
 #print{display:none}#pbview{display:none}body.pbmode>header,body.pbmode>main,body.pbmode>nav{display:none!important}body.pbmode #pbview{display:flex;flex-direction:column;gap:12px;padding:14px;max-width:640px;margin:0 auto}.pbbar{display:flex;flex-direction:column;gap:6px}@media print{body.pbmode #pbview{display:none!important}}
 @media print{@page{size:A5 portrait;margin:0}html,body{background:#fff}header,main,nav,.toast,.modal{display:none!important}#print{display:block}#print .bill{--py:9mm;--px:10mm;max-width:none;width:148mm;height:210mm;min-height:0;overflow:hidden;border-radius:0;box-shadow:none;font-size:10pt}}
@@ -619,7 +623,7 @@ function billHTML(d) {
   ${table}
   <div class="b-sum">${side || '<div></div>'}<div class="b-tot">${tots}</div></div>
   ${d.remarks ? `<div class="b-note"><b>குறிப்பு:</b> ${esc(d.remarks)}</div>` : ''}
-  <div class="b-foot"><span>நன்றி, மீண்டும் வருக!${isOp && d.kind === 'parboil' ? '<br><small>இந்தப் பில்லைக் கொண்டு வந்து அரிசி பெற்றுக்கொள்ளவும்.</small>' : ''}</span><span class="b-sign">அங்கீகரிக்கப்பட்ட கையொப்பம்</span></div></div>`;
+  <div class="b-foot"><div class="b-wish">${greetHTML(d)}</div>${isOp && d.kind === 'parboil' ? '<small class="b-note">இந்தப் பில்லைக் கொண்டு வந்து அரிசி பெற்றுக்கொள்ளவும்.</small>' : ''}</div></div>`;
 }
 function waText(d) {
   const s = DB.settings();
@@ -642,8 +646,56 @@ function thanksText(d) { const s = DB.settings(), moo = MOO(d), kgT = (d.rows ||
   L.push('', `${s.place || ''} · போன்: ${s.phone || ''}`); return L.join('\n'); }
 const thanksUrl = d => 'https://wa.me/' + waPhone(d.phone) + '?text=' + encodeURIComponent(thanksText(d));
 function openWa(url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
+/* bill footer: a warm, personal thank-you with the customer's name (same text every time the same bill is printed) */
+const WISH = {
+  farm: ['{n}, உங்கள் வயலின் உழைப்பை எங்களிடம் நம்பி ஒப்படைத்ததற்கு நன்றி. உங்கள் வீட்டில் எப்போதும் நெல்லும் நிறைவும் பெருகட்டும்!',
+    '{n}, உங்கள் வீட்டில் பொங்கும் ஒவ்வொரு சோற்றிலும் எங்கள் அக்கறை இருக்கும். உங்கள் குடும்பத்துக்கு எங்கள் அன்பான நன்றி!',
+    '{n}, மழையும் மகசூலும் உங்கள் வயலில் நிறைந்து, உங்கள் குடும்பம் வளமுடன் வாழ வாழ்த்துகிறோம்!',
+    '{n}, விதைத்தது உங்கள் கை; பக்குவம் எங்கள் பொறுப்பு. உங்கள் நம்பிக்கைக்கு நன்றி!',
+    '{n}, உங்கள் நம்பிக்கையே எங்கள் ஆலையின் பலம். உங்கள் குடும்பத்தினர் அனைவருக்கும் எங்கள் வணக்கம்!',
+    '{n}, உங்கள் வியர்வையில் விளைந்த நெல்லை, உங்கள் பிள்ளைகள் மகிழ்ந்து உண்ணும் அரிசியாக்குவதே எங்கள் கடமை. நன்றி!',
+    '{n}, அடுத்த போகமும் அமோக விளைச்சலாக அமைய எங்கள் மனமார்ந்த வாழ்த்துகள்!',
+    '{n}, உழவே தலை. உழவரான உங்களுக்குச் சேவை செய்வதில் பெருமை கொள்கிறோம். நன்றி!',
+    '{n}, உங்கள் குடும்பத்தின் உணவுக்குப் பின்னால் இருக்கும் உழைப்பை மதிக்கிறோம். என்றும் உங்கள் சேவையில்!',
+    '{n}, பசுமை நிறைந்த வயலும், மகிழ்ச்சி நிறைந்த வீடும் என்றும் உங்களுக்கு அமையட்டும்!',
+    '{n}, உங்கள் நெல், எங்கள் கவனம், உங்கள் வீட்டு அரிசி. இந்தப் பயணத்தில் எங்களுடன் இருப்பதற்கு நன்றி!',
+    '{n}, உங்கள் வீட்டுப் பெரியவர்களுக்கும் குழந்தைகளுக்கும் எங்கள் அன்பான வணக்கம். மீண்டும் சந்திப்போம்!',
+    '{n}, தலைமுறை தலைமுறையாக உங்கள் குடும்பத்துடன் இணைந்து நடப்பதே எங்கள் விருப்பம். நன்றி!',
+    '{n}, நல்ல அரிசி, நல்ல ஆரோக்கியம், நல்ல வாழ்வு. உங்கள் குடும்பத்துக்கு எங்கள் வாழ்த்துகள்!',
+    '{n}, நிறைந்த களஞ்சியமும் நிம்மதியான வாழ்வும் உங்கள் வீட்டில் என்றும் நிலைக்கட்டும்!'],
+  sale: ['{n}, உங்கள் வீட்டுச் சமையலுக்கு எங்களைத் தேர்ந்தெடுத்ததற்கு நன்றி. குடும்பத்துடன் ருசித்து மகிழுங்கள்!',
+    '{n}, வயிறும் மனமும் நிறைய உங்கள் குடும்பத்துக்கு எங்கள் வாழ்த்துகள். நன்றி!',
+    '{n}, ஒவ்வொரு பருக்கையிலும் எங்கள் அக்கறை. உங்கள் குடும்பம் நலமுடன் வாழ வாழ்த்துகள்!',
+    '{n}, உங்கள் வீட்டு விருந்துகள் எப்போதும் சுவையோடும் சிரிப்போடும் நிறையட்டும்!',
+    '{n}, நல்ல சோறு, நல்ல சுகம். உங்கள் குடும்பத்தின் ஆரோக்கியத்துக்கு எங்கள் வாழ்த்துகள்!',
+    '{n}, உங்கள் அடுப்பில் எங்கள் அரிசி பொங்குவது எங்களுக்குப் பெருமை. நன்றி!',
+    '{n}, எங்கள் ஊர் அரிசியை உங்கள் வீட்டுக்கு அனுப்புவதில் மகிழ்ச்சி. மீண்டும் வருக!',
+    '{n}, உங்கள் நம்பிக்கைக்கு நன்றி. ஒவ்வொரு முறையும் அதே தரத்தை உறுதி செய்கிறோம்!'],
+  trade: ['{n}, உங்கள் தொடர்ந்த நம்பிக்கைக்கும் வியாபாரத்துக்கும் நன்றி. உங்கள் வணிகம் மேலும் செழிக்க வாழ்த்துகள்!',
+    '{n}, நம் கூட்டுறவு நீண்ட காலம் தொடரட்டும். உங்கள் குடும்பத்துக்கும் வணிகத்துக்கும் எங்கள் நல்வாழ்த்துகள்!',
+    '{n}, உங்கள் கடையின் ஒவ்வொரு மூட்டையிலும் எங்கள் தரம் பேசட்டும். நன்றி!',
+    '{n}, உங்கள் வளர்ச்சியே எங்கள் வளர்ச்சி. இணைந்து பயணிப்போம்!']
+};
+const WGRP = [['farm', 'அவியல் / மாற்று (விவசாயிகள்)'], ['sale', 'விற்பனை (வீட்டு வாடிக்கையாளர்)'], ['trade', 'மொத்த வியாபாரி']];
+/* every message has an id: built-in f1..f15 / s1.. / t1.., your own ones keep their id; switched-off ids are kept in settings.wishOff */
+function wishList(g) { const s = DB.settings(), pre = { farm: 'f', sale: 's', trade: 't' }[g];
+  return WISH[g].map((t, i) => ({ id: pre + (i + 1), t, own: false })).concat((s.wishOwn || []).filter(w => w.g === g).map(w => ({ id: w.id, t: w.t, own: true }))); }
+const wishOn = (g) => { const off = new Set(DB.settings().wishOff || []), l = wishList(g), on = l.filter(w => !off.has(w.id)); return on.length ? on : l; };
+const wishFill = (t, nm) => nm ? t.replace(/\{n\}/g, nm + ' அவர்களே') : t.replace(/^\{n\},?\s*/, '').replace(/\{n\}/g, '');
+function festOf(date) { const s = DB.settings(), md = String(date || '').slice(5);
+  if (s.festMsg && s.festFrom && s.festTo && date >= s.festFrom && date <= s.festTo) return s.festMsg;
+  if (md >= '01-01' && md <= '01-03') return 'இனிய ஆங்கிலப் புத்தாண்டு நல்வாழ்த்துகள்!';
+  if (md >= '01-10' && md <= '01-18') return 'இனிய பொங்கல் நல்வாழ்த்துகள்! உங்கள் இல்லத்தில் மகிழ்ச்சி பொங்கட்டும்.';
+  if (md >= '04-10' && md <= '04-16') return 'இனிய தமிழ்ப் புத்தாண்டு நல்வாழ்த்துகள்!';
+  return ''; }
+function greetHTML(d) { const s = DB.settings(), nm0 = String(d.name || '').trim(), anon = !nm0 || nm0 === 'நேரடி வாடிக்கையாளர்', nm = anon ? '' : nm0;
+  const g = d.kind === 'sale' ? (d.ws ? 'trade' : 'sale') : 'farm', list = wishOn(g);
+  let h = 0; for (const c of String(d.id || d.no || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const t = list[h % list.length].t, f = festOf(d.date), lead = nm && /^\{n\}/.test(t);
+  const body = lead ? wishFill(t, '') : wishFill(t, nm);
+  return (f ? `<span class="fest">${esc(f)}</span>` : '') + (lead ? `<span class="wname">${esc(nm)} அவர்களே,</span>` : '') + esc(body) + `<span class="from">— ${esc(s.millName || '')} குடும்பம்</span>`; }
 function printBill(d) {
-  if (isIOSApp()) { const st = DB.settings(), ss = {}; ['millName', 'place', 'address', 'phone', 'gstin', 'billBg', 'hdr', 'mootaiKg', 'rate', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'gstOn'].forEach(k => { if (st[k] !== undefined) ss[k] = st[k]; });
+  if (isIOSApp()) { const st = DB.settings(), ss = {}; ['millName', 'place', 'address', 'phone', 'gstin', 'billBg', 'hdr', 'wishOff', 'wishOwn', 'festMsg', 'festFrom', 'festTo', 'mootaiKg', 'rate', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'gstOn'].forEach(k => { if (st[k] !== undefined) ss[k] = st[k]; });
     const url = 'https://skmricemill94.github.io/#pb=' + b64u(JSON.stringify({ d, s: ss }));
     const w = window.open(url, '_blank'); if (!w) location.href = url; toast('Safari-ல் பில் திறக்கும் — அங்கே "அச்சிடு" அழுத்துங்கள்'); return; }
   $('#print').innerHTML = billHTML(d);
@@ -726,12 +778,16 @@ function viewHome() {
 let homeQ = '';
 function itemHTML(d) {
   const kindT = d.ws ? 'மொத்த விற்பனை' : { parboil: 'அவியல்', exchange: 'மாற்று', sale: 'விற்பனை' }[d.kind];
-  const amt = d.kind === 'exchange' ? kg(d.rice) + ' கி அரிசி' : money(d.kind === 'sale' ? d.total : d.charge);
-  let bal = d.ws ? `<small>மொத்த வியாபாரி</small>` : d.kind === 'exchange' ? '' : balOf(d) > 0 ? `<small class="red">நிலுவை ${money(balOf(d))}</small>` : '<small>✓ வசூல்</small>';
-  if (d.kind !== 'sale' && d.status === 'active') { const rb = riceBal(d), kb = kurBal(d); bal += (rb > 0 ? `<small>அரிசி மீதம் ${kg(rb)} கி</small>` : '') + (kb > 0 ? `<small>குருணை மீதம் ${kg(kb)} கி</small>` : ''); }
-  if (d.cancelled) bal = '';
-  const st = d.kind === 'sale' ? '' : `<span class="tag ${d.status === 'completed' ? 'done' : ''}">${d.status === 'completed' ? 'முடிந்தது' : 'செயலில்'}</span>`;
-  return `<button class="item" data-open="${esc(d.kind === 'sale' ? 'sale' : 'op')}:${esc(d.id)}"><span class="ki ${d.kind}">${icon(d.kind === 'parboil' ? 'paddy' : d.kind === 'exchange' ? 'swap' : 'cart', 22)}</span><span class="mid"><span class="nm"><b>${esc(d.name || 'நேரடி வாடிக்கையாளர்')}</b>${d.cancelled ? '<span class="tag red">ரத்து</span>' : st}</span><small>${esc(d.no)} · ${kindT} · ${dmy(d.date)}${d.town ? ' · ' + esc(d.town) : ''}${d.driver ? ' · டிரைவர் ' + esc(d.driver) : ''}</small></span><span class="amt"${d.cancelled ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${amt}${bal}</span></button>`;
+  const amt = d.kind === 'exchange' ? kg(d.rice) + ' கி' : money(d.kind === 'sale' ? d.total : d.charge);
+  const P = [];
+  if (d.cancelled) P.push('<span class="pill red">ரத்து</span>');
+  else {
+    if (d.kind !== 'sale') P.push(`<span class="pill ${d.status === 'completed' ? 'done' : ''}">${d.status === 'completed' ? 'முடிந்தது' : 'செயலில்'}</span>`);
+    if (d.ws) P.push('<span class="pill">மொத்த வியாபாரி</span>');
+    else if (d.kind !== 'exchange') P.push(balOf(d) > 0 ? `<span class="pill red">நிலுவை ${money(balOf(d))}</span>` : '<span class="pill done">✓ வசூல்</span>');
+    if (d.kind !== 'sale' && d.status === 'active') { const rb = riceBal(d), kb = kurBal(d); if (rb > 0) P.push(`<span class="pill gold">அரிசி மீதம் ${kg(rb)} கி</span>`); if (kb > 0) P.push(`<span class="pill gold">குருணை மீதம் ${kg(kb)} கி</span>`); }
+  }
+  return `<button class="item billi" data-open="${esc(d.kind === 'sale' ? 'sale' : 'op')}:${esc(d.id)}"><span class="ki ${d.kind}">${icon(d.kind === 'parboil' ? 'paddy' : d.kind === 'exchange' ? 'swap' : 'cart', 22)}</span><span class="mid"><span class="top">${d.name ? `<b class="nmt">${esc(d.name)}</b>` : '<span class="nmt anon">நேரடி வாடிக்கையாளர்</span>'}<span class="amt"${d.cancelled ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${amt}</span></span><small>${esc(d.no)} · ${kindT} · ${dmy(d.date)}${d.town ? ' · ' + esc(d.town) : ''}${d.driver ? ' · டிரைவர் ' + esc(d.driver) : ''}</small><span class="pills">${P.join('')}</span></span></button>`;
 }
 
 let opsFilter = 'active', opsQ = '';
@@ -967,7 +1023,7 @@ function viewOps() {
   app.innerHTML = `<div class="row"><button class="btn sm" data-go="newParboil">+ அவியல்</button><button class="btn sm o" data-go="newExchange">+ மாற்று</button></div>
   ${searchBox('opsQ', opsQ)}
   ${(() => { const all = DB.all('ops'); return filterBox('ops', opsF, opsFOpen, [{ type: 'sel', k: 'kind', lab: 'வகை', opts: [['parboil', 'அவியல்'], ['exchange', 'மாற்று']] }, { type: 'sel', k: 'town', lab: 'ஊர்', opts: uniq(all.map(x => x.town)).map(t => [t, t]) }, { type: 'sel', k: 'driver', lab: 'டிரைவர்', opts: uniq(all.map(x => x.driver)).map(t => [t, t]) }, { type: 'sel', k: 'paddy', lab: 'நெல் வகை', opts: uniq(all.map(x => x.paddy)).map(t => [t, t]) }, { type: 'chk', k: 'due', lab: 'நிலுவை உள்ளவை' }, { type: 'chk', k: 'rice', lab: 'அரிசி மீதம் உள்ளவை' }]); })()}
-  <div class="tabs">${(() => { const all = DB.all('ops'), c = { active: all.filter(x => x.status === 'active' && !x.cancelled).length, completed: all.filter(x => x.status === 'completed' && !x.cancelled).length, all: all.length };
+  <div class="tabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${(() => { const all = DB.all('ops'), c = { active: all.filter(x => x.status === 'active' && !x.cancelled).length, completed: all.filter(x => x.status === 'completed' && !x.cancelled).length, all: all.length };
     return [['active', 'செயலில்'], ['completed', 'முடிந்தவை'], ['all', 'எல்லாம்']].map(t => `<button class="chip ${opsFilter === t[0] ? 'on' : ''}" data-of="${t[0]}">${t[1]} <b style="margin-left:4px">${c[t[0]]}</b></button>`).join(''); })()}</div>
   <div id="opsRes" style="display:flex;flex-direction:column;gap:10px"></div>`;
   const show = q => {
@@ -1192,11 +1248,11 @@ function viewSaleForm() {
   const trSel = ws && cart.traderId ? DB.get('traders', cart.traderId) : null;
   const cats = ws ? (trSel ? trCats(trSel) : []) : RETAIL_CATS.concat(DB.all('products').some(p => p.active && p.cat === 'other') ? ['other'] : []);
   if (cats.length && !cats.includes(cart.cat)) cart.cat = cats[0];
-  let h = `<div class="tabs"><button class="chip ${!ws ? 'on' : ''}" data-sm="retail">சில்லறை விற்பனை</button><button class="chip ${ws ? 'on' : ''}" data-sm="ws">மொத்த வியாபாரி</button></div>`;
+  let h = `<div class="tabs" style="display:grid;grid-template-columns:1fr 1fr"><button class="chip ${!ws ? 'on' : ''}" data-sm="retail">சில்லறை விற்பனை</button><button class="chip ${ws ? 'on' : ''}" data-sm="ws">மொத்த வியாபாரி</button></div>`;
   if (ws) h += `<div class="card"><b>வியாபாரி</b><div class="chips">${DB.all('traders').map(x => `<button class="chip ${cart.traderId === x.id ? 'on' : ''}" data-tr="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="saleNewTr" style="border-style:dashed">+ புதிய வியாபாரி</button></div>
     ${cart.newTr ? `<div class="card" style="box-shadow:none;border:1px solid var(--line)">${taField('trn', 'புதிய வியாபாரி பெயர்', cart.newTr.trn || '', cart.newTr.trnTa || '')}<label>போன் (விருப்பம்)<input id="trn_phone" value="${esc(cart.newTr.phone || '')}" inputmode="numeric"></label>${catPicker(cart.newTr.cats, 'data-ntc')}<div class="row"><button class="btn o sm" data-act="saleNewTrCancel">ரத்து</button><button class="btn sm" data-act="saleNewTrSave">சேர்த்துத் தேர்ந்தெடு</button></div></div>` : ''}
     ${trSel ? `<span class="muted">வாங்கும் பொருட்கள்: ${trCats(trSel).map(catName).join(', ')} · இதுவரை நிலுவை: <b class="${traderBal(trSel.id) > 0 ? 'red' : ''}">${money(traderBal(trSel.id))}</b></span>` : '<span class="muted">வியாபாரியைத் தேர்ந்தெடுங்கள், அல்லது புதியவரைச் சேருங்கள்</span>'}</div>`;
-  else h += `<div class="card"><label>போன் (விருப்பம்)<input id="s_phone" value="${esc(cart.phone)}" type="tel" inputmode="tel" autocomplete="off"></label>${taField('name', 'வாடிக்கையாளர் (விருப்பம்)', cart.name, cart.nameTa, 'placeholder="இல்லையென்றால் நேரடி வாடிக்கையாளர்"')}${custBox()}</div>`;
+  else h += `<div class="card"><label>போன் (விருப்பம்)<input id="s_phone" value="${esc(cart.phone)}" type="tel" inputmode="tel" autocomplete="off"></label>${taField('name', 'வாடிக்கையாளர் (விருப்பம்)', cart.name, cart.nameTa, 'placeholder="காலியாக விடலாம்"')}${custBox()}</div>`;
   if (cats.length) h += `<span class="muted">என்ன விற்கிறோம்?</span><div class="chips">${cats.map(c => `<button class="chip ichip ${cart.cat === c ? 'on' : ''}" data-scat="${c}">${icon(CAT_IC[c] || 'box', 18)} ${catName(c)}</button>`).join('')}</div>`;
   if (ws && !trSel) {
     /* nothing to sell until a buyer is chosen */
@@ -1285,7 +1341,7 @@ function reportHTML() { const t = today(); if (!repDay) repDay = t; if (!repMont
   return `<div class="card"><div class="tabs"><button class="chip ${repMode === 'day' ? 'on' : ''}" data-rep="day">நாள்</button><button class="chip ${repMode === 'month' ? 'on' : ''}" data-rep="month">மாதம்</button></div>
     ${repMode === 'day' ? `<label>தேதி<input id="repDay" type="date" value="${repDay}"></label>` : `<label>மாதம்<input id="repMonth" type="month" value="${repMonth}"></label>`}</div>
    <div class="card"><b>பில்கள்</b>${row('அவியல்', po.filter(x => x.kind === 'parboil').length)}${row('மாற்று', po.filter(x => x.kind === 'exchange').length)}${row('விற்பனை', ps.length)}</div>
-   <div class="card"><b>நெல் / அரிசி</b>${row('உள்ளே வந்த நெல்', (st.mootaiKg ? r2(inKg / st.mootaiKg) : 0) + ' மூட்டை · ' + kg(inKg) + ' கி')}${row('கொடுத்த அரிசி', kg(riceOut) + ' கி')}${row('கொடுத்த குருணை', kg(kurOut) + ' கி')}${row('டெலிவரி', dl.length + ' முறை')}</div>
+   <div class="card"><b>நெல் / அரிசி</b>${row('உள்ளே வந்த நெல்', (st.mootaiKg ? r2(inKg / st.mootaiKg) : 0) + ' மூட்டை<br><small class="muted">' + kg(inKg) + ' கி</small>')}${row('கொடுத்த அரிசி', kg(riceOut) + ' கி')}${row('கொடுத்த குருணை', kg(kurOut) + ' கி')}${row('டெலிவரி', dl.length + ' முறை')}</div>
    <div class="card"><b>பணம்</b>${row('அவியல் கட்டணம் (பில்)', money(svc))}${row('விற்பனை (பில்)', money(sl))}${row('வசூல் ஆனது', money(ct.col))}${row('இதர வரவு', money(ct.inc))}${row('செலவு', money(ct.exp))}<div class="between" style="font-size:18px"><span>நிகர கையிருப்பு மாற்றம்</span><b class="num ${ct.net < 0 ? 'red' : ''}">${money(ct.net)}</b></div></div>
    ${(() => { const rs = sales.filter(x => !x.ws).reduce((a, x) => a + balOf(x), 0), tr = DB.all('traders').reduce((a, t) => a + Math.max(0, traderBal(t.id)), 0), av = ops.filter(x => x.kind === 'parboil').reduce((a, x) => a + balOf(x), 0), fp = DB.all('purch').reduce((a, p) => a + purBal(p), 0);
      return `<div class="card"><b>இன்றைய நிலவரப்படி (எல்லா நாளும்)</b><div class="between"><span>வசூலிக்க: சில்லறை விற்பனை</span><b class="num">${money(rs)}</b></div><div class="between"><span>வசூலிக்க: வியாபாரிகள்</span><b class="num">${money(tr)}</b></div><div class="between"><span>வசூலிக்க: அவியல் கட்டணம்</span><b class="num">${money(av)}</b></div><div class="between" style="font-size:17px"><span>மொத்தம் வர வேண்டியது</span><b class="num red">${money(rs + tr + av)}</b></div><div class="between" style="font-size:17px"><span>விவசாயிகளுக்குக் கொடுக்க வேண்டியது</span><b class="num">${money(fp)}</b></div></div>`; })()}`; }
@@ -1315,6 +1371,13 @@ function viewMore() {
     const sec = (k, ic, title, sub, body) => `<details class="sec" data-sec="${k}" ${setOpen === k ? 'open' : ''}><summary><span><b style="display:flex;align-items:center;gap:8px">${ic} ${title}</b><small class="muted">${sub}</small></span><span class="chev">›</span></summary><div class="secb">${body}</div></details>`;
     app.innerHTML = tabs + '<div class="secs">' +
      sec('bill', icon('bill', 20), 'பில் அமைப்பு', 'ஹெட்டர், மில் விவரம், பின்னணி, GST', hdrCardHTML() + `<div class="card"><b>மில் விவரம் (பில்லில் வரும்)</b>${f('place', 'ஊர்')}${f('address', 'முகவரி')}${f('phone', 'போன்')}${save}</div>
+       <div class="card"><b>பில் கீழே வாழ்த்துச் செய்திகள்</b><span class="muted">✓ போட்டவற்றில் ஒன்று ஒவ்வொரு பில்லிலும் வரும் (அதே பில்லுக்கு எப்போதும் அதே செய்தி). வேண்டாதவற்றைத் தொட்டு ✓ எடுங்கள். பொங்கல், புத்தாண்டு நாட்களில் பண்டிகை வாழ்த்து தானாக மேலே சேரும்.</span>
+        <div class="tabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${WGRP.map(g => `<button class="chip ${wishTab === g[0] ? 'on' : ''}" data-wtab="${g[0]}">${g[0] === 'farm' ? 'அவியல்' : g[0] === 'sale' ? 'விற்பனை' : 'வியாபாரி'}</button>`).join('')}</div>
+        <small class="muted">${WGRP.find(g => g[0] === wishTab)[1]} · ${(() => { const off = new Set(s.wishOff || []); const l = wishList(wishTab); return l.filter(w => !off.has(w.id)).length + ' / ' + l.length + ' தேர்வு'; })()}</small>
+        ${(() => { const off = new Set(s.wishOff || []); return wishList(wishTab).map((w, i) => `<div class="wrow ${off.has(w.id) ? 'off' : ''}"><button class="wtick" data-wid="${w.id}" aria-label="தேர்வு">${off.has(w.id) ? '' : '✓'}</button><span><b>${i + 1}.</b> ${esc(wishFill(w.t, wishTab === 'trade' ? 'பழனி' : 'முருகன்'))}</span>${w.own ? `<button class="chip" data-wdel="${w.id}" style="color:#C0392B;min-height:34px;padding:0 10px" aria-label="நீக்கு">×</button>` : ''}</div>`).join(''); })()}
+        <div class="row"><input id="wNew" placeholder="உங்கள் செய்தி ({n} = பெயர்)"><button class="btn sm" data-act="wAdd" style="flex:0 0 auto">சேர்</button></div>
+        <label>வேறு பண்டிகை வாழ்த்து (உ.ம். தீபாவளி)<input data-set="festMsg" value="${esc(s.festMsg || '')}" placeholder="இனிய தீபாவளி நல்வாழ்த்துகள்!"></label>
+        <div class="row"><label>முதல்<input data-set="festFrom" type="date" value="${esc(s.festFrom || '')}"></label><label>வரை<input data-set="festTo" type="date" value="${esc(s.festTo || '')}"></label></div>${save}</div>
        <div class="card"><b>பில் பின்னணிப் படம்</b><div class="chips">${BG_OPTS.map(o => `<button class="chip ${bgKind(s) === o[0] ? 'on' : ''}" data-bg="${o[0]}">${o[1]}</button>`).join('')}</div></div>
        <div class="card"><b>GST (விருப்பம்)</b><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input data-set="gstOn" type="checkbox" style="width:24px;height:24px" ${s.gstOn ? 'checked' : ''}> விற்பனையில் GST option காட்டு</label>${f('gstPct', 'GST %', 1)}${f('gstin', 'GSTIN எண்')}${save}</div>`) +
      sec('types', icon('grain', 20), 'நெல் / அரிசி வகைகள்', 'வகைகள், அரிசிக் குழுக்கள் & விலை', typesCardHTML()) +
@@ -1435,7 +1498,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t.dataset) r
   if (t.dataset.cmin) { custMin = +t.value; PAGE.custmiss = 1; render(); return; }
   if (t.dataset.fk) { const [k, f] = t.dataset.fk.split(':'); if (FS[k]) { FS[k]()[f] = t.value; PAGE[k] = 1; render(); return; } } });
 document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
-let hdrDraft = null, setOpen = '';
+let hdrDraft = null, setOpen = '', wishTab = 'farm';
 function hdrCardHTML() { const s = DB.settings(); if (!hdrDraft) hdrDraft = JSON.parse(JSON.stringify(hdrCfg(s))); const h = hdrDraft;
   const ch = (k, v, lab) => `<button class="chip ${h[k] === v ? 'on' : ''}" data-hk="${k}" data-hv="${v}">${lab}</button>`;
   const sizes = [12, 14, 16, 18, 20, 22, 24, 26, 28, 32];
@@ -1832,6 +1895,9 @@ app.addEventListener('click', e => {
   if (ds.ft !== undefined) { const [k, f] = ds.ft.split(':'); const F = FS[k](); F[f] = !F[f]; PAGE[k] = 1; return render(); }
   if (ds.rep !== undefined) { repMode = ds.rep; return render(); }
   if (ds.dash !== undefined) { opsFilter = ds.dash; goTab('ops'); return; }
+  if (ds.wtab) { wishTab = ds.wtab; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (ds.wid) { const st = DB.settings(), off = new Set(st.wishOff || []); if (off.has(ds.wid)) off.delete(ds.wid); else { const l = wishList(wishTab); if (l.filter(w => !off.has(w.id)).length <= 1) return toast('குறைந்தது ஒரு செய்தி தேர்வில் இருக்க வேண்டும்'); off.add(ds.wid); } st.wishOff = [...off]; DB.saveSettings(st); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (ds.wdel) { const st = DB.settings(); st.wishOwn = (st.wishOwn || []).filter(w => w.id !== ds.wdel); DB.saveSettings(st); const y = scrollY; render(); scrollTo(0, y); return; }
   if (ds.wat !== undefined) { const st = DB.settings(); st.waThanks = ds.wat; DB.saveSettings(st); return render(); }
   if (ds.wa !== undefined) { const st = DB.settings(); st.showWa = ds.wa === '1'; DB.saveSettings(st); render(); return; }
   if (ds.themeset !== undefined) { store.set('rm_theme', ds.themeset); applyLook(); render(); return; }
@@ -1851,6 +1917,7 @@ app.addEventListener('click', e => {
   else if (act === 'print') printBill(d);
   else if (act === 'pay') { const a = num($('#payAmt').value); if (a <= 0) return toast('தொகை கொடுங்கள்'); d.payments = (d.payments || []).concat([{ amt: Math.min(a, balOf(d)), date: today() }]); DB.put(view.t, d); render(); toast('பணம் சேர்க்கப்பட்டது'); }
   else if (act === 'backup') doBackup();
+  else if (act === 'wAdd') { const t = ($('#wNew').value || '').trim(); if (t.length < 8) return toast('செய்தியை எழுதுங்கள்'); const st = DB.settings(); st.wishOwn = (st.wishOwn || []).concat([{ id: 'o' + uid(), g: wishTab, t: /\{n\}/.test(t) ? t : '{n}, ' + t }]); DB.saveSettings(st); const y = scrollY; render(); scrollTo(0, y); toast('சேர்க்கப்பட்டது'); }
   else if (act === 'tpCancel') { view.tpEdit = null; render(); }
   else if (act === 'tpSave') { const p = DB.get('tpay', view.tpEdit), a = num($('#tpeAmt').value); if (!p) return; if (a <= 0) return toast('தொகை கொடுங்கள்'); DB.put('tpay', Object.assign({}, p, { amt: r2(a), date: $('#tpeDate').value || p.date })); view.tpEdit = null; render(); toast('மாற்றப்பட்டது'); }
   else if (act === 'opsSum') { opsSum = !opsSum; render(); }
