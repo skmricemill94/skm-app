@@ -49,6 +49,9 @@ main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-dir
 .pimg-edit{display:flex;gap:12px;align-items:center}.pimg-edit img,.pimg-ph{width:96px;height:96px;border-radius:14px;object-fit:cover;flex:none;background:var(--gbg);display:grid;place-items:center;color:var(--g)}
 .prod.hasimg{padding:0;overflow:hidden;gap:0}.prod .pim{width:100%;height:100px;object-fit:cover;display:block;background:var(--gbg)}.prod .pin{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
 .item .pth{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none}
+.pager{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 0}.pager>span{min-width:96px;text-align:center}.pager .chip{min-width:48px;font-size:20px}.pager .chip[disabled]{opacity:.35}.pgsz{flex-direction:row!important;align-items:center;gap:6px;font-size:13px}.pgsz select{width:auto;min-height:40px;padding:4px 8px}
+.fbox{display:flex;flex-direction:column;gap:8px}.fpanel{gap:10px}.fcount{background:var(--g);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}.sumc{gap:8px}.tl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.tlr{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr auto;gap:8px;align-items:center;font-size:14px}.tlr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlr i{display:block;height:8px;border-radius:4px;background:var(--g);opacity:.75}.tlr b{font-size:13px;white-space:nowrap}
+.millw{display:flex;flex-direction:column;gap:12px}.millw .between b,.millw .amt{white-space:nowrap}.millw .between{gap:8px}.millw .between>span{min-width:0;flex:1 1 auto}.stk{padding:6px 0;border-top:1px solid var(--line)}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mtile{border:0;border-radius:20px;padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font:inherit;min-width:0}.mtile span{font-weight:800;font-size:15.5px;display:block;max-width:100%;white-space:nowrap;overflow:hidden}.mtile:active{transform:scale(.97)}
 .mback{display:flex;align-items:center;gap:10px}.mback b{display:flex;align-items:center;gap:6px;font-size:17px}
 .gbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px}
@@ -208,7 +211,8 @@ const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழ�
 const DEFAULT_PRODUCTS = [['NLR 25', 1150], ['RNR 25', 1450], ['DLX 25', 3000], ['KNM 50', 2000], ['BROKEN RICE 50', 1200], ['BROKEN RICE RNR', 1100], ['Black rice & Kurunai', 970], ['HUSK', 750], ['Husk 50 customer', 400], ['NLR 1 kg', 46], ['RNR RICE (கிலோ)', 58], ['DLX (கிலோ)', 54], ['BROKEN RICE (கிலோ)', 22], ['HUSK 1KG', 15]];
 /* ---------- online link: every change is queued and sent to the mill Google Sheet ---------- */
 const LINK_URL = 'https://script.google.com/macros/s/AKfycbypF0sljWi5i2pB-9Agy0YuIso1Ii8B75w5o-2-dyFnG5zxp4DGwAB0HowW_SHugM8w/exec';
-const SYNC_TABLES = ['ops', 'sales', 'customers', 'products', 'drivers', 'traders', 'tpay', 'cash', 'workers', 'attendance', 'wpay'];
+const NEW_TABLES = ['loads', 'purch', 'batches', 'packs', 'stockadj'];
+const SYNC_TABLES = ['ops', 'sales', 'customers', 'products', 'drivers', 'traders', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].concat(NEW_TABLES);
 const link = () => store.get('rm_link', { key: '', last: 0, ok: false });
 const queue = op => { const q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); q.push(op); store.set('rm_queue', q); syncSoon(); };
 const DB = {
@@ -254,6 +258,7 @@ const IC = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   camera: '<path d="M4 8h3.5L9 6h6l1.5 2H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  chat: '<path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"/><path d="M9 10h6M9 13h4"/>',
   printer: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>'
 };
 const FIC = {
@@ -263,6 +268,7 @@ const FIC = {
   box: '<path d="M12 2.8 3.8 7 12 11.2 20.2 7z" fill="currentColor"/><path d="M3.8 7v10L12 21.2V11.2z" fill="currentColor" opacity=".75"/><path d="M20.2 7v10L12 21.2V11.2z" fill="currentColor" opacity=".5"/>',
   gear: '<path d="M10.3 2.5h3.4l.6 2.6 2 .9 2.3-1.4 2.4 2.4-1.4 2.3.9 2 2.6.6v3.4l-2.6.6-.9 2 1.4 2.3-2.4 2.4-2.3-1.4-2 .9-.6 2.6h-3.4l-.6-2.6-2-.9-2.3 1.4-2.4-2.4 1.4-2.3-.9-2-2.6-.6v-3.4l2.6-.6.9-2-1.4-2.3 2.4-2.4 2.3 1.4 2-.9z" fill="currentColor"/><circle cx="12" cy="12" r="3.3" fill="#fff"/>',
   chart: '<rect x="4" y="12" width="4" height="8" rx="1" fill="currentColor" opacity=".55"/><rect x="10" y="7" width="4" height="13" rx="1" fill="currentColor"/><rect x="16" y="3.5" width="4" height="16.5" rx="1" fill="currentColor" opacity=".75"/>',
+  mill: '<path d="M3 21V10l5 3V10l5 3V6l4-3v18z" fill="currentColor" opacity=".55"/><path d="M3 21h18V12l-4 0V3h-3v18" fill="currentColor"/><rect x="6" y="15" width="2.4" height="3" fill="#fff"/><rect x="10.5" y="15" width="2.4" height="3" fill="#fff"/>',
   cloud: '<path d="M7 19h10.3a4.3 4.3 0 0 0 .6-8.6A6.3 6.3 0 0 0 5.8 9.6 4.7 4.7 0 0 0 7 19z" fill="currentColor"/><path d="M12 16.5v-5M9.6 13.8 12 11.3l2.4 2.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 const ficon = (n, sz) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true">${FIC[n]}</svg>`;
@@ -627,6 +633,15 @@ function waText(d) {
 const isIOSApp = () => /iP(hone|ad|od)/.test(navigator.userAgent) && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
 const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+const waPhone = p => { const ph = String(p || '').replace(/\D/g, '').replace(/^0+/, ''); return ph.length === 10 ? '91' + ph : ph.length === 12 && ph.startsWith('91') ? ph : ''; };
+function thanksText(d) { const s = DB.settings(), moo = MOO(d), kgT = (d.rows || []).reduce((a, r) => a + num(r.kg), 0);
+  const L = [`வணக்கம் ${d.name || ''} 🙏`, `${s.millName || 'SKM அரிசி ஆலை'}-ஐத் தேர்ந்தெடுத்ததற்கு நன்றி.`, '', `பில் எண்: ${d.no} · ${dmy(d.date)}`, `நெல்: ${d.paddy || ''} · ${(Math.round(moo * 100) / 100).toLocaleString('en-IN')} மூட்டை (${kg(kgT)} கி)`];
+  if (num(d.rice) > 0) L.push(`உங்களுக்குக் கிடைக்க வாய்ப்புள்ள அரிசி: சுமார் ${kg(d.rice)} கி`);
+  if (num(d.kurunai) > 0) L.push(`குருணை: சுமார் ${kg(d.kurunai)} கி`);
+  if (d.kind === 'parboil' && num(d.charge) > 0) L.push(`அவியல் கட்டணம்: ${money(d.charge)}`);
+  L.push('', `${s.place || ''} · போன்: ${s.phone || ''}`); return L.join('\n'); }
+const thanksUrl = d => 'https://wa.me/' + waPhone(d.phone) + '?text=' + encodeURIComponent(thanksText(d));
+function openWa(url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
 function printBill(d) {
   if (isIOSApp()) { const st = DB.settings(), ss = {}; ['millName', 'place', 'address', 'phone', 'gstin', 'billBg', 'hdr', 'mootaiKg', 'rate', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'gstOn'].forEach(k => { if (st[k] !== undefined) ss[k] = st[k]; });
     const url = 'https://skmricemill94.github.io/#pb=' + b64u(JSON.stringify({ d, s: ss }));
@@ -691,6 +706,7 @@ function viewHome() {
    <button class="tile" data-go="newParboil"><span class="ic">${icon('paddy', 26)}</span>புதிய அவியல்<small>Parboiling</small></button>
    <button class="tile ex" data-go="newExchange"><span class="ic">${icon('swap', 26)}</span>புதிய மாற்று<small>Exchange</small></button>
    <button class="tile sl" data-go="newSale"><span class="ic">${icon('cart', 26)}</span>விற்பனை பில்<small>Sales</small></button></div>
+  ${dueListHTML()}
   <h2>இன்று</h2>
   <div class="grid2">
    ${stat('இன்று போட்ட பில்கள்', billsToday, '', '')}
@@ -703,7 +719,9 @@ function viewHome() {
   <div class="grid2">
    ${stat('மொத்த பில்கள்', all.length, 'அவியல் / மாற்று ' + ops.length + ' · விற்பனை ' + sales.length, '')}
    ${stat('செயலில் உள்ளவை', active, 'அரிசி மீதம் ' + kg(riceLeft) + ' கி', 'active')}
-   ${stat('மொத்த நிலுவை', money(due), '', '', 'red')}</div>`;
+   ${stat('மொத்த நிலுவை', money(due), '', '', 'red')}</div>
+  ${(() => { const b = DB.all('batches'); if (!b.length && !DB.all('loads').length) return ''; const op = Object.values(ownPaddy()).reduce((a, v) => a + Math.max(0, v), 0), wt = b.filter(x => !x.mill), mt = b.filter(x => x.mill && x.mill.date === t);
+    return `<h2>ஆலை</h2><div class="grid2">${stat('சொந்த நெல் இருப்பு', fmtM(op / mkg()) + ' மூட்டை', '', '')}${stat('அரைக்கக் காத்திருப்பவை', wt.length + ' பேட்ச்', fmtM(wt.reduce((a, x) => a + num(x.kg), 0) / mkg()) + ' மூட்டை', '')}${stat('இன்று அரைத்த அரிசி', kg(mt.reduce((a, x) => a + num(x.mill.rice), 0)) + ' கி', mt.length + ' பேட்ச்', '')}${stat('இன்று அவியல் பேட்ச்', b.filter(x => x.date === t).length, fmtM(b.filter(x => x.date === t).reduce((a, x) => a + num(x.kg), 0) / mkg()) + ' மூட்டை', '')}</div>`; })()}`;
 }
 let homeQ = '';
 function itemHTML(d) {
@@ -717,18 +735,249 @@ function itemHTML(d) {
 }
 
 let opsFilter = 'active', opsQ = '';
+/* ---------- ஆலை வேலை: கொள்முதல், அவியல் பேட்ச் / அரவை, கையிருப்பு, பேக்கிங் ---------- */
+const OUTS = [['rice', 'அரிசி'], ['kur', 'குருணை'], ['black', 'கருப்பு அரிசி'], ['karu', 'கருக்காய்'], ['bran', 'தவிடு']];
+const outName = k => (OUTS.find(o => o[0] === k) || [k, k])[1];
+const mkg = () => DB.settings().mootaiKg || 62;
+const sumPay = x => (x.payments || []).reduce((a, p) => a + num(p.amt), 0);
+const purBal = x => x._del ? 0 : Math.max(0, r2(num(x.amount) - sumPay(x)));
+const fmtM = v => (Math.round(v * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const toTaIf = v => /[a-z]/i.test(v || '') ? toTa(v.trim()) : String(v || '').trim();
+let millTab = 'purch', millEdit = null, millOpen = null, batchF = 'open', packR = 'month';
+
+/* landed cost per moottai for each load = (paddy amount + transport + labour + other) / moottai */
+function loadCalc(L) { const rows = DB.all('purch').filter(p => p.loadId === L.id);
+  const moo = rows.reduce((a, p) => a + num(p.kg) / mkg(), 0), amt = rows.reduce((a, p) => a + num(p.amount), 0), extra = num(L.transport) + num(L.labour) + num(L.other);
+  return { rows, moo, amt, extra, per: moo ? (amt + extra) / moo : 0, bal: rows.reduce((a, p) => a + purBal(p), 0) }; }
+/* average landed cost per moottai of own paddy, by paddy type */
+function avgCost(paddy) { let m = 0, c = 0; DB.all('loads').forEach(L => { const k = loadCalc(L); k.rows.filter(p => p.paddy === paddy).forEach(p => { const pm = num(p.kg) / mkg(); m += pm; c += pm * k.per; }); }); return m ? c / m : 0; }
+function ownPaddy() { const o = {}; DB.all('purch').forEach(p => { o[p.paddy] = (o[p.paddy] || 0) + num(p.kg); }); DB.all('batches').filter(b => b.owner === 'own').forEach(b => { o[b.paddy] = (o[b.paddy] || 0) - num(b.kg); }); return o; }
+
+/* products → which stock item they take from, and how many kg one unit is */
+function prodStock(p) { if (!p) return null; const item = p.stockItem || ({ rice: 'rice', kur: 'kur', bran: 'bran', karu: 'karu', black: 'black' })[p.cat]; if (!item) return null;
+  let kgu = num(p.kgu); if (!kgu) { if (p.unit === 'கிலோ') kgu = 1; else if (/25/.test(p.unit)) kgu = 25; else if (/50/.test(p.unit)) kgu = 50; else { const m = String(p.name).match(/(\d+(?:\.\d+)?)\s*(kg|கி)?/i); kgu = m ? num(m[1]) : 0; } }
+  let variety = item === 'rice' ? (p.variety || (ptypes().map(t => t.name).find(n => new RegExp('(^|\\W)' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\W|$)', 'i').test(p.name)) || '')) : '';
+  return { item, kgu, variety }; }
+const stockFrom = () => { const s = DB.settings(); if (s.stockFrom) return s.stockFrom; const ds = DB.all('batches').filter(b => b.mill).map(b => b.mill.date).concat(DB.all('stockadj').map(a => a.date)).sort(); return ds[0] || ''; };
+const skey = (item, v) => item + (item === 'rice' ? ':' + (v || '?') : '');
+function stockCalc() { const from = stockFrom(), st = {}, add = (k, kgv, f) => { st[k] = st[k] || { in: 0, out: 0, adj: 0 }; st[k][f] += kgv; };
+  if (!from) return { from, st };
+  DB.all('batches').forEach(b => { if (!b.mill || b.mill.date < from) return; OUTS.forEach(([k]) => { const v = num(b.mill[k]); if (v) add(skey(k, b.paddy), v, 'in'); }); });
+  DB.all('stockadj').forEach(a => { if (a.date >= from) add(skey(a.item, a.variety), num(a.kg), 'adj'); });
+  DB.all('ops').forEach(o => { if (o.cancelled) return; (o.deliveries || []).forEach(x => { if (x.date < from) return; if (x.item === 'kur') add('kur', num(x.kg), 'out'); else add(skey('rice', x.riceType || o.paddy), num(x.riceType && x.given != null ? x.given : x.kg), 'out'); }); });
+  const prods = DB.all('products'); DB.all('sales').forEach(sl => { if (sl.cancelled || sl.date < from) return; (sl.items || []).forEach(i => { const p = prods.find(x => x.id === i.pid) || prods.find(x => x.name === i.name); const m = prodStock(p || { name: i.name, cat: i.cat, unit: i.unit }); if (m && m.kgu) add(skey(m.item, m.variety), num(i.qty) * m.kgu, 'out'); }); });
+  return { from, st }; }
+
+function millHTML() {
+  const tabs = `<div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${[['purch', 'கொள்முதல்'], ['batch', 'பேட்ச்'], ['stock', 'இருப்பு'], ['pack', 'பேக்கிங்']].map(t => `<button class="chip ${millTab === t[0] ? 'on' : ''}" data-mlt="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  if (millEdit) return tabs + millFormHTML();
+  if (millTab === 'purch') return tabs + (millOpen ? loadDetailHTML() : purchListHTML());
+  if (millTab === 'batch') return tabs + (millOpen ? batchDetailHTML() : batchListHTML());
+  if (millTab === 'stock') return tabs + stockHTML();
+  return tabs + packListHTML();
+}
+
+/* ----- கொள்முதல் ----- */
+function purchListHTML() { const op = ownPaddy(), loads = DB.all('loads'), pay = DB.all('purch').reduce((a, p) => a + purBal(p), 0), pg = pager(loads, 'loads');
+  return `<button class="btn" data-act="newLoad">+ புதிய கொள்முதல் (லோடு)</button>
+   <div class="grid2"><div class="card stat"><span>சொந்த நெல் இருப்பு</span><b>${Object.entries(op).filter(x => x[1] > 0.5).map(([k, v]) => `${esc(k)} ${fmtM(v / mkg())} மூ`).join('<br>') || '0'}</b></div><div class="card stat"><span>விவசாயிகளுக்குக் கொடுக்க வேண்டியது</span><b class="${pay > 0 ? 'red' : ''}">${money(pay)}</b></div></div>
+   ${loads.length ? pg.slice.map(L => { const k = loadCalc(L); return `<button class="item" data-mlo="${esc(L.id)}"><span class="mid"><span class="nm"><b>${esc(L.no)}</b>${k.bal > 0 ? '<span class="tag red">நிலுவை</span>' : ''}</span><small>${dmy(L.date)} · ${k.rows.length} பேர் · ${[...new Set(k.rows.map(p => p.paddy))].join(', ')}${L.vehicle ? ' · ' + esc(L.vehicle) : ''}</small></span><span class="amt">${fmtM(k.moo)} மூ<small>மூட்டைக்கு ${money(k.per)}</small></span></button>`; }).join('') + pg.html : '<div class="card muted">இன்னும் கொள்முதல் இல்லை.</div>'}`; }
+function loadDetailHTML() { const L = DB.get('loads', millOpen); if (!L) { millOpen = null; return purchListHTML(); } const k = loadCalc(L);
+  return `<div class="row"><button class="btn o sm" data-act="millBack">‹ கொள்முதல்</button><button class="btn o sm" data-act="editLoad">திருத்து</button></div>
+   <section class="hero"><div><div class="lbl">${esc(L.no)} · ${dmy(L.date)}</div><div class="big">${fmtM(k.moo)} மூட்டை</div></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>நெல் தொகை</span><b>${money(k.amt)}</b></div><div><span>வண்டி + கூலி</span><b>${money(k.extra)}</b></div><div><span>மூட்டைக்கு அடக்கம்</span><b>${money(k.per)}</b></div></div></section>
+   <div class="card"><div class="between"><span>வண்டி</span><b>${esc(L.vehicle || '-')}${L.driver ? ' · ' + esc(L.driver) : ''}</b></div><div class="between"><span>போக்குவரத்து</span><b>${money(L.transport)}</b></div><div class="between"><span>ஏற்று-இறக்கு கூலி</span><b>${money(L.labour)}</b></div><div class="between"><span>இதர செலவு</span><b>${money(L.other)}</b></div>${L.note ? `<small class="muted">${esc(L.note)}</small>` : ''}</div>
+   ${k.rows.map(p => { const bal = purBal(p), late = p.payBy && p.payBy <= today() && bal > 0; return `<div class="card"><div class="between"><b>${esc(p.name)}${p.town ? ' · ' + esc(p.town) : ''}</b>${p.phone ? `<a href="tel:${esc(p.phone)}" class="chip" style="text-decoration:none">அழை</a>` : ''}</div>
+     <small class="muted">${esc(p.no)} · ${esc(p.paddy)} · ${num(p.bags) ? p.bags + ' சாக்கு · ' : ''}${kg(p.kg)} கி = ${fmtM(num(p.kg) / mkg())} மூ × ${money(p.rate)}</small>
+     <div class="between"><span>தொகை</span><b>${money(p.amount)}</b></div>${(p.payments || []).map((x, i) => `<div class="between" style="align-items:center"><span>${dmy(x.date)} · கொடுத்தது${x.mode ? ' · ' + esc(x.mode) : ''}</span><span style="display:flex;gap:6px;align-items:center"><b>${money(x.amt)}</b><button class="chip" data-ppdel="${esc(p.id)}:${i}" style="min-height:34px;padding:0 10px;color:#C0392B" aria-label="நீக்கு">×</button></span></div>`).join('')}
+     <div class="between"><span>${bal > 0 ? 'கொடுக்க வேண்டியது' : 'முழுதும் கொடுத்தாயிற்று'}${p.payBy && bal > 0 ? ` · <span class="${late ? 'red' : ''}">${dmy(p.payBy)}-க்குள்</span>` : ''}</span><b class="${bal > 0 ? 'red' : ''}">${money(bal)}</b></div>
+     ${bal > 0 ? `<div class="row"><input id="pp_${esc(p.id)}" inputmode="decimal" placeholder="தொகை (முழுதும் ${kg(bal)})"><button class="btn sm" data-pp="${esc(p.id)}" style="flex:0 0 auto">பணம் கொடு</button></div>` : ''}</div>`; }).join('')}
+   <button class="btn sm o" data-act="delLoad" style="color:#B5462E;border-color:#E3B5A8">இந்தக் கொள்முதலை நீக்கு</button>`; }
+function loadForm(L) { const rows = L ? DB.all('purch').filter(p => p.loadId === L.id).map(p => Object.assign({}, p, { paid: '' })) : [];
+  return { type: 'load', id: L ? L.id : '', no: L ? L.no : '', date: L ? L.date : today(), vehicle: L ? L.vehicle || '' : '', driver: L ? L.driver || '' : '', transport: L ? L.transport || '' : '', labour: L ? L.labour || '' : '', other: L ? L.other || '' : '', note: L ? L.note || '' : '',
+    rows: rows.length ? rows : [{ id: '', name: '', town: '', phone: '', paddy: (ptypes()[0] || {}).name || '', bags: '', kg: '', rate: '', paid: '', payBy: '' }] }; }
+function millFormHTML() { const f = millEdit, types = ptypes().map(t => t.name);
+  if (f.type === 'load') return `<div class="card"><b>${f.id ? 'கொள்முதல் திருத்து · ' + esc(f.no) : 'புதிய கொள்முதல் (லோடு)'}</b>
+    <div class="row"><label>தேதி<input data-mf="date" type="date" value="${f.date}"></label><label>வண்டி எண்<input data-mf="vehicle" value="${esc(f.vehicle)}" placeholder="விருப்பம்"></label></div>
+    <label>டிரைவர்<select data-mf="driver"><option value="">—</option>${DB.all('drivers').map(d => `<option ${f.driver === d.name ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>
+    <div class="row"><label>போக்குவரத்து ₹<input data-mf="transport" inputmode="decimal" value="${esc(f.transport)}"></label><label>கூலி ₹<input data-mf="labour" inputmode="decimal" value="${esc(f.labour)}"></label><label>இதர ₹<input data-mf="other" inputmode="decimal" value="${esc(f.other)}"></label></div>
+    <label>குறிப்பு<input data-mf="note" value="${esc(f.note)}"></label></div>
+   ${f.rows.map((r, i) => `<div class="card"><div class="between"><b>விவசாயி ${i + 1}</b>${f.rows.length > 1 ? `<button class="chip" data-mrdel="${i}" style="color:#C0392B">நீக்கு</button>` : ''}</div>
+     <div class="row"><label>பெயர்<input data-mr="${i}:name" value="${esc(r.name)}" placeholder="உ.ம். murugan"></label><label>ஊர்<input data-mr="${i}:town" value="${esc(r.town)}"></label></div>
+     <div class="row"><label>போன்<input data-mr="${i}:phone" type="tel" inputmode="tel" value="${esc(r.phone)}"></label><label>நெல் வகை<select data-mr="${i}:paddy">${types.map(t => `<option ${r.paddy === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+     <div class="row"><label>சாக்கு<input data-mr="${i}:bags" type="tel" inputmode="numeric" value="${esc(r.bags)}"></label><label>மொத்த கிலோ<input data-mr="${i}:kg" inputmode="decimal" value="${esc(r.kg)}"></label><label>மூட்டை விலை ₹<input data-mr="${i}:rate" inputmode="decimal" value="${esc(r.rate)}"></label></div>
+     <div class="between"><span class="muted" id="mrc_${i}">${num(r.kg) ? fmtM(num(r.kg) / mkg()) + ' மூ × ' + money(r.rate) + ' = ' + money(r2(num(r.kg) / mkg() * num(r.rate))) : ''}</span></div>
+     ${r.id ? '' : `<div class="row"><label>இப்போது கொடுத்தது ₹<input data-mr="${i}:paid" inputmode="decimal" value="${esc(r.paid)}" placeholder="0 = பின்னால்"></label><label>மீதம் கொடுக்கும் தேதி<input data-mr="${i}:payBy" type="date" value="${esc(r.payBy)}"></label></div>`}</div>`).join('')}
+   <button class="btn sm o" data-act="mrAdd">+ இன்னொரு விவசாயி</button>
+   <div class="row"><button class="btn" data-act="saveLoad">சேமி</button><button class="btn o" data-act="millCancel">ரத்து</button></div>`;
+  if (f.type === 'batch') return `<div class="card"><b>${f.id ? 'பேட்ச் திருத்து · ' + esc(f.no) : 'புதிய அவியல் பேட்ச்'}</b>
+    <div class="chips"><button class="chip ${f.owner === 'own' ? 'on' : ''}" data-mown="own">சொந்த நெல் (கொள்முதல்)</button><button class="chip ${f.owner === 'party' ? 'on' : ''}" data-mown="party">வாடிக்கையாளர் நெல்</button></div>
+    <div class="row"><label>அவியல் தேதி<input data-mf="date" type="date" value="${f.date}"></label><label>நெல் வகை<select data-mf="paddy">${types.map(t => `<option ${f.paddy === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+    <div class="row"><label>மூட்டை<input data-mf="moo" inputmode="decimal" value="${esc(f.moo)}"></label><label>அல்லது கிலோ<input data-mf="kg" inputmode="decimal" value="${esc(f.kg)}"></label></div>
+    ${f.owner === 'own' ? (() => { const left = (ownPaddy()[f.paddy] || 0) + (f.id ? num((DB.get('batches', f.id) || {}).kg) : 0); return `<small class="${left < num(f.kg || num(f.moo) * mkg()) ? 'red' : 'muted'}">சொந்த ${esc(f.paddy)} இருப்பு: ${fmtM(left / mkg())} மூ (${kg(left)} கி)</small>`; })() : ''}
+    <label>குறிப்பு<input data-mf="note" value="${esc(f.note || '')}"></label>
+    <div class="row"><button class="btn" data-act="saveBatch">சேமி</button><button class="btn o" data-act="millCancel">ரத்து</button></div></div>`;
+  if (f.type === 'mill') return `<div class="card"><b>அரவை · ${esc(f.no)} (${esc(f.paddy)} · ${fmtM(num(f.bkg) / mkg())} மூ)</b>
+    <label>அரைத்த தேதி<input data-mf="date" type="date" value="${f.date}"></label>
+    ${OUTS.map(([k, n]) => `<label>${n} (கிலோ)<input data-mf="${k}" inputmode="decimal" value="${esc(f[k] || '')}"></label>`).join('')}
+    <div class="row"><button class="btn" data-act="saveMill">சேமி</button><button class="btn o" data-act="millCancel">ரத்து</button></div></div>`;
+  if (f.type === 'pack') return `<div class="card"><b>${f.id ? 'பேக்கிங் திருத்து' : 'புதிய பேக்கிங்'}</b>
+    <div class="row"><label>தேதி<input data-mf="date" type="date" value="${f.date}"></label><label>பேட்ச் (விருப்பம்)<select data-mf="batchId"><option value="">—</option>${DB.all('batches').filter(b => b.mill).slice(0, 40).map(b => `<option value="${esc(b.id)}" ${f.batchId === b.id ? 'selected' : ''}>${esc(b.no)} · ${esc(b.paddy)}</option>`).join('')}</select></label></div>
+    <div class="row"><label>பொருள்<select data-mf="item">${OUTS.map(o => `<option value="${o[0]}" ${f.item === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>${f.item === 'rice' ? `<label>நெல் வகை<select data-mf="variety">${types.map(t => `<option ${f.variety === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="row"><label>50 கி பை<input data-mf="n50" type="tel" inputmode="numeric" value="${esc(f.n50)}"></label><label>25 கி பை<input data-mf="n25" type="tel" inputmode="numeric" value="${esc(f.n25)}"></label></div>
+    <div class="row"><label>10 கி பை<input data-mf="n10" type="tel" inputmode="numeric" value="${esc(f.n10)}"></label><label>5 கி பை<input data-mf="n5" type="tel" inputmode="numeric" value="${esc(f.n5)}"></label></div>
+    <label>லூஸ் (கிலோ)<input data-mf="loose" inputmode="decimal" value="${esc(f.loose)}"></label>
+    <b id="packTot">மொத்தம்: ${kg(packKg(f))} கி</b>
+    <div class="row"><button class="btn" data-act="savePack">சேமி</button><button class="btn o" data-act="millCancel">ரத்து</button></div></div>`;
+  if (f.type === 'adj') return `<div class="card"><b>இருப்பு சேர் / சரிசெய்</b><span class="muted">ஆரம்ப இருப்பு அல்லது எண்ணிப் பார்த்த வித்தியாசம். குறைக்க − போடுங்கள் (உ.ம். -20).</span>
+    <div class="row"><label>தேதி<input data-mf="date" type="date" value="${f.date}"></label><label>பொருள்<select data-mf="item">${OUTS.map(o => `<option value="${o[0]}" ${f.item === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
+    ${f.item === 'rice' ? `<label>நெல் வகை<select data-mf="variety">${types.map(t => `<option ${f.variety === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
+    <div class="row"><label>கிலோ (+ / −)<input data-mf="kg" inputmode="decimal" value="${esc(f.kg)}"></label><label>குறிப்பு<input data-mf="note" value="${esc(f.note || 'ஆரம்ப இருப்பு')}"></label></div>
+    <div class="row"><button class="btn" data-act="saveAdj">சேமி</button><button class="btn o" data-act="millCancel">ரத்து</button></div></div>`;
+  return '';
+}
+
+/* ----- பேட்ச் ----- */
+function batchListHTML() { const all = DB.all('batches'), list = all.filter(b => batchF === 'all' || (batchF === 'open' ? !b.mill : !!b.mill)), pg = pager(list, 'batch' + batchF);
+  const waitM = all.filter(b => !b.mill).reduce((a, b) => a + num(b.kg), 0) / mkg();
+  return `<button class="btn" data-act="newBatch">+ புதிய அவியல் பேட்ச்</button>
+   <div class="tabs">${[['open', 'அரைக்கக் காத்திருப்பவை'], ['done', 'அரைத்தவை'], ['all', 'எல்லாம்']].map(t => `<button class="chip ${batchF === t[0] ? 'on' : ''}" data-bf="${t[0]}">${t[1]}</button>`).join('')}</div>
+   ${batchF === 'open' && all.some(b => !b.mill) ? `<div class="card sumc"><span>அரைக்கக் காத்திருப்பது: <b>${fmtM(waitM)} மூட்டை</b></span></div>` : ''}
+   ${list.length ? pg.slice.map(b => `<button class="item" data-mbo="${esc(b.id)}"><span class="mid"><span class="nm"><b>${esc(b.no)}</b><span class="tag ${b.owner === 'own' ? 'done' : ''}">${b.owner === 'own' ? 'சொந்தம்' : 'வாடிக்கையாளர்'}</span></span><small>அவியல் ${dmy(b.date)} · ${esc(b.paddy)}${b.mill ? ' · அரவை ' + dmy(b.mill.date) : ''}</small></span><span class="amt">${fmtM(num(b.kg) / mkg())} மூ${b.mill ? `<small>அரிசி ${kg(b.mill.rice)} கி · ${yieldOf(b)}%</small>` : '<small class="red">அரைக்க வேண்டும்</small>'}</span></button>`).join('') + pg.html : '<div class="card muted">பேட்ச் எதுவும் இல்லை.</div>'}`; }
+const yieldOf = b => num(b.kg) && b.mill ? (Math.round(num(b.mill.rice) / num(b.kg) * 1000) / 10) : 0;
+function batchDetailHTML() { const b = DB.get('batches', millOpen); if (!b) { millOpen = null; return batchListHTML(); }
+  const m = b.mill, packs = DB.all('packs').filter(p => p.batchId === b.id), cost = b.owner === 'own' ? avgCost(b.paddy) * num(b.kg) / mkg() : 0;
+  return `<div class="row"><button class="btn o sm" data-act="millBack">‹ பேட்ச்கள்</button><button class="btn o sm" data-act="editBatch">திருத்து</button></div>
+   <section class="hero"><div><div class="lbl">${esc(b.no)} · ${b.owner === 'own' ? 'சொந்த நெல்' : 'வாடிக்கையாளர் நெல்'} · ${esc(b.paddy)}</div><div class="big">${fmtM(num(b.kg) / mkg())} மூட்டை</div></div><div class="split"><div><span>அவியல்</span><b>${dmy(b.date)}</b></div><div><span>நெல் கிலோ</span><b>${kg(b.kg)}</b></div></div></section>
+   ${m ? `<div class="card"><div class="between"><b>அரவை · ${dmy(m.date)}</b><button class="chip" data-act="editMill">திருத்து</button></div>${OUTS.map(([k, n]) => `<div class="between"><span>${n}</span><b>${kg(m[k] || 0)} கி${k === 'rice' ? ` <small>(${yieldOf(b)}%)</small>` : ''}</b></div>`).join('')}
+     <div class="between"><span>மொத்தம் வந்தது</span><b>${kg(OUTS.reduce((a, [k]) => a + num(m[k]), 0))} கி</b></div>
+     ${cost && num(m.rice) ? `<div class="between"><span>அடக்கம் (நெல் + வண்டி + கூலி)</span><b>${money(cost)}</b></div><div class="between"><span>ஒரு கிலோ அரிசிக்கு</span><b>${money(cost / num(m.rice))}</b></div><small class="muted">உபபொருட்களின் விலையைக் கழிக்காமல் கணக்கிட்டது.</small>` : ''}</div>`
+    : `<button class="btn" data-act="newMill">அரவை பதிவு செய் (அரிசி, குருணை…)</button>`}
+   ${packs.length ? `<div class="card"><b>இந்தப் பேட்சின் பேக்கிங்</b>${packs.map(p => `<div class="between"><span>${dmy(p.date)} · ${packText(p)}</span><b>${kg(packKg(p))} கி</b></div>`).join('')}</div>` : ''}
+   <button class="btn sm o" data-act="delBatch" style="color:#B5462E;border-color:#E3B5A8">இந்தப் பேட்சை நீக்கு</button>`; }
+
+/* ----- கையிருப்பு ----- */
+function stockHTML() { const { from, st } = stockCalc(), op = ownPaddy(), wait = {}; DB.all('batches').filter(b => !b.mill).forEach(b => { wait[b.paddy] = (wait[b.paddy] || 0) + num(b.kg); });
+  const rows = Object.entries(st).sort(), lab = k => { const [it, v] = k.split(':'); return outName(it) + (v ? ' · ' + (v === '?' ? 'வகை தெரியாது' : v) : ''); };
+  return `<div class="card"><b>சொந்த நெல் (கொள்முதல் − அவியல்)</b>${Object.entries(op).filter(x => Math.abs(x[1]) > 0.5).map(([k, v]) => `<div class="between"><span>${esc(k)}</span><b class="${v < 0 ? 'red' : ''}">${fmtM(v / mkg())} மூ · ${kg(v)} கி</b></div>`).join('') || '<small class="muted">இல்லை</small>'}</div>
+   <div class="card"><b>அவியல் முடிந்து அரைக்கக் காத்திருப்பவை</b>${Object.entries(wait).map(([k, v]) => `<div class="between"><span>${esc(k)}</span><b>${fmtM(v / mkg())} மூ</b></div>`).join('') || '<small class="muted">இல்லை</small>'}</div>
+   <div class="card"><b>தயார் பொருள் இருப்பு</b><button class="btn sm o" data-act="newAdj">+ இருப்பு சேர் / சரிசெய்</button>
+    ${from ? `<small class="muted">${dmy(from)} முதல் கணக்கு: அரவையில் வந்தது + சேர்த்தது − டெலிவரி − விற்பனை</small>
+    ${rows.length ? rows.map(([k, v]) => { const bal = v.in + v.adj - v.out; return `<div class="stk"><div class="between"><b>${esc(lab(k))}</b><b class="${bal < 0 ? 'red' : ''}" style="font-size:18px">${kg(bal)} கி</b></div><small class="muted">வந்தது ${kg(v.in)}${v.adj ? ' · சரிசெய்தது ' + kg(v.adj) : ''} · போனது ${kg(v.out)}</small></div>`; }).join('') : '<small class="muted">இன்னும் இல்லை</small>'}
+    ${rows.some(([k, v]) => v.in + v.adj - v.out < 0) ? '<small class="red">இருப்பு மைனஸ் ஆக இருந்தால்: ஆரம்ப இருப்பைச் சேர்க்கவில்லை, அல்லது பொருளுக்கு "ஒரு யூனிட் = கிலோ" சரியில்லை (மேலும் → பொருட்கள்).</small>' : ''}`
+    : '<small class="muted">முதல் அரவையைப் பதிவு செய்தாலோ, ஆரம்ப இருப்பைச் சேர்த்தாலோ கணக்கு தொடங்கும்.</small>'}</div>
+   ${DB.all('stockadj').length ? `<div class="card"><b>சேர்த்தவை / சரிசெய்தவை</b>${DB.all('stockadj').slice(0, 20).map(a => `<div class="between" style="align-items:center"><span>${dmy(a.date)} · ${esc(outName(a.item))}${a.variety ? ' ' + esc(a.variety) : ''}${a.note ? ' · ' + esc(a.note) : ''}</span><span style="display:flex;gap:6px;align-items:center"><b>${num(a.kg) > 0 ? '+' : ''}${kg(a.kg)} கி</b><button class="chip" data-adel="${esc(a.id)}" style="min-height:34px;padding:0 10px;color:#C0392B">×</button></span></div>`).join('')}</div>` : ''}`; }
+
+/* ----- பேக்கிங் ----- */
+const packKg = p => num(p.n50) * 50 + num(p.n25) * 25 + num(p.n10) * 10 + num(p.n5) * 5 + num(p.loose);
+const packText = p => [['n50', '50கி'], ['n25', '25கி'], ['n10', '10கி'], ['n5', '5கி']].filter(([k]) => num(p[k])).map(([k, n]) => n + ' × ' + num(p[k])).concat(num(p.loose) ? ['லூஸ் ' + kg(p.loose) + ' கி'] : []).join(' · ');
+function packListHTML() { const t = today(), inR = d => packR === 'all' || (packR === 'today' ? d === t : String(d).slice(0, 7) === t.slice(0, 7));
+  const list = DB.all('packs').filter(p => inR(p.date)), pg = pager(list, 'pack' + packR), sm = k => list.reduce((a, p) => a + num(p[k]), 0);
+  return `<button class="btn" data-act="newPack">+ பேக்கிங் பதிவு</button>
+   <div class="tabs">${[['today', 'இன்று'], ['month', 'இந்த மாதம்'], ['all', 'எல்லாம்']].map(r => `<button class="chip ${packR === r[0] ? 'on' : ''}" data-pkr="${r[0]}">${r[1]}</button>`).join('')}</div>
+   <div class="card"><b>மொத்தம்: ${kg(list.reduce((a, p) => a + packKg(p), 0))} கி</b><div class="grid2" style="gap:6px">${[['n50', '50 கி பை'], ['n25', '25 கி பை'], ['n10', '10 கி பை'], ['n5', '5 கி பை']].map(([k, n]) => `<div class="between"><span>${n}</span><b>${sm(k)}</b></div>`).join('')}</div><div class="between"><span>லூஸ்</span><b>${kg(sm('loose'))} கி</b></div></div>
+   ${list.length ? pg.slice.map(p => { const b = p.batchId ? DB.get('batches', p.batchId) : null; return `<button class="item" data-mpo="${esc(p.id)}"><span class="mid"><b>${dmy(p.date)} · ${esc(outName(p.item))}${p.variety ? ' ' + esc(p.variety) : ''}</b><small>${packText(p)}${b ? ' · ' + esc(b.no) : ''}</small></span><span class="amt">${kg(packKg(p))} கி</span></button>`; }).join('') + pg.html : '<div class="card muted">பதிவு இல்லை.</div>'}`; }
+
+/* ----- events ----- */
+function millClick(ds, act) {
+  if (ds.mlt) { millTab = ds.mlt; millOpen = null; millEdit = null; return true; }
+  if (ds.mlo) { millOpen = ds.mlo; return true; }
+  if (ds.mbo) { millOpen = ds.mbo; return true; }
+  if (ds.mpo) { const p = DB.get('packs', ds.mpo); if (p) millEdit = Object.assign({ type: 'pack' }, p); return true; }
+  if (ds.bf) { batchF = ds.bf; return true; }
+  if (ds.pkr) { packR = ds.pkr; return true; }
+  if (ds.mown) { millEdit.owner = ds.mown; return true; }
+  if (ds.mrdel !== undefined) { const r = millEdit.rows[+ds.mrdel]; if (r && r.id) (millEdit.dropped = millEdit.dropped || []).push(r.id); millEdit.rows.splice(+ds.mrdel, 1); return true; }
+  if (ds.adel) { ask('இந்தப் பதிவை நீக்கவா?', 'நீக்கு', () => { DB.del('stockadj', ds.adel); render(); }); return 'stop'; }
+  if (ds.ppdel) { const [id, i] = ds.ppdel.split(':'), p = DB.get('purch', id); if (!p) return 'stop'; const x = p.payments[+i];
+    ask(dmy(x.date) + ' கொடுத்த ' + money(x.amt) + ' பதிவை நீக்கவா?', 'நீக்கு', () => { p.payments = p.payments.filter((_, k) => k !== +i); DB.put('purch', p); render(); }); return 'stop'; }
+  if (ds.pp) { const p = DB.get('purch', ds.pp), inp = $('#pp_' + ds.pp); if (!p) return 'stop'; const a = inp && inp.value.trim() ? num(inp.value) : purBal(p); if (a <= 0) { toast('தொகை கொடுங்கள்'); return 'stop'; } if (a > purBal(p) + 0.001) { toast('கொடுக்க வேண்டியது ' + money(purBal(p)) + ' தான்'); return 'stop'; }
+    p.payments = (p.payments || []).concat([{ amt: r2(a), date: today(), mode: 'ரொக்கம்' }]); DB.put('purch', p); render(); toast(money(a) + ' கொடுத்தது பதிவானது'); return 'stop'; }
+  const f = millEdit, read = () => { document.querySelectorAll('[data-mf]').forEach(e => { f[e.dataset.mf] = e.value; }); document.querySelectorAll('[data-mr]').forEach(e => { const [i, k] = e.dataset.mr.split(':'); f.rows[+i][k] = e.value; }); };
+  switch (act) {
+    case 'newLoad': millEdit = loadForm(null); return true;
+    case 'editLoad': millEdit = loadForm(DB.get('loads', millOpen)); return true;
+    case 'millBack': millOpen = null; return true;
+    case 'millCancel': millEdit = null; return true;
+    case 'mrAdd': read(); const last = f.rows[f.rows.length - 1] || {}; f.rows.push({ id: '', name: '', town: '', phone: '', paddy: last.paddy || '', bags: '', kg: '', rate: last.rate || '', paid: '', payBy: '' }); return true;
+    case 'saveLoad': { read(); const rows = f.rows.filter(r => r.name.trim() || num(r.kg)); if (!rows.length) { toast('விவசாயி விவரம் கொடுங்கள்'); return 'stop'; }
+      const bad = rows.find(r => !r.name.trim() || num(r.kg) <= 0 || num(r.rate) <= 0); if (bad) { toast('ஒவ்வொருவருக்கும் பெயர், கிலோ, மூட்டை விலை கொடுங்கள்'); return 'stop'; }
+      const old = f.id ? DB.get('loads', f.id) : null, L = Object.assign({}, old || {}, { id: f.id || uid(), no: f.no || nextNo('loads', 'PL', f.date), date: f.date || today(), vehicle: f.vehicle.trim().toUpperCase(), driver: f.driver, transport: r2(num(f.transport)), labour: r2(num(f.labour)), other: r2(num(f.other)), note: f.note.trim(), created: old ? old.created : Date.now() });
+      DB.put('loads', L);
+      rows.forEach(r => { const o = r.id ? DB.get('purch', r.id) : null, moo = num(r.kg) / mkg(); DB.put('purch', Object.assign({}, o || {}, { id: r.id || uid(), loadId: L.id, no: o ? o.no : nextNo('purch', 'PU', L.date), date: L.date, name: toTaIf(r.name), nameEn: /[a-z]/i.test(r.name) ? r.name.trim() : (o && o.nameEn) || '', town: toTaIf(r.town), phone: r.phone.replace(/\D/g, ''), paddy: r.paddy, bags: num(r.bags), kg: r2(num(r.kg)), rate: r2(num(r.rate)), amount: r2(moo * num(r.rate)), payBy: r.payBy || (o && o.payBy) || '', payments: o ? (o.payments || []) : (num(r.paid) > 0 ? [{ amt: r2(Math.min(num(r.paid), moo * num(r.rate))), date: L.date, mode: 'ரொக்கம்' }] : []), created: o ? o.created : Date.now() })); });
+      (f.dropped || []).forEach(id => DB.del('purch', id));
+      millEdit = null; millOpen = L.id; toast('சேமிக்கப்பட்டது: ' + L.no); return true; }
+    case 'delLoad': { const L = DB.get('loads', millOpen); ask((L ? L.no : '') + ' கொள்முதலையும் அதன் விவசாயி பதிவுகளையும் நீக்கவா?', 'நீக்கு', () => { DB.all('purch').filter(p => p.loadId === millOpen).forEach(p => DB.del('purch', p.id)); DB.del('loads', millOpen); millOpen = null; render(); toast('நீக்கப்பட்டது'); }); return 'stop'; }
+    case 'newBatch': millEdit = { type: 'batch', id: '', owner: 'own', date: today(), paddy: (ptypes()[0] || {}).name || '', moo: '', kg: '', note: '' }; return true;
+    case 'editBatch': { const b = DB.get('batches', millOpen); millEdit = Object.assign({ type: 'batch', moo: '' }, b); return true; }
+    case 'saveBatch': { read(); const k = num(f.kg) || num(f.moo) * mkg(); if (k <= 0) { toast('மூட்டை அல்லது கிலோ கொடுங்கள்'); return 'stop'; }
+      const old = f.id ? DB.get('batches', f.id) : null, all = DB.all('batches');
+      const b = Object.assign({}, old || {}, { id: f.id || uid(), no: old ? old.no : 'B-' + String(all.filter(x => fy(x.date) === fy(f.date)).length + 1).padStart(3, '0') + '/' + fy(f.date), owner: f.owner, date: f.date || today(), paddy: f.paddy, kg: r2(k), note: (f.note || '').trim(), created: old ? old.created : Date.now() });
+      DB.put('batches', b); millEdit = null; millOpen = b.id; toast('பேட்ச் ' + b.no + ' சேமிக்கப்பட்டது'); return true; }
+    case 'delBatch': ask('இந்தப் பேட்சை நீக்கவா? (அரவை விவரமும் நீங்கும்)', 'நீக்கு', () => { DB.del('batches', millOpen); millOpen = null; render(); }); return 'stop';
+    case 'newMill': case 'editMill': { const b = DB.get('batches', millOpen); millEdit = Object.assign({ type: 'mill', bid: b.id, no: b.no, paddy: b.paddy, bkg: b.kg, date: today() }, b.mill || {}); return true; }
+    case 'saveMill': { read(); if (OUTS.every(([k]) => !num(f[k]))) { toast('குறைந்தது அரிசி கிலோவைக் கொடுங்கள்'); return 'stop'; } const b = DB.get('batches', f.bid); const m = { date: f.date || today() }; OUTS.forEach(([k]) => { m[k] = r2(num(f[k])); }); b.mill = m; DB.put('batches', b); millEdit = null; toast('அரவை பதிவானது · விளைச்சல் ' + yieldOf(b) + '%'); return true; }
+    case 'newPack': millEdit = { type: 'pack', id: '', date: today(), batchId: '', item: 'rice', variety: (ptypes()[0] || {}).name || '', n50: '', n25: '', n10: '', n5: '', loose: '' }; return true;
+    case 'savePack': { read(); if (packKg(f) <= 0) { toast('பை எண்ணிக்கை அல்லது லூஸ் கிலோ கொடுங்கள்'); return 'stop'; } const old = f.id ? DB.get('packs', f.id) : null; const p = { id: f.id || uid(), date: f.date || today(), batchId: f.batchId, item: f.item, variety: f.item === 'rice' ? f.variety : '', created: old ? old.created : Date.now() }; ['n50', 'n25', 'n10', 'n5', 'loose'].forEach(k => p[k] = num(f[k])); DB.put('packs', p); millEdit = null; toast('பேக்கிங் சேமிக்கப்பட்டது · ' + kg(packKg(p)) + ' கி'); return true; }
+    case 'newAdj': millEdit = { type: 'adj', date: today(), item: 'rice', variety: (ptypes()[0] || {}).name || '', kg: '', note: 'ஆரம்ப இருப்பு' }; return true;
+    case 'saveAdj': { read(); if (!num(f.kg)) { toast('கிலோ கொடுங்கள்'); return 'stop'; } DB.put('stockadj', { id: uid(), date: f.date || today(), item: f.item, variety: f.item === 'rice' ? f.variety : '', kg: r2(num(f.kg)), note: (f.note || '').trim(), created: Date.now() }); millEdit = null; toast('சேர்க்கப்பட்டது'); return true; }
+  }
+  return false;
+}
+function millInput(t) { const f = millEdit; if (!f || !t.dataset) return;
+  if (t.dataset.mr) { const [i, k] = t.dataset.mr.split(':'); f.rows[+i][k] = t.value; const r = f.rows[+i], c = $('#mrc_' + i); if (c) c.textContent = num(r.kg) ? fmtM(num(r.kg) / mkg()) + ' மூ × ' + money(r.rate) + ' = ' + money(r2(num(r.kg) / mkg() * num(r.rate))) : ''; }
+  if (t.dataset.mf) { f[t.dataset.mf] = t.value; if (f.type === 'pack') { const e = $('#packTot'); if (e) e.textContent = 'மொத்தம்: ' + kg(packKg(f)) + ' கி'; }
+    if (t.dataset.mf === 'moo' && f.type === 'batch') { const k = $('[data-mf="kg"]'); if (k) { k.value = num(t.value) ? r2(num(t.value) * mkg()) : ''; f.kg = k.value; } } } }
+function millChange(t) { const f = millEdit; if (!f || !t.dataset || !t.dataset.mf) return false; if (['item', 'paddy'].includes(t.dataset.mf)) { document.querySelectorAll('[data-mf]').forEach(e => { f[e.dataset.mf] = e.value; }); if (f.rows) document.querySelectorAll('[data-mr]').forEach(e => { const [i, k] = e.dataset.mr.split(':'); f.rows[+i][k] = e.value; }); render(); return true; } return false; }
+
+/* ----- வசூல் / கொடுக்க வேண்டியவை (முகப்பு) ----- */
+function dueListHTML() { const t = today(), sales = DB.all('sales').filter(x => !x.cancelled && x.payBy && x.payBy <= t && (x.ws ? traderBal(x.traderId) > 0 : balOf(x) > 0));
+  const seenT = new Set(), recv = sales.filter(x => !x.ws || (!seenT.has(x.traderId) && seenT.add(x.traderId)));
+  const pay = DB.all('purch').filter(p => p.payBy && p.payBy <= t && purBal(p) > 0);
+  if (!recv.length && !pay.length) return '';
+  return `<div class="card" style="border:1px solid #E3B5A8"><b>இன்று கவனிக்க வேண்டியவை</b>
+   ${recv.map(x => { const tr = x.ws ? DB.get('traders', x.traderId) : null, amt = x.ws ? traderBal(x.traderId) : balOf(x); return `<button class="item" data-open="sale:${esc(x.id)}" style="box-shadow:none;border:1px solid var(--line)"><span class="mid"><b>வசூல்: ${esc(tr ? tr.name : (x.name || ''))}</b><small>${esc(x.no)} · ${dmy(x.payBy)}-க்குள் தருவதாகச் சொன்னது</small></span><span class="amt red">${money(amt)}</span></button>`; }).join('')}
+   ${pay.map(p => `<button class="item" data-mgo="${esc(p.loadId)}" style="box-shadow:none;border:1px solid var(--line)"><span class="mid"><b>கொடுக்க: ${esc(p.name)}</b><small>${esc(p.no)} · ${esc(p.paddy)} · ${dmy(p.payBy)}-க்குள்</small></span><span class="amt red">${money(purBal(p))}</span></button>`).join('')}</div>`; }
+
+/* ---------- paging + filters ---------- */
+const PAGE = {};
+const pageSize = () => store.get('rm_pagesize', 20);
+function pager(list, key) { const ps = pageSize(), n = Math.max(1, Math.ceil(list.length / ps)), p = Math.min(Math.max(1, PAGE[key] || 1), n); PAGE[key] = p;
+  return { slice: list.slice((p - 1) * ps, p * ps), html: list.length ? `<div class="pager"><button class="chip" data-pg="${key}:${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="முந்தைய பக்கம்">‹</button><span><b>${p}</b> / ${n}<small class="muted"> · மொத்தம் ${list.length}</small></span><button class="chip" data-pg="${key}:${p + 1}" ${p >= n ? 'disabled' : ''} aria-label="அடுத்த பக்கம்">›</button><label class="pgsz">ஒரு பக்கம்<select data-pgsz="1">${[10, 20, 50].map(z => `<option ${z === ps ? 'selected' : ''}>${z}</option>`).join('')}</select></label></div>` : '' }; }
+const MOO = d => { const s = DB.settings(); return (d.rows || []).reduce((a, r) => a + num(r.kg), 0) / (s.mootaiKg || 62); };
+const fmtMoo = x => (Math.round(x * 10) / 10).toLocaleString('en-IN') + ' மூ';
+function dateIn(d, F) { if (!F.range || F.range === 'all') return true; const t = today();
+  if (F.range === 'today') return d === t; if (F.range === 'week') return d >= addDays(t, -6) && d <= t; if (F.range === 'month') return String(d).slice(0, 7) === t.slice(0, 7);
+  return (!F.from || d >= F.from) && (!F.to || d <= F.to); }
+const RANGES = [['all', 'எல்லா நாளும்'], ['today', 'இன்று'], ['week', 'இந்த வாரம்'], ['month', 'இந்த மாதம்'], ['custom', 'தேதி தேர்வு']];
+function filterBox(key, F, open, fields) { const n = Object.keys(F).filter(k => !['from', 'to'].includes(k) && F[k] && F[k] !== 'all').length;
+  const sel = (k, lab, opts) => `<label>${lab}<select data-fk="${key}:${k}"><option value="">எல்லாம்</option>${opts.map(o => `<option value="${esc(o[0])}" ${F[k] === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+  const chk = (k, lab) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${key}:${k}">${F[k] ? '✓ ' : ''}${lab}</button>`;
+  return `<div class="fbox"><div class="row" style="align-items:center"><button class="btn sm o ichip" data-fopen="${key}" style="flex:1">${icon('search', 18)} பில்டர்${n ? ` <b class="fcount">${n}</b>` : ''} ${open ? '▲' : '▼'}</button>${n ? `<button class="btn sm o" data-fclear="${key}" style="flex:0 0 auto">நீக்கு</button>` : ''}</div>
+   ${open ? `<div class="card fpanel"><div class="chips">${RANGES.map(r => `<button class="chip ${(F.range || 'all') === r[0] ? 'on' : ''}" data-fr="${key}:${r[0]}">${r[1]}</button>`).join('')}</div>
+    ${F.range === 'custom' ? `<div class="row"><label>முதல்<input type="date" data-fk="${key}:from" value="${F.from || ''}"></label><label>வரை<input type="date" data-fk="${key}:to" value="${F.to || ''}"></label></div>` : ''}
+    ${fields.map(f => f.type === 'sel' ? sel(f.k, f.lab, f.opts) : '').join('')}<div class="chips">${fields.filter(f => f.type === 'chk').map(f => chk(f.k, f.lab)).join('')}</div></div>` : ''}</div>`; }
+const uniq = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ta'));
+function topList(title, map, unit) { const arr = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = arr.length ? arr[0][1] : 1;
+  return `<div class="tl"><b>${title}</b>${arr.length ? arr.map(([k, v]) => `<div class="tlr"><span>${esc(k)}</span><i style="width:${Math.max(4, v / mx * 100)}%"></i><b>${unit(v)}</b></div>`).join('') : '<small class="muted">தரவு இல்லை</small>'}</div>`; }
+let opsF = { range: 'all' }, opsFOpen = false, opsSum = false, salesF = { range: 'all' }, salesFOpen = false;
+const FS = { ops: () => opsF, sales: () => salesF };
+const FO = { ops: v => { if (v === undefined) return opsFOpen; opsFOpen = v; }, sales: v => { if (v === undefined) return salesFOpen; salesFOpen = v; } };
 function viewOps() {
   setTitle('அவியல் / மாற்று');
   app.innerHTML = `<div class="row"><button class="btn sm" data-go="newParboil">+ அவியல்</button><button class="btn sm o" data-go="newExchange">+ மாற்று</button></div>
   ${searchBox('opsQ', opsQ)}
+  ${(() => { const all = DB.all('ops'); return filterBox('ops', opsF, opsFOpen, [{ type: 'sel', k: 'kind', lab: 'வகை', opts: [['parboil', 'அவியல்'], ['exchange', 'மாற்று']] }, { type: 'sel', k: 'town', lab: 'ஊர்', opts: uniq(all.map(x => x.town)).map(t => [t, t]) }, { type: 'sel', k: 'driver', lab: 'டிரைவர்', opts: uniq(all.map(x => x.driver)).map(t => [t, t]) }, { type: 'sel', k: 'paddy', lab: 'நெல் வகை', opts: uniq(all.map(x => x.paddy)).map(t => [t, t]) }, { type: 'chk', k: 'due', lab: 'நிலுவை உள்ளவை' }, { type: 'chk', k: 'rice', lab: 'அரிசி மீதம் உள்ளவை' }]); })()}
   <div class="tabs">${(() => { const all = DB.all('ops'), c = { active: all.filter(x => x.status === 'active' && !x.cancelled).length, completed: all.filter(x => x.status === 'completed' && !x.cancelled).length, all: all.length };
     return [['active', 'செயலில்'], ['completed', 'முடிந்தவை'], ['all', 'எல்லாம்']].map(t => `<button class="chip ${opsFilter === t[0] ? 'on' : ''}" data-of="${t[0]}">${t[1]} <b style="margin-left:4px">${c[t[0]]}</b></button>`).join(''); })()}</div>
   <div id="opsRes" style="display:flex;flex-direction:column;gap:10px"></div>`;
   const show = q => {
-    opsQ = q;
-    const base = DB.all('ops').filter(x => opsFilter === 'all' || (x.status === opsFilter && !x.cancelled));
-    const list = q.trim() ? searchList(base, q) : base;
-    $('#opsRes').innerHTML = list.length ? list.map(itemHTML).join('') : `<div class="card muted">பதிவு எதுவும் இல்லை.${q.trim() && opsFilter !== 'all' ? ' "எல்லாம்" என்பதைத் தொட்டு முடிந்தவற்றிலும் தேடிப் பாருங்கள்.' : ''}</div>`;
+    if (opsQ !== q) PAGE.ops = 1; opsQ = q;
+    const F = opsF, base = DB.all('ops').filter(x => (opsFilter === 'all' || (x.status === opsFilter && !x.cancelled)) && dateIn(x.date, F) && (!F.kind || x.kind === F.kind) && (!F.town || x.town === F.town) && (!F.driver || x.driver === F.driver) && (!F.paddy || x.paddy === F.paddy) && (!F.due || balOf(x) > 0) && (!F.rice || riceBal(x) > 0 || kurBal(x) > 0));
+    const list = q.trim() ? searchList(base, q) : base, pg = pager(list, 'ops');
+    const live = list.filter(x => !x.cancelled), tm = live.reduce((a, x) => a + MOO(x), 0), byT = {}, byD = {}, byP = {};
+    live.forEach(x => { const m = MOO(x); if (x.town) byT[x.town] = (byT[x.town] || 0) + m; if (x.driver) byD[x.driver] = (byD[x.driver] || 0) + m; if (x.paddy) byP[x.paddy] = (byP[x.paddy] || 0) + m; });
+    const sum = `<div class="card sumc"><div class="between"><span>${list.length} பில்கள் · மொத்தம் <b>${fmtMoo(tm)}</b></span><button class="chip" data-act="opsSum">${opsSum ? 'சுருக்கம் மறை ▲' : 'யார் அதிகம்? ▼'}</button></div>${opsSum ? topList('அதிக நெல் வந்த ஊர்கள்', byT, fmtMoo) + topList('அதிக நெல் கொண்டு வந்த டிரைவர்கள்', byD, fmtMoo) + topList('நெல் வகை வாரியாக', byP, v => fmtMoo(v) + ' · ' + (tm ? Math.round(v / tm * 100) : 0) + '%') : ''}</div>`;
+    $('#opsRes').innerHTML = list.length ? sum + pg.slice.map(itemHTML).join('') + pg.html : `<div class="card muted">பதிவு எதுவும் இல்லை.${(q.trim() || opsF.range !== 'all') && opsFilter !== 'all' ? ' "எல்லாம்" என்பதைத் தொட்டுப் பாருங்கள், அல்லது பில்டரை நீக்குங்கள்.' : ''}</div>`;
   };
   liveSearch('#opsQ', show); show(opsQ);
 }
@@ -843,6 +1092,7 @@ function saveOp() {
     rec.custId = cid || '';
     DB.put('ops', rec);
     draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no);
+    if (!old && waPhone(rec.phone) && DB.settings().waThanks !== 'off') setTimeout(() => openWa(thanksUrl(rec)), 400);
   });
 }
 
@@ -854,7 +1104,8 @@ function viewDoc() {
   const canPay = !d.cancelled && d.kind !== 'exchange' && balOf(d) > 0;
   const cx = !!d.cancelled;
   app.innerHTML = (cx ? `<div class="card" style="background:#F8E3DC;color:#B5462E;box-shadow:none"><b>இந்த பில் ரத்து செய்யப்பட்டது${d.cancelledAt ? ' · ' + dmy(d.cancelledAt) : ''}</b><span>கணக்கில் சேராது.</span><button class="btn sm o" data-act="uncancel">ரத்தை நீக்கு</button></div>` : '') + billHTML(d) + `
-  <div class="row"><button class="btn ichip" data-act="print">${icon('printer', 20)} அச்சிடு</button>${cx ? '' : `<button class="btn o ichip" data-act="${d.kind === 'sale' ? 'editSale' : 'editOp'}">${icon('edit', 20)} திருத்து</button>`}${DB.settings().showWa ? `<a class="btn o" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+  <div class="row"><button class="btn ichip" data-act="print">${icon('printer', 20)} அச்சிடு</button>${cx ? '' : `<button class="btn o ichip" data-act="${d.kind === 'sale' ? 'editSale' : 'editOp'}">${icon('edit', 20)} திருத்து</button>`}</div>
+  ${!cx && d.kind !== 'sale' && waPhone(d.phone) ? `<a class="btn o ichip" style="text-decoration:none;color:#128C7E;border-color:#9FD8CF" href="${esc(thanksUrl(d))}" target="_blank" rel="noopener">${icon('chat', 20)} நன்றி மெசேஜ் (WhatsApp)</a>` : ''}<div class="row" style="display:${DB.settings().showWa ? 'flex' : 'none'}">${DB.settings().showWa ? `<a class="btn o" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
   ${canPay ? `<div class="card"><b>பணம் பெறு</b><div class="row"><input id="payAmt" inputmode="decimal" placeholder="தொகை (நிலுவை ${money(balOf(d))})"><button class="btn sm" style="flex:0 0 auto" data-act="pay">சேர்</button></div></div>` : ''}
   ${d.ws ? `<button class="btn o" data-act="openTrader" data-tid="${esc(d.traderId)}">${esc(d.name)} கணக்குப் புத்தகம் · நிலுவை ${money(traderBal(d.traderId))}</button>` : ''}
   ${d.kind !== 'sale' && !d.cancelled ? riceCardHTML(d) : ''}
@@ -918,7 +1169,7 @@ const fq = q => { const n = r2(num(q)); return Number.isInteger(n) ? String(n) :
 const lineCat = it => it.cat || guessCat(it.name);
 const trCats = t => (t && t.cats && t.cats.length ? t.cats : WS_CATS).filter(c => WS_CATS.includes(c));
 const catPicker = (sel, attr) => `<span class="muted">வாங்கும் பொருட்கள்</span><div class="chips">${WS_CATS.map(c => `<button class="chip ${sel.includes(c) ? 'on' : ''}" ${attr}="${c}">${sel.includes(c) ? '✓ ' : ''}${catName(c)}</button>`).join('')}</div>`;
-const wsBills = tid => DB.all('sales').filter(x => x.ws && x.traderId === tid);
+const wsBills = tid => DB.all('sales').filter(x => x.ws && x.traderId === tid && !x.cancelled);
 const traderBal = tid => r2(wsBills(tid).reduce((a, x) => a + num(x.total) - paidOf(x), 0) - DB.all('tpay').filter(p => p.tid === tid).reduce((a, p) => a + num(p.amt), 0));
 const lastWsRate = cat => { const h = wsRateHist(cat); return h.length ? h[0].rate : ''; };
 function wsRateHist(cat) {
@@ -981,6 +1232,7 @@ function cartHTML(t, s) {
   const ws = cart.mode === 'ws';
   return `<b>பில் விவரம்</b>${cart.lines.length ? cart.lines.map(l => `<div class="between"><span style="flex:1">${esc(l.name)}<br><small class="muted">${money(l.price)} / ${esc(l.unit)}</small></span><div class="qty"><button data-lpm="${esc(l.key)}|-1" aria-label="குறை">−</button><input data-lq="${esc(l.key)}" value="${esc(fq(l.qty))}" inputmode="decimal" style="width:64px;height:40px;padding:0 6px;text-align:center"><button data-lpm="${esc(l.key)}|1" aria-label="கூட்டு">+</button></div><b class="num" data-lt="${esc(l.key)}" style="width:90px;text-align:right">${money(num(l.price) * num(l.qty))}</b></div>`).join('') : '<span class="muted">பொருளைச் சேர்த்தால் இங்கே வரும்.</span>'}
   <div class="row">${!ws && t.discountable > 0 ? `<label>தள்ளுபடி (மொத்தத்தில்) ₹<input id="s_disc" value="${esc(cart.discount)}" inputmode="decimal" placeholder="0"></label>` : ''}${cart.editId ? '' : `<label>${ws ? 'இப்போது கொடுத்தது ₹' : 'பெற்ற தொகை ₹'}<input id="s_paid" value="${esc(cart.paid)}" inputmode="decimal" placeholder="${ws ? '0 (கடன்)' : 'முழுத் தொகை'}"></label>`}</div>
+  ${(ws || (cart.paid !== '' && num(cart.paid) < t.total)) ? `<label>மீதம் தருவதாகச் சொன்ன தேதி (விருப்பம்)<input id="s_payBy" type="date" value="${esc(cart.payBy || '')}"></label>${!ws && !cart.editId ? '<small class="red">கடன் / பகுதிப் பணம்: வாடிக்கையாளர் பெயரும் போனும் கட்டாயம்.</small>' : ''}` : ''}
   ${!ws && s.gstOn ? `<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="s_gst" type="checkbox" style="width:24px;height:24px" ${cart.gstOn ? 'checked' : ''}> GST பில் (${s.gstPct}%)</label>` : ''}
   <div class="sum"><div><span>கூட்டுத்தொகை</span><b>${money(t.subtotal)}</b></div>${t.discount ? `<div><span>தள்ளுபடி</span><b>− ${money(t.discount)}</b></div>` : ''}${t.gst ? `<div><span>GST</span><b>${money(t.gst)}</b></div>` : ''}<div style="font-size:19px"><span>மொத்தம்</span><b>${money(t.total)}</b></div>${ws && cart.traderId ? `<div><span>பழைய நிலுவையுடன் மொத்தம்</span><b>${money(traderBal(cart.traderId) + t.total - num(cart.paid))}</b></div>` : ''}</div>`;
 }
@@ -988,6 +1240,7 @@ function bindCart(s) {
   const box = $('#cartBox');
   const re = () => { box.innerHTML = cartHTML(saleTotals(s), s); bindCart(s); };
   const di = $('#s_disc'); if (di) di.onchange = () => { cart.discount = di.value; re(); };
+  const pb = $('#s_payBy'); if (pb) pb.onchange = () => { cart.payBy = pb.value; };
   const pi = $('#s_paid'); if (pi) { pi.oninput = () => { cart.paid = pi.value; }; pi.onchange = re; }
   const gi = $('#s_gst'); if (gi) gi.onchange = () => { cart.gstOn = gi.checked; re(); };
   box.querySelectorAll('[data-lq]').forEach(inp => { inp.oninput = () => { const l = cart.lines.find(x => x.key === inp.dataset.lq); l.qty = inp.value; box.querySelector(`[data-lt="${l.key}"]`).textContent = money(num(l.price) * num(l.qty)); }; inp.onchange = () => { cart.lines = cart.lines.filter(x => num(x.qty) > 0); re(); }; });
@@ -997,9 +1250,10 @@ function saveSale() {
   if (ws && !cart.traderId) return toast('வியாபாரியைத் தேர்ந்தெடுங்கள்');
   if (!t.items.length) return toast('பொருள் சேர்க்கவும்');
   const old = cart.editId ? DB.get('sales', cart.editId) : null;
+  if (!ws && !old && cart.paid !== '' && num(cart.paid) < t.total && (!(cart.nameTa || cart.name || '').trim() || String(cart.phone || '').replace(/\D/g, '').length < 10)) return toast('கடன் / பகுதிப் பணம்: வாடிக்கையாளர் பெயரையும் 10 இலக்க போனையும் கொடுங்கள்');
   const date = old ? old.date : today(), paid = cart.paid === '' ? (ws ? 0 : t.total) : Math.min(num(cart.paid), t.total);
   const tr = ws ? DB.get('traders', cart.traderId) : null;
-  const rec = Object.assign({}, old || {}, { id: old ? old.id : uid(), kind: 'sale', ws, traderId: ws ? tr.id : '', no: old ? old.no : nextNo('sales', 'INV', date), date, name: ws ? tr.name : (cart.nameTa || cart.name).trim(), nameEn: ws ? (tr.nameEn || '') : cart.name.trim(), phone: ws ? (tr.phone || '') : cart.phone.trim(), town: ws ? (tr.town || '') : '', gstPct: s.gstPct, created: old ? old.created : Date.now(), payments: old ? (old.payments || []) : paid > 0 ? [{ amt: paid, date }] : [] }, t);
+  const rec = Object.assign({}, old || {}, { id: old ? old.id : uid(), kind: 'sale', ws, traderId: ws ? tr.id : '', no: old ? old.no : nextNo('sales', 'INV', date), date, name: ws ? tr.name : (cart.nameTa || cart.name).trim(), nameEn: ws ? (tr.nameEn || '') : cart.name.trim(), phone: ws ? (tr.phone || '') : cart.phone.trim(), town: ws ? (tr.town || '') : '', gstPct: s.gstPct, payBy: cart.payBy || (old && old.payBy) || '', created: old ? old.created : Date.now(), payments: old ? (old.payments || []) : paid > 0 ? [{ amt: paid, date }] : [] }, t);
   if (!ws && cart.nameFix) learnTa(cart.name, cart.nameTa);
   const fin = cid => { if (cid === null) return; if (cid) rec.custId = cid; DB.put('sales', rec); cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast((old ? 'மாற்றப்பட்டது: ' : 'பில் போடப்பட்டது: ') + rec.no); };
   if (ws || !rec.name) fin(''); else { rec.custId = cart.custId || ''; resolveCustomer(rec, {}, fin); }
@@ -1008,13 +1262,16 @@ function saveSale() {
 let salesQ = '';
 function viewSales() {
   setTitle('விற்பனை');
-  app.innerHTML = `<button class="btn or" data-go="newSale">+ புதிய விற்பனை பில்</button>${searchBox('salesQ', salesQ)}<div id="salesRes" style="display:flex;flex-direction:column;gap:10px"></div>`;
-  const show = q => { salesQ = q; const list = q.trim() ? searchList(DB.all('sales'), q) : DB.all('sales'); $('#salesRes').innerHTML = list.length ? list.map(itemHTML).join('') : '<div class="card muted">எதுவும் இல்லை.</div>'; };
+  const allS = DB.all('sales'), trs = DB.all('traders');
+  app.innerHTML = `<button class="btn or" data-go="newSale">+ புதிய விற்பனை பில்</button>${searchBox('salesQ', salesQ)}${filterBox('sales', salesF, salesFOpen, [{ type: 'sel', k: 'mode', lab: 'வகை', opts: [['retail', 'சில்லறை'], ['ws', 'மொத்தம் (வியாபாரி)']] }, { type: 'sel', k: 'trader', lab: 'வியாபாரி', opts: trs.map(t => [t.id, t.name]) }, { type: 'sel', k: 'product', lab: 'பொருள்', opts: uniq(allS.flatMap(x => (x.items || []).map(i => i.name))).map(p => [p, p]) }, { type: 'chk', k: 'due', lab: 'நிலுவை உள்ளவை' }])}<div id="salesRes" style="display:flex;flex-direction:column;gap:10px"></div>`;
+  const show = q => { if (salesQ !== q) PAGE.sales = 1; salesQ = q; const F = salesF, base = allS.filter(x => dateIn(x.date, F) && (!F.mode || (F.mode === 'ws') === !!x.ws) && (!F.trader || x.traderId === F.trader) && (!F.product || (x.items || []).some(i => i.name === F.product)) && (!F.due || balOf(x) > 0 || (x.ws && num(x.total) - (x.payments || []).reduce((a, p) => a + num(p.amt), 0) > 0)));
+    const list = q.trim() ? searchList(base, q) : base, pg = pager(list, 'sales'), tot = list.filter(x => !x.cancelled).reduce((a, x) => a + num(x.total), 0);
+    $('#salesRes').innerHTML = list.length ? `<div class="card sumc"><span>${list.length} பில்கள் · மொத்தம் <b>${money(tot)}</b></span></div>` + pg.slice.map(itemHTML).join('') + pg.html : '<div class="card muted">எதுவும் இல்லை.</div>'; };
   liveSearch('#salesQ', show); show(salesQ);
 }
 
-let moreTab = '', editing = null, custQ = '';
-const MORE_ITEMS = [['customers', 'வாடிக்கையாளர்', 'users', '#0E3B2B', '#E3EEE7'], ['drivers', 'டிரைவர்கள்', 'truck', '#2D5F8A', '#E2ECF5'], ['traders', 'வியாபாரிகள்', 'store', '#8A6620', '#F6EBD0'], ['products', 'பொருட்கள்', 'box', '#B5462E', '#F8E3DC'], ['report', 'அறிக்கை', 'chart', '#5B4A8B', '#ECE8F5'], ['backup', 'Backup', 'cloud', '#1F7A7A', '#DFF1F0'], ['settings', 'அமைப்புகள்', 'gear', '#4A4A4A', '#ECEAE4']];
+let moreTab = '', editing = null, custQ = '', custMode = 'all', custTown = '', custMin = 0;
+const MORE_ITEMS = [['customers', 'வாடிக்கையாளர்', 'users', '#0E3B2B', '#E3EEE7'], ['drivers', 'டிரைவர்கள்', 'truck', '#2D5F8A', '#E2ECF5'], ['traders', 'வியாபாரிகள்', 'store', '#8A6620', '#F6EBD0'], ['products', 'பொருட்கள்', 'box', '#B5462E', '#F8E3DC'], ['mill', 'ஆலை வேலை', 'mill', '#7A4E12', '#F3E6D2'], ['report', 'அறிக்கை', 'chart', '#5B4A8B', '#ECE8F5'], ['backup', 'Backup', 'cloud', '#1F7A7A', '#DFF1F0'], ['settings', 'அமைப்புகள்', 'gear', '#4A4A4A', '#ECEAE4']];
 let repMode = 'day', repDay = '', repMonth = '';
 function reportHTML() { const t = today(); if (!repDay) repDay = t; if (!repMonth) repMonth = t.slice(0, 7);
   const inR = d => d && (repMode === 'day' ? d === repDay : String(d).slice(0, 7) === repMonth);
@@ -1029,7 +1286,9 @@ function reportHTML() { const t = today(); if (!repDay) repDay = t; if (!repMont
     ${repMode === 'day' ? `<label>தேதி<input id="repDay" type="date" value="${repDay}"></label>` : `<label>மாதம்<input id="repMonth" type="month" value="${repMonth}"></label>`}</div>
    <div class="card"><b>பில்கள்</b>${row('அவியல்', po.filter(x => x.kind === 'parboil').length)}${row('மாற்று', po.filter(x => x.kind === 'exchange').length)}${row('விற்பனை', ps.length)}</div>
    <div class="card"><b>நெல் / அரிசி</b>${row('உள்ளே வந்த நெல்', (st.mootaiKg ? r2(inKg / st.mootaiKg) : 0) + ' மூட்டை · ' + kg(inKg) + ' கி')}${row('கொடுத்த அரிசி', kg(riceOut) + ' கி')}${row('கொடுத்த குருணை', kg(kurOut) + ' கி')}${row('டெலிவரி', dl.length + ' முறை')}</div>
-   <div class="card"><b>பணம்</b>${row('அவியல் கட்டணம் (பில்)', money(svc))}${row('விற்பனை (பில்)', money(sl))}${row('வசூல் ஆனது', money(ct.col))}${row('இதர வரவு', money(ct.inc))}${row('செலவு', money(ct.exp))}<div class="between" style="font-size:18px"><span>நிகர கையிருப்பு மாற்றம்</span><b class="num ${ct.net < 0 ? 'red' : ''}">${money(ct.net)}</b></div></div>`; }
+   <div class="card"><b>பணம்</b>${row('அவியல் கட்டணம் (பில்)', money(svc))}${row('விற்பனை (பில்)', money(sl))}${row('வசூல் ஆனது', money(ct.col))}${row('இதர வரவு', money(ct.inc))}${row('செலவு', money(ct.exp))}<div class="between" style="font-size:18px"><span>நிகர கையிருப்பு மாற்றம்</span><b class="num ${ct.net < 0 ? 'red' : ''}">${money(ct.net)}</b></div></div>
+   ${(() => { const rs = sales.filter(x => !x.ws).reduce((a, x) => a + balOf(x), 0), tr = DB.all('traders').reduce((a, t) => a + Math.max(0, traderBal(t.id)), 0), av = ops.filter(x => x.kind === 'parboil').reduce((a, x) => a + balOf(x), 0), fp = DB.all('purch').reduce((a, p) => a + purBal(p), 0);
+     return `<div class="card"><b>இன்றைய நிலவரப்படி (எல்லா நாளும்)</b><div class="between"><span>வசூலிக்க: சில்லறை விற்பனை</span><b class="num">${money(rs)}</b></div><div class="between"><span>வசூலிக்க: வியாபாரிகள்</span><b class="num">${money(tr)}</b></div><div class="between"><span>வசூலிக்க: அவியல் கட்டணம்</span><b class="num">${money(av)}</b></div><div class="between" style="font-size:17px"><span>மொத்தம் வர வேண்டியது</span><b class="num red">${money(rs + tr + av)}</b></div><div class="between" style="font-size:17px"><span>விவசாயிகளுக்குக் கொடுக்க வேண்டியது</span><b class="num">${money(fp)}</b></div></div>`; })()}`; }
 function backupHTML() { const n = t => DB.all(t).length;
   return `<div class="card"><b>முழு Backup</b><span class="muted">எல்லா பில்கள், வாடிக்கையாளர்கள், கணக்குகள், அமைப்புகள் ஒரே பைலாகச் சேமிக்கப்படும். மாதம் ஒருமுறை எடுத்து Google Drive-ல் வைத்துக்கொள்ளுங்கள். (Online இணைப்பு உள்ள போன்களில் தரவு Google Sheet-லும் இருக்கிறது.)</span>
    <div class="between"><span>பில்கள்</span><b>${n('ops') + n('sales')}</b></div><div class="between"><span>வாடிக்கையாளர்கள்</span><b>${n('customers')}</b></div><div class="between"><span>பொருட்கள்</span><b>${n('products')}</b></div>
@@ -1047,6 +1306,7 @@ function viewMore() {
   if (!MI) { app.innerHTML = `<div class="mgrid">${MORE_ITEMS.map(m => `<button class="mtile" data-mt="${m[0]}" style="background:${m[4]};color:${m[3]}">${ficon(m[2], 40)}<span>${m[1]}</span></button>`).join('')}</div>`; fitText('.mtile span'); return; }
   const tabs = `<div class="mback"><button class="chip" data-mt="menu">‹ மேலும்</button><b style="color:${MI[3]}">${ficon(MI[2], 22)} ${MI[1]}</b></div>`;
   if (moreTab === 'report') { app.innerHTML = tabs + reportHTML(); const rd = $('#repDay'), rm = $('#repMonth'); if (rd) rd.onchange = () => { repDay = rd.value || today(); render(); }; if (rm) rm.onchange = () => { repMonth = rm.value || today().slice(0, 7); render(); }; return; }
+  if (moreTab === 'mill') { app.innerHTML = tabs + '<div class="millw">' + millHTML() + '</div>'; return; }
   if (moreTab === 'backup') { app.innerHTML = tabs + backupHTML(); storeUsage().then(u => { const e = $('#useInfo'); if (!e) return; if (!u) { e.textContent = 'தெரியவில்லை'; return; } const mb = x => (x / 1048576).toFixed(1) + ' MB'; e.textContent = 'பயன்படுத்தியது ' + mb(u.used) + (u.quota ? ' / கிடைப்பது ' + (u.quota > 1073741824 ? (u.quota / 1073741824).toFixed(1) + ' GB' : mb(u.quota)) + ' (' + Math.max(0.1, u.used / u.quota * 100).toFixed(1) + '%)' : '') + (u.mode === 'ls' ? ' · பழைய சேமிப்பு முறை' : ''); }); return; }
   if (moreTab === 'settings') {
     const s = DB.settings();
@@ -1062,11 +1322,13 @@ function viewMore() {
        <div class="card"><b>நெல் குறைபாடுகள்</b>${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}${save}</div>`) +
      sec('salary', icon('worker', 20), 'சம்பள விதி', 'விடுப்பு, நாள் கழிவு', `<div class="card">${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${save}</div>`) +
      sec('look', icon('palette', 20), 'தோற்றம்', 'நிறம், எழுத்து அளவு, WhatsApp', themeCardHTML()) +
-     sec('link', icon('link', 20), 'இணைப்பு & தரவு', 'போன்களை இணைத்தல், பழைய வாடிக்கையாளர்', linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியலை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div>`) + '</div>';
+     sec('link', icon('link', 20), 'இணைப்பு & தரவு', 'போன்களை இணைத்தல், பழைய வாடிக்கையாளர்', linkCardHTML() + `<div class="card"><b>பழைய வாடிக்கையாளர் பட்டியல் / பழைய மூட்டைக் கணக்கை ஏற்று</b><span class="muted">Claude தயாரித்த customers-seed.json அல்லது customers-history.json கோப்பைத் தேர்ந்தெடுங்கள். ஒரு போனில் / கணினியில் ஒருமுறை செய்தால் போதும்; Online இணைப்பு வழியாக மற்ற போன்களுக்கும் போகும். ஏற்கனவே உள்ளவர்கள் மீண்டும் சேர மாட்டார்கள்.</span><input id="seedFile" type="file" accept=".json,application/json"></div>`) + '</div>';
     app.querySelectorAll('details.sec').forEach(dt => dt.ontoggle = () => { if (dt.open) { setOpen = dt.dataset.sec; app.querySelectorAll('details.sec').forEach(o => { if (o !== dt) o.open = false; }); } else if (setOpen === dt.dataset.sec) setOpen = ''; });
     app.querySelectorAll('[data-gname],[data-gprice]').forEach(inp => inp.onchange = () => { const G = pgroups().map(g => Object.assign({}, g)); const i = +(inp.dataset.gname ?? inp.dataset.gprice); if (!G[i]) return; if (inp.dataset.gname !== undefined) G[i].name = inp.value.trim() || G[i].name; else G[i].price = num(inp.value); saveTypes(null, G); render(); });
     const sf = $('#seedFile'); if (sf) sf.onchange = () => { const f = sf.files[0]; if (!f) return; const rd = new FileReader();
-      rd.onload = () => { try { const list = JSON.parse(rd.result); if (!Array.isArray(list)) throw 0; const have = new Set(DB.raw('customers').map(x => x.id)); let n = 0;
+      rd.onload = () => { try { const list = JSON.parse(rd.result);
+        if (list && list.kind === 'skm-history' && list.hist) { const H = list.hist; const upd = DB.raw('customers').filter(c => H[c.id]).map(c => Object.assign({}, c, { hist: Object.assign({}, c.hist || {}, H[c.id]) })); if (upd.length) DB.putMany('customers', upd); toast(upd.length + ' பேருக்கு பழைய மூட்டைக் கணக்கு சேர்ந்தது'); sf.value = ''; return; }
+        if (!Array.isArray(list)) throw 0; const have = new Set(DB.raw('customers').map(x => x.id)); let n = 0;
         const add = list.filter(c => c && c.id && c.name && !have.has(c.id)).map(c => ({ id: c.id, name: c.name, nameEn: c.nameEn || '', town: c.town || '', townEn: c.townEn || '', phone: c.phone || '', old: c.old || '' })); n = add.length;
         if (n) DB.putMany('customers', add);
         toast(n + ' வாடிக்கையாளர்கள் சேர்க்கப்பட்டனர்'); sf.value = ''; } catch (x) { toast('இந்தக் கோப்பைப் படிக்க முடியவில்லை'); } };
@@ -1093,10 +1355,26 @@ function viewMore() {
     const bills = DB.all('ops').concat(DB.all('sales')), byC = {};
     bills.forEach(x => { const k = x.custId || ('n:' + x.name + '|' + (x.town || '')); (byC[k] = byC[k] || []).push(x); });
     const mineOf = c => (byC[c.id] || []).concat(byC['n:' + c.name + '|' + (c.town || '')] || []);
-    const q = custQ.trim(), list = q ? custMatches(q, 60) : cs.slice().sort((a, b) => (b._u || 0) - (a._u || 0)).slice(0, 40);
+    const cy = String(new Date().getFullYear()), py = String(+cy - 1), s0 = DB.settings();
+    const yb = {}; bills.forEach(x => { if (x.kind === 'sale' || x.cancelled) return; const k = x.custId || ('n:' + x.name + '|' + (x.town || '')), y = String(x.date || '').slice(0, 4); (yb[k] = yb[k] || {})[y] = ((yb[k] || {})[y] || 0) + MOO(x); });
+    const bagsOf = (c, y) => num((c.hist || {})[y]) + num((yb[c.id] || {})[y]) + num((yb['n:' + c.name + '|' + (c.town || '')] || {})[y]);
+    const q = custQ.trim(); let list;
+    if (q) list = custMatches(q, 200);
+    else { list = cs.slice();
+      if (custTown) list = list.filter(c => c.town === custTown);
+      if (custMode === 'due') list = list.map(c => [c, mineOf(c).filter(x => x.kind !== 'exchange').reduce((a, x) => a + balOf(x), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      else if (custMode === 'top') list = list.map(c => [c, bagsOf(c, py) + bagsOf(c, cy)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      else if (custMode === 'miss') list = list.map(c => [c, bagsOf(c, py)]).filter(x => x[1] > custMin && bagsOf(x[0], cy) === 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      else list.sort((a, b) => (b._u || 0) - (a._u || 0)); }
+    const pg = pager(list, 'cust' + custMode), missTot = custMode === 'miss' ? list.reduce((a, c) => a + bagsOf(c, py), 0) : 0;
+    const modes = [['all', 'எல்லோரும்'], ['due', 'நிலுவை உள்ளவர்'], ['top', 'அதிக மூட்டை'], ['miss', 'வராதவர்கள்']];
     app.innerHTML = tabs + `<button class="btn" data-act="newCust">+ புதிய வாடிக்கையாளர்</button>${editing ? editCustHTML() : ''}
       <label>தேடு (பெயர் / போன்) · மொத்தம் ${cs.length} பேர்<input id="custQ" value="${esc(custQ)}" placeholder="உ.ம். murugan அல்லது 98431" autocomplete="off"></label>
-      <div id="custList">${list.length ? list.map(c => { const mine = mineOf(c); const due = mine.filter(x => x.kind !== 'exchange').reduce((a, x) => a + balOf(x), 0); const rice = mine.filter(x => x.kind !== 'sale' && x.status === 'active').reduce((a, x) => a + (riceBal(x) || 0), 0); return `<button class="item" data-ec="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc([c.town, c.phone].filter(Boolean).join(' · '))}${c.old ? ' · பழைய வாடிக்கையாளர் (' + esc(c.old) + ')' : ''}</small></span><span class="amt"><span class="${due > 0 ? 'red' : ''}">${due > 0 ? 'நிலுவை ' + money(due) : ''}</span>${rice > 0 ? `<small>அரிசி மீதம் ${kg(rice)} கி</small>` : ''}</span></button>`; }).join('') : `<div class="card muted">${q ? 'யாரும் இல்லை' : 'பில் போடும்போது வாடிக்கையாளர் தானாகச் சேர்க்கப்படுவார்.'}</div>`}${!q && cs.length > 40 ? '<small class="muted">சமீபத்திய 40 பேர் மட்டும் காட்டப்படுகிறது. மற்றவர்களைத் தேடுங்கள்.</small>' : ''}</div>`;
+      ${q ? '' : `<div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${modes.map(m => `<button class="chip ${custMode === m[0] ? 'on' : ''}" data-cm="${m[0]}">${m[1]}</button>`).join('')}</div>
+      <div class="row"><label>ஊர்<select data-ctown="1"><option value="">எல்லா ஊரும்</option>${uniq(cs.map(c => c.town)).map(t => `<option ${custTown === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>${custMode === 'miss' ? `<label>${py}-ல் போட்டது<select data-cmin="1">${[0, 5, 10, 20].map(v => `<option value="${v}" ${custMin === v ? 'selected' : ''}>${v ? v + '+ மூட்டை' : 'எல்லோரும்'}</option>`).join('')}</select></label>` : ''}</div>
+      ${custMode === 'miss' ? `<div class="card sumc" style="background:#F8E3DC;color:#7A2E1E"><b>${py}-ல் வந்து ${cy}-ல் இன்னும் வராதவர்கள்: ${list.length} பேர் · ${fmtMoo(missTot)}</b><small>அதிக மூட்டை போட்டவர் முதலில். "அழை" தொட்டு நேரடியாகப் பேசலாம்.</small></div>` : ''}`}
+      <div id="custList">${list.length ? pg.slice.map(c => { if (custMode === 'miss' && !q) { const b = bagsOf(c, py); return `<div class="item"><span class="mid"><span class="nm"><b>${esc(c.name)}</b></span><small>${esc(c.town || '')}${c.phone ? ' · ' + esc(c.phone) : ' · போன் இல்லை'}</small></span><span class="amt">${fmtMoo(b)}<small>${py}</small></span>${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}" style="flex:0 0 auto;text-decoration:none;display:grid;place-items:center">அழை</a>` : ''}</div>`; }
+        const yr = custMode === 'top' ? `<small class="muted">${py}: ${fmtMoo(bagsOf(c, py))} · ${cy}: ${fmtMoo(bagsOf(c, cy))}</small>` : ''; const mine = mineOf(c); const due = mine.filter(x => x.kind !== 'exchange').reduce((a, x) => a + balOf(x), 0); const rice = mine.filter(x => x.kind !== 'sale' && x.status === 'active').reduce((a, x) => a + (riceBal(x) || 0), 0); return `<button class="item" data-ec="${esc(c.id)}"><span class="mid"><span class="nm"><b>${esc(c.name)}</b></span><small>${esc([c.town, c.phone].filter(Boolean).join(' · '))}${c.old ? ' · பழைய வாடிக்கையாளர் (' + esc(c.old) + ')' : ''}</small>${yr}</span><span class="amt"><span class="${due > 0 ? 'red' : ''}">${due > 0 ? 'நிலுவை ' + money(due) : ''}</span>${rice > 0 ? `<small>அரிசி மீதம் ${kg(rice)} கி</small>` : ''}</span></button>`; }).join('') : `<div class="card muted">${q ? 'யாரும் இல்லை' : custMode === 'miss' ? 'பழைய மூட்டைக் கணக்கு இல்லை — அமைப்புகள் → இணைப்பு & தரவு → "பழைய மூட்டைக் கணக்கை ஏற்று".' : 'யாரும் இல்லை.'}</div>`}${pg.html}</div>`;
     const ci = $('#custQ'); if (ci) { ci.oninput = () => { custQ = ci.value; clearTimeout(ci._t); ci._t = setTimeout(() => { const pos = ci.selectionStart; render(); const n = $('#custQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }; }
     if (editing) { const eo = { name: editing.nameEn || '', town: editing.townEn || '', nameFix: !!editing.nameEn, townFix: !!editing.townEn }; bindTa(eo, ['name', 'town'], k => { if (k === 'town') townSuggest(eo); }); }
   }
@@ -1105,6 +1383,7 @@ function editProdHTML() { const p = editing; return `<div class="card"><div clas
   <span class="muted">வகை</span><div class="chips">${SCATS.filter(c => c[0] !== 'paddy').map(c => `<button class="chip ${p.cat === c[0] ? 'on' : ''}" data-pc="${c[0]}">${c[1]}</button>`).join('')}</div>
   <span class="muted">அளவு அலகு (விலை எதற்கு)</span><div class="chips">${UNITS.map(u => `<button class="chip ${p.unit === u ? 'on' : ''}" data-pu="${esc(u)}">${esc(u)}</button>`).join('')}</div>
   <label>விலை ₹ (ஒரு ${esc(p.unit)})<input id="e_price" value="${esc(p.price)}" inputmode="decimal"></label>
+  ${(() => { const m = prodStock(p); if (!m) return ''; return `<div class="row"><label>ஒரு ${esc(p.unit)} = எத்தனை கிலோ (இருப்புக் கணக்கு)<input id="e_kgu" inputmode="decimal" value="${esc(p.kgu || m.kgu || '')}"></label>${m.item === 'rice' ? `<label>அரிசி வகை<select id="e_var"><option value="">—</option>${ptypes().map(t => `<option ${(p.variety || m.variety) === t.name ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>` : ''}</div>`; })()}
   ${(p.hist || []).length ? '<b>விலை வரலாறு</b>' + p.hist.slice().reverse().map((h, i, a) => `<div class="between"><span>${dmy(h.date)}${i === 0 ? ' <span class="tag">இப்போது</span>' : ''}</span><b class="num">${money(h.price)}${a[i + 1] ? ` <small class="${h.price > a[i + 1].price ? 'red' : ''}">(${h.price > a[i + 1].price ? '▲' : '▼'} ${money(Math.abs(h.price - a[i + 1].price))})</small>` : ''}</b></div>`).join('') : ''}<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="e_active" type="checkbox" style="width:24px;height:24px" ${p.active ? 'checked' : ''}> விற்பனையில் காட்டு</label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveProd">சேமி</button></div></div>`; }
 let trOpen = null;
 function tradersHTML() {
@@ -1112,9 +1391,9 @@ function tradersHTML() {
   if (trOpen) {
     const t = DB.get('traders', trOpen); if (!t) { trOpen = null; return tradersHTML(); }
     const ev = wsBills(t.id).map(x => ({ date: x.date, created: x.created, add: num(x.total), pay: paidOf(x), label: x.no + ' · ' + x.items.map(i => i.name + ' ' + fq(i.qty) + ' ' + (i.unit || '') + ' × ₹' + kg(i.price)).join(', '), open: x.id }))
-      .concat(DB.all('tpay').filter(p => p.tid === t.id).map(p => ({ date: p.date, created: p.created, add: 0, pay: num(p.amt), label: 'பணம் பெற்றது' + (p.mode ? ' · ' + p.mode : '') + (p.note ? ' · ' + p.note : '') })))
+      .concat(DB.all('tpay').filter(p => p.tid === t.id).map(p => ({ date: p.date, created: p.created, add: 0, pay: num(p.amt), tp: p.id, label: 'பணம் பெற்றது' + (p.mode ? ' · ' + p.mode : '') + (p.note ? ' · ' + p.note : '') })))
       .sort((a, b) => a.created - b.created);
-    let run = 0; const rows = ev.map(e => { run = r2(run + e.add - e.pay); return `<div class="item" style="cursor:default;align-items:flex-start"><span class="mid"><b>${dmy(e.date)}</b><small>${esc(e.label)}</small></span><span class="amt">${e.add ? `<span class="red">+ ${money(e.add)}</span>` : ''}${e.pay ? `<small style="color:var(--g)">கொடுத்தது ${money(e.pay)}</small>` : ''}<small>நிலுவை ${money(run)}</small></span></div>`; }).reverse().join('');
+    let run = 0; const rows = ev.map(e => { run = r2(run + e.add - e.pay); return `<div class="item" style="cursor:default;align-items:flex-start"><span class="mid"><b>${dmy(e.date)}</b><small>${esc(e.label)}</small></span><span class="amt">${e.add ? `<span class="red">+ ${money(e.add)}</span>` : ''}${e.pay ? `<small style="color:var(--g)">கொடுத்தது ${money(e.pay)}</small>` : ''}<small>நிலுவை ${money(run)}</small></span>${e.tp ? `<span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-tpedit="${esc(e.tp)}" style="min-height:34px;padding:0 10px" aria-label="திருத்து">✎</button><button class="chip" data-tpdel="${esc(e.tp)}" style="min-height:34px;padding:0 10px;color:#C0392B" aria-label="நீக்கு">×</button></span>` : ''}</div>${e.tp && view.tpEdit === e.tp ? (() => { const p = DB.get('tpay', e.tp); return `<div class="gbox"><div class="row"><label>தொகை ₹<input id="tpeAmt" inputmode="decimal" value="${p.amt}"></label><label>தேதி<input id="tpeDate" type="date" value="${p.date}"></label></div><div class="row"><button class="btn sm" data-act="tpSave">சேமி</button><button class="btn sm o" data-act="tpCancel">ரத்து</button></div></div>`; })() : ''}`; }).reverse().join('');
     const bal = traderBal(t.id), ph = (t.phone || '').replace(/\D/g, '');
     const txt = [DB.settings().millName, t.name + ' · கணக்கு', ...ev.slice(-10).map(e => dmy(e.date) + ' · ' + (e.add ? 'வாங்கியது ' + money(e.add) : '') + (e.pay ? ' கொடுத்தது ' + money(e.pay) : '')), 'மொத்த நிலுவை: ' + money(bal)].join('\n');
     return `<div class="row"><button class="btn o sm" data-act="trBack">‹ வியாபாரிகள்</button><button class="btn o sm" data-act="trEdit">திருத்து</button></div><span class="muted">வாங்கும் பொருட்கள்: ${trCats(t).map(catName).join(', ')}</span><section class="hero"><div><div class="lbl">${esc(t.name)} · மொத்த நிலுவை</div><div class="big">${money(bal)}</div></div><div class="split"><div><span>மொத்தம் வாங்கியது</span><b>${money(wsBills(t.id).reduce((a, x) => a + num(x.total), 0))}</b></div><div><span>மொத்தம் கொடுத்தது</span><b>${money(ev.reduce((a, e) => a + e.pay, 0))}</b></div></div></section>
@@ -1145,9 +1424,16 @@ function billTopHTML(s, title, no, date, H) { const h = H || hdrCfg(s);
   const mill = `<div class="b-mill al-${h.align}">${h.lines.filter(l => (l.t || '').trim()).map(l => `<span class="ln" style="font-size:min(${+l.sz || 18}px,${((+l.sz || 18) / 5.6).toFixed(2)}vw)">${esc(l.t)}</span>`).join('')}${h.addr === 'one' ? `<span>${place} · ${ph}</span>` : `<span>${place}</span><span>${ph}</span>`}</div>`;
   const doc = `<div class="b-doc"><span class="b-kind">${title}</span><b>${esc(no)}</b><span>${date}</span></div>`;
   return h.pos === 'top' && logo ? `<div class="b-top tl">${logo}<div class="b-row">${mill}${doc}</div></div>` : `<div class="b-top">${logo}${mill}${doc}</div>`; }
+document.addEventListener('input', e => { if (moreTab === 'mill') millInput(e.target); });
 document.addEventListener('input', e => { const t = e.target; if (!hdrDraft || !t.dataset) return;
   if (t.dataset.hl !== undefined) { hdrDraft.lines[+t.dataset.hl].t = t.value; hdrPvUpdate(); }
   else if (t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
+document.addEventListener('change', e => { const t = e.target; if (!t.dataset) return;
+  if (moreTab === 'mill' && millChange(t)) return;
+  if (t.dataset.pgsz) { store.set('rm_pagesize', +t.value); Object.keys(PAGE).forEach(k => PAGE[k] = 1); render(); return; }
+  if (t.dataset.ctown) { custTown = t.value; PAGE['cust' + custMode] = 1; render(); return; }
+  if (t.dataset.cmin) { custMin = +t.value; PAGE.custmiss = 1; render(); return; }
+  if (t.dataset.fk) { const [k, f] = t.dataset.fk.split(':'); if (FS[k]) { FS[k]()[f] = t.value; PAGE[k] = 1; render(); return; } } });
 document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
 let hdrDraft = null, setOpen = '';
 function hdrCardHTML() { const s = DB.settings(); if (!hdrDraft) hdrDraft = JSON.parse(JSON.stringify(hdrCfg(s))); const h = hdrDraft;
@@ -1167,6 +1453,7 @@ function hdrPreview() { const s = DB.settings(); return `<div class="bill">${bil
 function hdrPvUpdate() { const p = $('#hdrPv'); if (p) p.innerHTML = hdrPreview(); }
 function themeCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get('rm_size', '');
   return `<div class="card"><b>தோற்றம் (இந்த போனுக்கு மட்டும்)</b><div class="chips">${THEMES.map(t => `<button class="chip ${cur === t[0] ? 'on' : ''}" data-themeset="${t[0]}"><span class="swatch" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div>
+    <span class="muted">புதிய அவியல் / மாற்று பில் போட்டதும் நன்றி மெசேஜ் (போன் நம்பர் இருந்தால்)</span><div class="chips"><button class="chip ${DB.settings().waThanks !== 'off' ? 'on' : ''}" data-wat="on">WhatsApp தானாகத் திற</button><button class="chip ${DB.settings().waThanks === 'off' ? 'on' : ''}" data-wat="off">பொத்தான் மட்டும்</button></div>
     <span class="muted">பில் பக்கத்தில் WhatsApp பொத்தான்</span><div class="chips"><button class="chip ${!DB.settings().showWa ? 'on' : ''}" data-wa="0">வேண்டாம்</button><button class="chip ${DB.settings().showWa ? 'on' : ''}" data-wa="1">காட்டு</button></div>
     <span class="muted">எழுத்து அளவு</span><div class="chips"><button class="chip ${sz !== 'lg' ? 'on' : ''}" data-sizeset="">சாதாரணம்</button><button class="chip ${sz === 'lg' ? 'on' : ''}" data-sizeset="lg">பெரியது</button></div></div>`; }
 function applyLook() { const t = store.get('rm_theme', ''), z = store.get('rm_size', ''); const r = document.documentElement;
@@ -1399,7 +1686,7 @@ function setSyncDot() {
   el.textContent = off ? '● இணைப்பு இல்லை' + (q ? ' · ' + q + ' காத்திருக்கிறது' : '') : q ? '● ' + q + ' அனுப்புகிறது' : '● Sheet-உடன் சரி';
   el.style.color = off ? '#F0A060' : q ? '#E9D49A' : '#8FE0B0';
 }
-const calmView = () => ['home', 'ops', 'sales', 'doc'].includes(view.name) || (view.name === 'acc' && !accForm && !wForm) || (view.name === 'more' && !editing && moreTab !== 'settings');
+const calmView = () => ['home', 'ops', 'sales', 'doc'].includes(view.name) || (view.name === 'acc' && !accForm && !wForm) || (view.name === 'more' && !editing && !millEdit && moreTab !== 'settings');
 function mergeIn(tables) {
   let changed = false;
   SYNC_TABLES.forEach(t => {
@@ -1424,15 +1711,16 @@ async function syncNow() {
     let q = store.get('rm_queue', []);
     while (q.length) {
       const batch = []; let size = 0;
-      for (const op of q) { const n = JSON.stringify(op).length; if (batch.length && (size + n > 300000 || batch.length >= 40)) break; batch.push(op); size += n; }
+      const sv = link().v || 1;
+      for (const op of q) { if (sv < 2 && NEW_TABLES.includes(op.t)) continue; const n = JSON.stringify(op).length; if (batch.length && (size + n > 300000 || batch.length >= 40)) break; batch.push(op); size += n; }
       const r = await fetch(LINK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: L.key, ops: batch }) }).then(x => x.json());
       if (!r.ok) throw new Error(r.error || 'post');
       const done = new Set(r.done || []); q = store.get('rm_queue', []).filter(o => !done.has(o.qid)); store.set('rm_queue', q);
-      if (!done.size) break;
+      if (!done.size || !batch.length) break;
     }
     const r = await getAll(L.key, Math.max(0, (L.last || 0) - 600000));
     const changed = mergeIn(r.tables);
-    store.set('rm_link', Object.assign(link(), { last: r.now, ok: true, err: '' }));
+    store.set('rm_link', Object.assign(link(), { last: r.now, ok: true, err: '', v: r.v || 1 }));
     if (changed && calmView()) render();
   } catch (e) { store.set('rm_link', Object.assign(link(), { ok: false, err: String(e.message || e) })); }
   syncing = false; setSyncDot();
@@ -1451,7 +1739,7 @@ async function linkSetup(key) {
   const finish = () => { store.set('rm_link', { key, last: 0, ok: true, err: '' }); mergeIn(r.tables); store.set('rm_link', { key, last: r.now, ok: true, err: '' }); syncNow(); render(); toast('Google Sheet-உடன் இணைந்தது'); };
   choose(serverHasData ? 'Sheet-ல் ஏற்கனவே data இருக்கிறது. இந்த phone-ல் உள்ள சோதனைப் பதிவுகளை அழித்துவிட்டு Sheet data-வுடன் தொடங்கவா?' : 'இந்த phone-ல் உள்ள சோதனைப் பதிவுகளை (பில், செலவு, வருகை…) அழித்துவிட்டு புதிதாகத் தொடங்கவா? பொருட்கள், விலைகள், வியாபாரிகள், அமைப்புகள் அப்படியே Sheet-க்குப் போகும்.',
     'ஆம், சோதனைப் பதிவுகளை அழித்துத் தொடங்கு', 'வேண்டாம், இவற்றையும் Sheet-க்கு அனுப்பு',
-    () => { ['ops', 'sales', 'customers', 'drivers', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].forEach(t => store.set('rm_' + t, [])); store.set('rm_queue', []); if (!serverHasData) pushLocalSetup(); finish(); },
+    () => { ['ops', 'sales', 'customers', 'drivers', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].concat(NEW_TABLES).forEach(t => store.set('rm_' + t, [])); store.set('rm_queue', []); if (!serverHasData) pushLocalSetup(); finish(); },
     () => { SYNC_TABLES.forEach(t => DB.raw(t).forEach(x => DB.put(t, x))); queue({ t: 'meta', rec: { id: 'settings', data: DB.settings(), _u: Date.now() } }); finish(); });
 }
 async function fetchPhoto(id) {
@@ -1492,11 +1780,13 @@ const goTab = n => { if (location.hash === '#' + n) fromHash(); else location.ha
 app.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const ds = el.dataset;
+  if (ds.mgo) { view = { name: 'more' }; moreTab = 'mill'; millTab = 'purch'; millOpen = ds.mgo; millEdit = null; location.hash = 'more'; render(); return window.scrollTo(0, 0); }
+  if (view.name === 'more' && moreTab === 'mill') { const r = millClick(ds, ds.act); if (r === 'stop') return; if (r) { render(); return window.scrollTo(0, 0); } }
   if (ds.go === 'newParboil') return newOp('parboil');
   if (ds.go === 'newExchange') return newOp('exchange');
   if (ds.go === 'newSale') return newSale();
   if (ds.open) { const [t, id] = ds.open.split(':'); view = { name: 'doc', t: t === 'sale' ? 'sales' : 'ops', id }; render(); return window.scrollTo(0, 0); }
-  if (ds.of) { opsFilter = ds.of; return render(); }
+  if (ds.of) { opsFilter = ds.of; PAGE.ops = 1; return render(); }
   if (ds.paddyo) { draft.paddyOther = true; draft.paddy = ds.paddyo; return render(); }
   if (ds.paddy) { if (ds.paddy === '__other') { draft.paddyOther = true; draft.paddy = ''; render(); const p = $('#f_pother'); if (p) p.focus(); return; } draft.paddyOther = false; draft.paddy = ds.paddy; return render(); }
   if (ds.del !== undefined) { draft.rows.splice(+ds.del, 1); if (!draft.rows.length) draft.rows.push({ bags: '', kg: '' }); return render(); }
@@ -1532,8 +1822,17 @@ app.addEventListener('click', e => {
   if (ds.gdel !== undefined) { const G = pgroups().map(g => Object.assign({}, g)); const g = G[+ds.gdel]; ask(g.name + ' குழுவை நீக்கவா? அதில் உள்ள வகைகள் "குழு இல்லை" ஆகும்.', 'நீக்கு', () => { G.splice(+ds.gdel, 1); const T = ptypes().map(t => Object.assign({}, t, t.group === g.id ? { group: '' } : {})); saveTypes(T, G); render(); }); return; }
   if (ds.hk !== undefined) { hdrDraft[ds.hk] = ds.hv; const y = scrollY; render(); scrollTo(0, y); return; }
   if (ds.hdel !== undefined) { if (hdrDraft.lines.length > 1) hdrDraft.lines.splice(+ds.hdel, 1); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (ds.tpedit) { view.tpEdit = ds.tpedit; return render(); }
+  if (ds.tpdel) { const p = DB.get('tpay', ds.tpdel); if (!p) return; ask(dmy(p.date) + ' பெற்ற ' + money(p.amt) + ' பதிவை நீக்கவா?', 'நீக்கு', () => { DB.del('tpay', p.id); render(); toast('நீக்கப்பட்டது'); }); return; }
+  if (ds.cm !== undefined) { custMode = ds.cm; return render(); }
+  if (ds.pg !== undefined) { const [k, p] = ds.pg.split(':'); PAGE[k] = +p; render(); const r = $('#opsRes') || $('#salesRes') || $('#custList'); if (r) r.scrollIntoView({ block: 'start' }); return; }
+  if (ds.fopen !== undefined) { FO[ds.fopen](!FO[ds.fopen]()); return render(); }
+  if (ds.fclear !== undefined) { if (ds.fclear === 'ops') opsF = { range: 'all' }; else salesF = { range: 'all' }; PAGE[ds.fclear] = 1; return render(); }
+  if (ds.fr !== undefined) { const [k, v] = ds.fr.split(':'); FS[k]().range = v; PAGE[k] = 1; return render(); }
+  if (ds.ft !== undefined) { const [k, f] = ds.ft.split(':'); const F = FS[k](); F[f] = !F[f]; PAGE[k] = 1; return render(); }
   if (ds.rep !== undefined) { repMode = ds.rep; return render(); }
   if (ds.dash !== undefined) { opsFilter = ds.dash; goTab('ops'); return; }
+  if (ds.wat !== undefined) { const st = DB.settings(); st.waThanks = ds.wat; DB.saveSettings(st); return render(); }
   if (ds.wa !== undefined) { const st = DB.settings(); st.showWa = ds.wa === '1'; DB.saveSettings(st); render(); return; }
   if (ds.themeset !== undefined) { store.set('rm_theme', ds.themeset); applyLook(); render(); return; }
   if (ds.sizeset !== undefined) { store.set('rm_size', ds.sizeset); applyLook(); render(); return; }
@@ -1552,6 +1851,9 @@ app.addEventListener('click', e => {
   else if (act === 'print') printBill(d);
   else if (act === 'pay') { const a = num($('#payAmt').value); if (a <= 0) return toast('தொகை கொடுங்கள்'); d.payments = (d.payments || []).concat([{ amt: Math.min(a, balOf(d)), date: today() }]); DB.put(view.t, d); render(); toast('பணம் சேர்க்கப்பட்டது'); }
   else if (act === 'backup') doBackup();
+  else if (act === 'tpCancel') { view.tpEdit = null; render(); }
+  else if (act === 'tpSave') { const p = DB.get('tpay', view.tpEdit), a = num($('#tpeAmt').value); if (!p) return; if (a <= 0) return toast('தொகை கொடுங்கள்'); DB.put('tpay', Object.assign({}, p, { amt: r2(a), date: $('#tpeDate').value || p.date })); view.tpEdit = null; render(); toast('மாற்றப்பட்டது'); }
+  else if (act === 'opsSum') { opsSum = !opsSum; render(); }
   else if (act === 'imgDel') { delete editing.img; render(); }
   else if (act === 'pCancel') { view.pEdit = null; render(); }
   else if (act === 'pSave') { const i = view.pEdit, a = num($('#pAmt').value); if (a <= 0) return toast('தொகை கொடுங்கள்'); const tot = d.kind === 'sale' ? num(d.total) : num(d.charge), others = (d.payments || []).filter((_, k) => k !== i).reduce((x, p) => x + num(p.amt), 0);
@@ -1559,7 +1861,7 @@ app.addEventListener('click', e => {
     d.payments = d.payments.map((p, k) => k === i ? { amt: r2(a), date: $('#pDate').value || p.date } : p); view.pEdit = null; DB.put(view.t, d); render(); toast('மாற்றப்பட்டது'); }
   else if (act === 'cancelBill') ask(d.no + ' பில்லை ரத்து செய்யவா? அது கணக்கில் சேராது (பட்டியலில் "ரத்து" என்று இருக்கும்).', 'ஆம், ரத்து செய்', () => { d.cancelled = true; d.cancelledAt = today(); DB.put(view.t, d); render(); toast(d.no + ' ரத்து செய்யப்பட்டது'); });
   else if (act === 'uncancel') ask(d.no + ' ரத்தை நீக்கி மீண்டும் கணக்கில் சேர்க்கவா?', 'ஆம்', () => { d.cancelled = false; delete d.cancelledAt; DB.put(view.t, d); render(); toast('மீண்டும் கணக்கில் சேர்ந்தது'); });
-  else if (act === 'editSale') { cart = { mode: d.ws ? 'ws' : 'retail', cat: (d.items[0] && d.items[0].cat) || 'rice', lines: d.items.map(i => Object.assign({ key: uid() }, i, { qty: i.qty })), name: d.nameEn || d.name || '', nameTa: d.name || '', nameFix: true, phone: d.phone || '', traderId: d.traderId || '', discount: d.discount ? String(d.discount) : '', paid: '', gstOn: num(d.gst) > 0, q: '', pty: (ptypes()[0] || { name: '' }).name, pmoo: '', prate: '', wqty: '', wrate: '', editId: d.id, custId: d.custId || '' }; view = { name: 'saleForm' }; render(); }
+  else if (act === 'editSale') { cart = { mode: d.ws ? 'ws' : 'retail', cat: (d.items[0] && d.items[0].cat) || 'rice', lines: d.items.map(i => Object.assign({ key: uid() }, i, { qty: i.qty })), name: d.nameEn || d.name || '', nameTa: d.name || '', nameFix: true, phone: d.phone || '', traderId: d.traderId || '', discount: d.discount ? String(d.discount) : '', paid: '', gstOn: num(d.gst) > 0, q: '', pty: (ptypes()[0] || { name: '' }).name, pmoo: '', prate: '', wqty: '', wrate: '', editId: d.id, custId: d.custId || '', payBy: d.payBy || '' }; view = { name: 'saleForm' }; render(); }
   else if (act === 'dCancel') { view.dEdit = null; render(); }
   else if (act === 'dSave') { const i = view.dEdit, x = (d.deliveries || [])[i]; if (!x) return;
     const k = num($('#eKg').value), item = x.item || 'rice'; if (k <= 0) return toast('கிலோ கொடுங்கள்');
@@ -1622,7 +1924,7 @@ app.addEventListener('click', e => {
     const n = $('#e_name').value.trim(), pr = r2(num($('#e_price').value)); if (!n) return toast('பெயர் கொடுங்கள்'); if (pr <= 0) return toast('விலை கொடுங்கள்');
     const hist = (editing.hist || []).slice(), last = hist[hist.length - 1];
     if (!last || last.price !== pr) { if (last && last.date === today()) last.price = pr; else hist.push({ date: today(), price: pr }); }
-    DB.put('products', Object.assign(editing, { name: n, price: pr, active: $('#e_active').checked, hist })); editing = null; render(); toast('சேமிக்கப்பட்டது');
+    DB.put('products', Object.assign(editing, { name: n, price: pr, active: $('#e_active').checked, hist }, $('#e_kgu') ? { kgu: num($('#e_kgu').value) } : {}, $('#e_var') ? { variety: $('#e_var').value } : {})); editing = null; render(); toast('சேமிக்கப்பட்டது');
   }
   else if (act === 'saveCust') {
     const ne = $('#en_name').value.trim(), nt = $('#ta_name').value.trim() || ne, te = $('#en_town').value.trim(), tt = $('#ta_town').value.trim() || te;
