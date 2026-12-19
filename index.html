@@ -55,12 +55,15 @@ main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-dir
 .item.billi{align-items:flex-start}.item.billi .mid{display:flex;flex-direction:column;gap:2px}.item.billi .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.item.billi .nmt{font-size:16px;min-width:0;overflow-wrap:normal;word-break:keep-all}.item.billi .nmt.anon{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}.item.billi .amt{font-size:16px;flex:none}.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.pill{font-size:12px;line-height:1.5;padding:1px 9px;border-radius:10px;background:var(--gbg);color:var(--g);font-weight:700;white-space:nowrap}.pill.red{background:#F8E3DC;color:#B5462E}.pill.gold{background:#F6EBD0;color:#7A5A12}.pill.done{background:#E9EEF0;color:#4C5E66}
 .between>b,.between>.num,.between b.num{white-space:nowrap;flex:none}.between>span{min-width:0}
 @media(max-width:350px){nav a{font-size:10.5px!important;letter-spacing:-.4px}}[data-hs]{min-width:64px}
-.wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}.wrow.off span{opacity:.45}.wtick{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--g);background:var(--g);color:#fff;font-weight:800;cursor:pointer}.wrow.off .wtick{background:transparent}
+.wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}.wrow.off span{opacity:.45}.wtick{flex:none;width:40px;height:40px;margin:2px;border-radius:8px;border:2px solid var(--g);background:var(--g);color:#fff;font-weight:800;cursor:pointer}.wrow.off .wtick{background:transparent}
 html{-webkit-tap-highlight-color:transparent}html{overscroll-behavior-y:contain}button,nav a,.chip,.btn,.item,summary{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #splash{position:fixed;inset:0;z-index:50;background:#0E3B2B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}#splash img{width:132px;height:132px;border-radius:26px;background:#fff;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.3)}#splash .sp-bar{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}#splash .sp-bar i{display:block;width:40%;height:100%;background:#D4A845;animation:spb 1s ease-in-out infinite}@keyframes spb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}#splash.hide{opacity:0;pointer-events:none}
 @media (max-width:640px){.modal{align-items:end!important;padding:0!important}.modal .card{max-width:none!important;border-radius:22px 22px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}.modal .card::before{content:'';display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 6px}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
-#app.enter{animation:pgIn .2s ease-out}#app.enter.back{animation:pgBack .2s ease-out}@keyframes pgIn{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:none}}@keyframes pgBack{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:none}}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:9;background:#0E3B2B;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.3);font-weight:700;font-size:14px;width:max-content;max-width:92vw}#updBar button{background:#D4A845;color:#0E3B2B;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800}
+@media (min-width:1024px){nav#nav{top:96px;bottom:auto!important;left:20px;transform:none;width:104px;grid-template-columns:1fr;gap:6px;padding:10px 8px}nav#nav a{height:76px;font-size:13px!important}main#app{max-width:min(1000px,calc(100% - 180px));margin:0 auto 0 max(150px,calc((100% - 1000px)/2 + 40px));padding-bottom:40px}.grid2{grid-template-columns:repeat(4,minmax(0,1fr))}#updBar{bottom:24px}.toast{bottom:24px}.modal .card{max-width:480px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app.enter{animation:pgIn .2s ease-out}#app.enter.back{animation:pgBack .2s ease-out}@keyframes pgIn{from{transform:translateX(14px)}to{transform:none}}@keyframes pgBack{from{transform:translateX(-14px)}to{transform:none}}
 .swrap{position:relative;border-radius:16px;overflow:hidden}.swrap>.item{position:relative;z-index:1;transition:transform .18s ease}.swrap.drag>.item{transition:none}.sacts{position:absolute;right:0;top:0;bottom:0;display:flex;z-index:0}.sacts button{width:76px;border:0;color:#fff;font:inherit;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.sacts .p{background:#0E3B2B}.sacts .e{background:#B8913A}
 .qsheet .item{box-shadow:none;border:1px solid var(--line)}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mtile{border:0;border-radius:20px;padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font:inherit;min-width:0}.mtile span{font-weight:800;font-size:15.5px;display:block;max-width:100%;white-space:nowrap;overflow:hidden}.mtile:active{transform:scale(.97)}
@@ -77,7 +80,7 @@ html{-webkit-tap-highlight-color:transparent}html{overscroll-behavior-y:contain}
 .tile{background:var(--card);border:0;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:var(--sh);font-weight:600;font-size:14px;text-align:center}
 .tile .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--gbg);color:var(--g)}
 .tile.ex .ic{background:var(--goldbg);color:var(--gold)}.tile.sl .ic{background:light-dark(#FBEBDD,#33200F);color:light-dark(#A3480A,#F0A060)}
-.tile small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.tile small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn{min-height:52px;border-radius:14px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;box-shadow:0 4px 12px rgba(14,59,43,.22);display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.o{background:var(--card);color:var(--g);box-shadow:inset 0 0 0 1.5px var(--g)}.btn.or{background:#B9500A;box-shadow:0 4px 12px rgba(185,80,10,.25)}.btn.sm{min-height:44px;font-size:15px}
@@ -227,10 +230,31 @@ const NEW_TABLES = ['loads', 'purch', 'batches', 'packs', 'stockadj'];
 const SYNC_TABLES = ['ops', 'sales', 'customers', 'products', 'drivers', 'traders', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].concat(NEW_TABLES);
 const link = () => store.get('rm_link', { key: '', last: 0, ok: false });
 const queue = op => { const q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); q.push(op); store.set('rm_queue', q); syncSoon(); };
+/* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
+const APP_VER = '30';
+/* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
+let errQ = 0;
+function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
+  clearTimeout(errQ); errQ = setTimeout(() => { if (link().key) queue({ t: 'meta', rec: { id: 'errlog_' + devId(), data: store.get('rm_errlog', []), _u: Date.now() } }); }, 60000); } catch (e) { } }
+window.addEventListener('error', e => logErr((e.message || 'error') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
+window.addEventListener('unhandledrejection', e => logErr('promise: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
+const SUBF = ['payments', 'deliveries'];
+const subKey = it => it && it.id ? 'i:' + it.id : JSON.stringify([it.date, it.amt, it.kg, it.item, it.note, it.mode, it.riceType]);
+function trackRm(old, obj) { if (!old) return; SUBF.forEach(f => { if (!Array.isArray(old[f])) return; const now = new Set((obj[f] || []).map(subKey)); const gone = old[f].map(subKey).filter(k => !now.has(k)); if (gone.length) obj._rm = [...new Set([...(obj._rm || []), ...gone])].slice(-300); }); }
+function mergeRec(loc, inc) {
+  const nw = (inc._u || 0) >= (loc._u || 0) ? inc : loc, od = nw === inc ? loc : inc;
+  const rm = new Set([...(loc._rm || []), ...(inc._rm || [])]); const out = Object.assign({}, od, nw); let joined = false;
+  SUBF.forEach(f => { if (!Array.isArray(nw[f]) && !Array.isArray(od[f])) return; const seen = new Set(), list = [];
+    (nw[f] || []).forEach(it => { const k = subKey(it); if (rm.has(k) || seen.has(k)) return; seen.add(k); list.push(it); });
+    (od[f] || []).forEach(it => { const k = subKey(it); if (rm.has(k) || seen.has(k)) return; seen.add(k); list.push(it); joined = true; });
+    out[f] = list.sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))); });
+  if (rm.size) out._rm = [...rm].slice(-300);
+  return { rec: out, joined };
+}
 const DB = {
   all(t) { return store.get('rm_' + t, []).filter(x => !x._del); },
   raw(t) { return store.get('rm_' + t, []); },
-  put(t, obj) { obj._u = Date.now(); const a = DB.raw(t); const i = a.findIndex(x => x.id === obj.id); if (i >= 0) a[i] = obj; else a.unshift(obj); store.set('rm_' + t, a); if (SYNC_TABLES.includes(t)) queue({ t, rec: obj }); return obj; },
+  put(t, obj) { obj._u = Date.now(); const a = DB.raw(t); const i = a.findIndex(x => x.id === obj.id); if (i >= 0) trackRm(a[i], obj); else if (!obj.dev && SYNC_TABLES.includes(t)) obj.dev = devId(); if (i >= 0) a[i] = obj; else a.unshift(obj); store.set('rm_' + t, a); if (SYNC_TABLES.includes(t)) queue({ t, rec: obj }); return obj; },
   putMany(t, list) { const now = Date.now(), a = DB.raw(t), idx = new Map(a.map((x, i) => [x.id, i])), q = store.get('rm_queue', []);
     list.forEach((obj, k) => { obj._u = now; const i = idx.get(obj.id); if (i >= 0) a[i] = obj; else { a.push(obj); idx.set(obj.id, a.length - 1); } if (SYNC_TABLES.includes(t)) q.push({ t, rec: obj, qid: now.toString(36) + k.toString(36) + Math.random().toString(36).slice(2, 5) }); });
     store.set('rm_' + t, a); store.set('rm_queue', q); syncSoon(); },
@@ -426,10 +450,11 @@ const riceGiven = d => givenOf(d, 'rice');
 const riceBal = d => d.cancelled ? 0 : Math.max(0, r2(num(d.rice) - givenOf(d, 'rice')));
 const kurBal = d => d.cancelled ? 0 : Math.max(0, r2(num(d.kurunai) - givenOf(d, 'kur')));
 const balOf = d => d.ws || d.cancelled ? 0 : Math.max(0, r2((d.kind === 'sale' ? d.total : d.charge) - paidOf(d)));
-const nextNo = (t, prefix, date) => {
-  const f = fy(date); const n = DB.all(t).filter(x => x.no && x.no.endsWith('/' + f) && x.no.startsWith(prefix)).length + 1;
-  return prefix + String(n).padStart(6, '0') + '/' + f;
-};
+/* every phone has its own letter (A, B, C…) so two phones billing at the same time never get the same number */
+const devCode = () => store.get('rm_devcode', '');
+const devId = () => { let d = store.get('rm_devid', ''); if (!d) { d = uid(); store.set('rm_devid', d); } return d; };
+const seriesNext = (list, prefix, f, w) => { let mx = 0; list.forEach(x => { const no = String(x.no || ''); if (!no.startsWith(prefix) || !no.endsWith('/' + f)) return; const m = no.slice(prefix.length).match(/^(\d+)\//); if (m) mx = Math.max(mx, +m[1]); }); return prefix + String(mx + 1).padStart(w, '0') + '/' + f; };
+const nextNo = (t, prefix, date) => { const c = devCode(); return seriesNext(DB.raw(t), c ? prefix + '-' + c : prefix, fy(date), 6); };
 /* ---------- customers: one record per person (same name in another town = another person) ---------- */
 const ckey = n => { let t = String(n || '').toLowerCase().split(/[\s.]+/).filter(w => w.length > 1).join('').replace(/[^a-z஀-௿]/g, '');
   [['sh', 's'], ['ee', 'i'], ['w', 'v'], ['th', 't'], ['dh', 'd'], ['aa', 'a'], ['oo', 'u'], ['y', 'i']].forEach(([a, b]) => { t = t.split(a).join(b); });
@@ -751,14 +776,14 @@ async function billImage(d) {
   try { const el = wrap.querySelector('.bill') || wrap; const c = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
     return await new Promise(r => c.toBlob(r, 'image/png')); } finally { wrap.remove(); }
 }
-async function printIOS(d) {
+async function printIOS(d, send) {
   const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="card"><b>பில் தயாராகிறது…</b><span class="muted">ஒரு நொடி காத்திருங்கள்</span></div>`; document.body.appendChild(m);
   let blob; try { blob = await billImage(d); } catch (e) { m.remove(); return toast('பில் படம் உருவாக்க முடியவில்லை'); }
   if (!blob) { m.remove(); return toast('பில் படம் உருவாக்க முடியவில்லை'); }
   const name = String(d.no || 'bill').replace(/[^\w-]+/g, '_') + '.png', file = new File([blob], name, { type: 'image/png' }), url = URL.createObjectURL(blob);
   const canShare = navigator.canShare && navigator.canShare({ files: [file] });
   m.innerHTML = `<div class="card"><b>பில் தயார்</b><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px;max-height:46vh;object-fit:contain;background:#fff">
-    ${canShare ? `<button class="btn" data-pi="share">அச்சிடு / பகிர்</button><span class="muted">அடுத்த திரையில் "Print" அழுத்தினால் அச்சாகும். WhatsApp-க்கும் அனுப்பலாம்.</span>` : `<a class="btn" href="${url}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">படத்தைத் திற</a><span class="muted">படத்தைத் திறந்து, பகிர் (Share) → Print அழுத்துங்கள்.</span>`}
+    ${canShare ? `<button class="btn" data-pi="share">${send ? 'WhatsApp / பகிர்' : 'அச்சிடு / பகிர்'}</button><span class="muted">${send ? 'அடுத்த திரையில் WhatsApp-ஐத் தேர்ந்தெடுத்து வாடிக்கையாளருக்கு அனுப்புங்கள்.' : 'அடுத்த திரையில் "Print" அழுத்தினால் அச்சாகும். WhatsApp-க்கும் அனுப்பலாம்.'}</span>` : `<a class="btn" href="${url}" download="${esc(name)}" style="text-align:center;text-decoration:none">படத்தைச் சேமி</a><span class="muted">படம் சேமிக்கப்படும். WhatsApp Web-ல் அதை இணைத்து அனுப்பலாம்.</span>`}
     <button class="btn o" data-pi="close">மூடு</button></div>`;
   m.onclick = async e => { const b = e.target.closest('[data-pi]'); if (e.target === m || (b && b.dataset.pi === 'close')) { m.remove(); URL.revokeObjectURL(url); return; }
     if (b && b.dataset.pi === 'share') { try { await navigator.share({ files: [file], title: d.no || 'பில்' }); } catch (er) { if (er && er.name !== 'AbortError') toast('பகிர முடியவில்லை'); } } };
@@ -800,7 +825,7 @@ function scoreOf(x, q) {
 const searchList = (list, q) => list.map(x => [scoreOf(x, q), x]).filter(a => a[0] >= 0).sort((a, b) => a[0] - b[0] || b[1].created - a[1].created).map(a => a[1]);
 const SEARCH_PH = 'பில் எண் / போன் / பெயர் / ஊர்';
 function liveSearch(inputId, onType) {
-  const qi = $(inputId); qi.oninput = () => onType(qi.value);
+  const qi = $(inputId); let t = 0; qi.oninput = () => { clearTimeout(t); t = setTimeout(() => onType(qi.value), 160); };
 }
 
 function viewHome() {
@@ -1035,7 +1060,7 @@ function millClick(ds, act) {
     case 'editBatch': { const b = DB.get('batches', millOpen); millEdit = Object.assign({ type: 'batch', moo: '' }, b); return true; }
     case 'saveBatch': { read(); const k = num(f.kg) || num(f.moo) * mkg(); if (k <= 0) { toast('மூட்டை அல்லது கிலோ கொடுங்கள்'); return 'stop'; }
       const old = f.id ? DB.get('batches', f.id) : null, all = DB.all('batches');
-      const b = Object.assign({}, old || {}, { id: f.id || uid(), no: old ? old.no : 'B-' + String(all.filter(x => fy(x.date) === fy(f.date)).length + 1).padStart(3, '0') + '/' + fy(f.date), owner: f.owner, date: f.date || today(), paddy: f.paddy, kg: r2(k), note: (f.note || '').trim(), created: old ? old.created : Date.now() });
+      const b = Object.assign({}, old || {}, { id: f.id || uid(), no: old ? old.no : seriesNext(DB.raw('batches'), 'B-' + (devCode() || ''), fy(f.date), 3), owner: f.owner, date: f.date || today(), paddy: f.paddy, kg: r2(k), note: (f.note || '').trim(), created: old ? old.created : Date.now() });
       DB.put('batches', b); millEdit = null; millOpen = b.id; toast('பேட்ச் ' + b.no + ' சேமிக்கப்பட்டது'); return true; }
     case 'delBatch': ask('இந்தப் பேட்சை நீக்கவா? (அரவை விவரமும் நீங்கும்)', 'நீக்கு', () => { DB.del('batches', millOpen); millOpen = null; render(); }); return 'stop';
     case 'newMill': case 'editMill': { const b = DB.get('batches', millOpen); millEdit = Object.assign({ type: 'mill', bid: b.id, no: b.no, paddy: b.paddy, bkg: b.kg, date: today() }, b.mill || {}); return true; }
@@ -1193,10 +1218,11 @@ function sumHTML(d, c, s) {
     (d.kind === 'parboil' ? (c.noKur ? '<span class="muted">குருணைக்குப் பதில் அரிசி சேர்க்கப்பட்டது</span>' : `<div style="font-size:18px"><span>கொடுக்க வேண்டிய குருணை</span><b>${kg(c.kurunai)} கிலோ</b></div>`) : '');
 }
 function saveOp() {
-  const s = DB.settings(), d = draft;
+  const s = DB.settings(), d = draft; if (!d || d._saving) return;
   if (!d.name.trim() && !d.nameTa.trim()) return toast('வாடிக்கையாளர் பெயர் கொடுங்கள்');
   const c = calcOp(d, s);
   if (c.totalKg <= 0) return toast('எடை (கிலோ) கொடுங்கள்');
+  { const ph = digits(d.phone || ''); if (ph && ph.length !== 10) return toast('போன் எண் 10 இலக்கமாக இருக்க வேண்டும் (இப்போது ' + ph.length + ')'); }
   if (d.quality === 'bad') {
     if (!c.defKeys.length) return toast('என்ன குறைபாடு என்று தேர்ந்தெடுங்கள்');
     if (c.defKeys.some(k => k.startsWith('c:') && !String(d.defects[k].label || '').trim())) return toast('எழுதிய குறைபாட்டின் பெயரைக் கொடுங்கள்');
@@ -1211,8 +1237,9 @@ function saveOp() {
   if (!old) rec.payments = num(d.received) > 0 ? [{ amt: num(d.received), date: d.date }] : [];
   if (d.nameFix) learnTa(d.name, d.nameTa); if (d.townFix) learnTa(d.town, d.townTa); if (d.driverFix) learnTa(d.driver, d.driverTa);
   if (rec.driver) { const dv = findDriver(rec.driverEn || rec.driver); DB.put('drivers', Object.assign(dv || { id: uid() }, { name: rec.driver, nameEn: rec.driverEn || (dv && dv.nameEn) || '', vehicle: rec.vehicle || (dv && dv.vehicle) || '', phone: rec.driverPhone || (dv && dv.phone) || '' })); }
+  d._saving = true;
   resolveCustomer(rec, { needTown: true }, cid => {
-    if (cid === null) return;
+    if (cid === null) { d._saving = false; return; }
     rec.custId = cid || '';
     DB.put('ops', rec);
     draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no);
@@ -1228,7 +1255,7 @@ function viewDoc() {
   const canPay = !d.cancelled && d.kind !== 'exchange' && balOf(d) > 0;
   const cx = !!d.cancelled;
   app.innerHTML = (cx ? `<div class="card" style="background:#F8E3DC;color:#B5462E;box-shadow:none"><b>இந்த பில் ரத்து செய்யப்பட்டது${d.cancelledAt ? ' · ' + dmy(d.cancelledAt) : ''}</b><span>கணக்கில் சேராது.</span><button class="btn sm o" data-act="uncancel">ரத்தை நீக்கு</button></div>` : '') + billHTML(d) + `
-  <div class="row"><button class="btn ichip" data-act="print">${icon('printer', 20)} அச்சிடு</button>${cx ? '' : `<button class="btn o ichip" data-act="${d.kind === 'sale' ? 'editSale' : 'editOp'}">${icon('edit', 20)} திருத்து</button>`}</div>
+  <div class="row"><button class="btn ichip" data-act="print">${icon('printer', 20)} அச்சிடு</button><button class="btn o ichip" data-act="shareImg">${icon('chat', 20)} படமாக அனுப்பு</button></div><div class="row">${cx ? '' : `<button class="btn o ichip" data-act="${d.kind === 'sale' ? 'editSale' : 'editOp'}">${icon('edit', 20)} திருத்து</button>`}</div>
   ${!cx && d.kind !== 'sale' && waPhone(d.phone) ? `<a class="btn o ichip" style="text-decoration:none;color:#128C7E;border-color:#9FD8CF" href="${esc(thanksUrl(d))}" target="_blank" rel="noopener">${icon('chat', 20)} நன்றி மெசேஜ் (WhatsApp)</a>` : ''}<div class="row" style="display:${DB.settings().showWa ? 'flex' : 'none'}">${DB.settings().showWa ? `<a class="btn o" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
   ${canPay ? `<div class="card"><b>பணம் பெறு</b><div class="row"><input id="payAmt" inputmode="decimal" placeholder="தொகை (நிலுவை ${money(balOf(d))})"><button class="btn sm" style="flex:0 0 auto" data-act="pay">சேர்</button></div></div>` : ''}
   ${d.ws ? `<button class="btn o" data-act="openTrader" data-tid="${esc(d.traderId)}">${esc(d.name)} கணக்குப் புத்தகம் · நிலுவை ${money(traderBal(d.traderId))}</button>` : ''}
@@ -1333,7 +1360,7 @@ function viewSaleForm() {
       ${hist.length ? '<span class="muted">முந்தைய விலைகள்</span>' + hist.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} கி</small><b class="num">₹${kg(x.rate)}</b></div>`).join('') : ''}</div>`;
   } else {
     const prods = DB.all('products').filter(p => p.active && p.cat === cart.cat);
-    h += prods.length ? `<div class="grid2">${prods.map(p => { const l = cart.lines.find(x => x.pid === p.id); const inner = `<b>${esc(p.name)}</b><span>${money(p.price)} <small class="muted">/ ${esc(p.unit)}</small></span><small class="muted">${l ? fq(l.qty) + ' ' + esc(p.unit) + ' சேர்க்கப்பட்டது' : 'தொட்டுச் சேர்'}</small>`; return p.img ? `<button class="prod hasimg" data-add="${esc(p.id)}"><img class="pim" src="${p.img}" alt=""><span class="pin">${inner}</span></button>` : `<button class="prod" data-add="${esc(p.id)}">${inner}</button>`; }).join('')}</div>`
+    h += prods.length ? `<div class="grid2">${prods.map(p => { const l = cart.lines.find(x => x.pid === p.id); const inner = `<b>${esc(p.name)}</b><span>${money(p.price)}</span><small class="muted" style="white-space:nowrap">ஒரு ${esc(p.unit)}</small><small class="muted">${l ? fq(l.qty) + ' ' + esc(p.unit) + ' சேர்க்கப்பட்டது' : 'தொட்டுச் சேர்'}</small>`; return p.img ? `<button class="prod hasimg" data-add="${esc(p.id)}"><img class="pim" src="${p.img}" alt=""><span class="pin">${inner}</span></button>` : `<button class="prod" data-add="${esc(p.id)}">${inner}</button>`; }).join('')}</div>`
       : `<div class="card muted">${catName(cart.cat)} வகையில் பொருள் இல்லை. "மேலும் → பொருட்கள்" பகுதியில் சேருங்கள்.</div>`;
   }
   h += `<div class="card" id="cartBox">${cartHTML(t, s)}</div><button class="btn or" data-act="saveSale">${cart.editId ? 'மாற்றத்தைச் சேமி' : 'பில் போடு'}</button><button class="btn o" data-act="back">ரத்து</button>`;
@@ -1370,6 +1397,7 @@ function bindCart(s) {
   box.querySelectorAll('[data-lq]').forEach(inp => { inp.oninput = () => { const l = cart.lines.find(x => x.key === inp.dataset.lq); l.qty = inp.value; box.querySelector(`[data-lt="${l.key}"]`).textContent = money(num(l.price) * num(l.qty)); }; inp.onchange = () => { cart.lines = cart.lines.filter(x => num(x.qty) > 0); re(); }; });
 }
 function saveSale() {
+  if (!cart || cart._saving) return;
   const s = DB.settings(), t = saleTotals(s), ws = cart.mode === 'ws';
   if (ws && !cart.traderId) return toast('வியாபாரியைத் தேர்ந்தெடுங்கள்');
   if (!t.items.length) return toast('பொருள் சேர்க்கவும்');
@@ -1379,7 +1407,8 @@ function saveSale() {
   const tr = ws ? DB.get('traders', cart.traderId) : null;
   const rec = Object.assign({}, old || {}, { id: old ? old.id : uid(), kind: 'sale', ws, traderId: ws ? tr.id : '', no: old ? old.no : nextNo('sales', 'INV', date), date, name: ws ? tr.name : (cart.nameTa || cart.name).trim(), nameEn: ws ? (tr.nameEn || '') : cart.name.trim(), phone: ws ? (tr.phone || '') : cart.phone.trim(), town: ws ? (tr.town || '') : '', gstPct: s.gstPct, payBy: cart.payBy || (old && old.payBy) || '', created: old ? old.created : Date.now(), payments: old ? (old.payments || []) : paid > 0 ? [{ amt: paid, date }] : [] }, t);
   if (!ws && cart.nameFix) learnTa(cart.name, cart.nameTa);
-  const fin = cid => { if (cid === null) return; if (cid) rec.custId = cid; DB.put('sales', rec); cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast((old ? 'மாற்றப்பட்டது: ' : 'பில் போடப்பட்டது: ') + rec.no); };
+  const cc = cart; cc._saving = true;
+  const fin = cid => { if (cid === null) { cc._saving = false; return; } if (cid) rec.custId = cid; DB.put('sales', rec); cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast((old ? 'மாற்றப்பட்டது: ' : 'பில் போடப்பட்டது: ') + rec.no); };
   if (ws || !rec.name) fin(''); else { rec.custId = cart.custId || ''; resolveCustomer(rec, {}, fin); }
 }
 
@@ -1417,21 +1446,39 @@ function backupHTML() { const n = t => DB.all(t).length;
   return `<div class="card"><b>முழு Backup</b><span class="muted">எல்லா பில்கள், வாடிக்கையாளர்கள், கணக்குகள், அமைப்புகள் ஒரே பைலாகச் சேமிக்கப்படும். மாதம் ஒருமுறை எடுத்து Google Drive-ல் வைத்துக்கொள்ளுங்கள். (Online இணைப்பு உள்ள போன்களில் தரவு Google Sheet-லும் இருக்கிறது.)</span>
    <div class="between"><span>பில்கள்</span><b>${n('ops') + n('sales')}</b></div><div class="between"><span>வாடிக்கையாளர்கள்</span><b>${n('customers')}</b></div><div class="between"><span>பொருட்கள்</span><b>${n('products')}</b></div>
    <button class="btn" data-act="backup">Backup பைலை எடு</button></div>
+   <div class="card"><b>Backup-ஐத் திரும்ப ஏற்று</b><span class="muted">முன்பு எடுத்த Backup பைலைத் தேர்ந்தெடுத்தால், இந்த போனில் இல்லாத பில்கள், கணக்குகள் சேர்க்கப்படும். இப்போது உள்ளவை அழியாது.</span>
+   <label class="btn o" style="text-align:center">Backup பைலைத் தேர்ந்தெடு<input type="file" id="restoreFile" accept=".json,application/json" style="display:none"></label></div>
    <div class="card"><b>போன் சேமிப்பு</b><span id="useInfo" class="muted">கணக்கிடுகிறது…</span></div>`; }
 function doBackup() { const data = { app: 'skm-rice-mill', at: new Date().toISOString(), tables: {} };
   store.keys().forEach(k => { if (k.startsWith('rm_') && k !== 'rm_link' && k !== 'rm_queue') data.tables[k] = memStr[k]; });
   const name = 'SKM-backup-' + today() + '.json', blob = new Blob([JSON.stringify(data)], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(() => {}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Backup பைல் சேமிக்கப்பட்டது: ' + name); }
+/* restore: adds what is missing, keeps the newer copy of anything that exists, never deletes */
+function restoreBackup(text) {
+  let data; try { data = JSON.parse(text); } catch (e) { return toast('இது Backup பைல் இல்லை'); }
+  if (!data || data.app !== 'skm-rice-mill' || !data.tables) return toast('இது இந்த ஆப்பின் Backup பைல் இல்லை');
+  let added = 0, updated = 0; const ops = [];
+  SYNC_TABLES.forEach(t => {
+    const raw = data.tables['rm_' + t]; if (!raw) return; let inc; try { inc = JSON.parse(raw); } catch (e) { return; } if (!Array.isArray(inc)) return;
+    const a = DB.raw(t), idx = new Map(a.map((x, i) => [x.id, i]));
+    inc.forEach(r => { if (!r || !r.id) return; const i = idx.get(r.id);
+      if (i == null) { a.push(r); idx.set(r.id, a.length - 1); added++; if (SYNC_TABLES.includes(t)) ops.push({ t, rec: r }); return; }
+      const { rec: m, joined } = mergeRec(a[i], r); if (joined || (r._u || 0) > (a[i]._u || 0)) { if (joined) m._u = Date.now(); a[i] = m; updated++; if (SYNC_TABLES.includes(t)) ops.push({ t, rec: m }); } });
+    a.sort((x, y) => (y.created || y._u || 0) - (x.created || x._u || 0)); store.set('rm_' + t, a);
+  });
+  ops.forEach(op => queue(op));
+  render(); toast('திரும்ப ஏற்றியது: புதியது ' + added + ', புதுப்பித்தது ' + updated);
+}
 function fitText(sel) { const go = () => document.querySelectorAll(sel).forEach(e => { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth + 0.5 && f > 10) { f -= 0.5; e.style.fontSize = f + 'px'; } }); go(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); }
 function viewMore() {
   setTitle('மேலும்');
   const MI = MORE_ITEMS.find(m => m[0] === moreTab);
-  if (!MI) { app.innerHTML = `<div class="mgrid">${MORE_ITEMS.map(m => `<button class="mtile" data-mt="${m[0]}" style="background:${m[4]};color:${m[3]}">${ficon(m[2], 40)}<span>${m[1]}</span></button>`).join('')}</div>`; fitText('.mtile span'); return; }
+  if (!MI) { app.innerHTML = `<div class="mgrid">${MORE_ITEMS.map(m => `<button class="mtile" data-mt="${m[0]}" style="background:${m[4]};color:${m[3]}">${ficon(m[2], 40)}<span>${m[1]}</span></button>`).join('')}</div><p class="muted" style="text-align:center;font-size:13px;margin-top:14px">ஆப் version ${APP_VER} · இந்த போன்: ${esc(devCode() || '—')}</p>`; fitText('.mtile span'); return; }
   const tabs = `<div class="mback"><button class="chip" data-mt="menu">‹ மேலும்</button><b style="color:${MI[3]}">${ficon(MI[2], 22)} ${MI[1]}</b></div>`;
   if (moreTab === 'report') { app.innerHTML = tabs + reportHTML(); const rd = $('#repDay'), rm = $('#repMonth'); if (rd) rd.onchange = () => { repDay = rd.value || today(); render(); }; if (rm) rm.onchange = () => { repMonth = rm.value || today().slice(0, 7); render(); }; return; }
   if (moreTab === 'mill') { app.innerHTML = tabs + '<div class="millw">' + millHTML() + '</div>'; return; }
-  if (moreTab === 'backup') { app.innerHTML = tabs + backupHTML(); storeUsage().then(u => { const e = $('#useInfo'); if (!e) return; if (!u) { e.textContent = 'தெரியவில்லை'; return; } const mb = x => (x / 1048576).toFixed(1) + ' MB'; e.textContent = 'பயன்படுத்தியது ' + mb(u.used) + (u.quota ? ' / கிடைப்பது ' + (u.quota > 1073741824 ? (u.quota / 1073741824).toFixed(1) + ' GB' : mb(u.quota)) + ' (' + Math.max(0.1, u.used / u.quota * 100).toFixed(1) + '%)' : '') + (u.mode === 'ls' ? ' · பழைய சேமிப்பு முறை' : ''); }); return; }
+  if (moreTab === 'backup') { app.innerHTML = tabs + backupHTML(); { const rf = $('#restoreFile'); if (rf) rf.onchange = () => { const f = rf.files[0]; if (!f) return; ask('இந்த Backup-ஐ ஏற்றவா? இப்போது உள்ள பதிவுகள் அழியாது.', 'ஏற்று', () => { const rd = new FileReader(); rd.onload = () => restoreBackup(rd.result); rd.readAsText(f); }); rf.value = ''; }; } storeUsage().then(u => { const e = $('#useInfo'); if (!e) return; if (!u) { e.textContent = 'தெரியவில்லை'; return; } const mb = x => (x / 1048576).toFixed(1) + ' MB'; e.textContent = 'பயன்படுத்தியது ' + mb(u.used) + (u.quota ? ' / கிடைப்பது ' + (u.quota > 1073741824 ? (u.quota / 1073741824).toFixed(1) + ' GB' : mb(u.quota)) + ' (' + Math.max(0.1, u.used / u.quota * 100).toFixed(1) + '%)' : '') + (u.mode === 'ls' ? ' · பழைய சேமிப்பு முறை' : ''); }); return; }
   if (moreTab === 'settings') {
     const s = DB.settings();
     const f = (k, l, type) => `<label>${l}<input data-set="${k}" value="${esc(s[k])}" ${type ? 'inputmode="decimal"' : ''}></label>`;
@@ -1565,6 +1612,10 @@ document.addEventListener('change', e => { const t = e.target; if (!t.dataset) r
   if (t.dataset.ctown) { custTown = t.value; PAGE['cust' + custMode] = 1; render(); return; }
   if (t.dataset.cmin) { custMin = +t.value; PAGE.custmiss = 1; render(); return; }
   if (t.dataset.fk) { const [k, f] = t.dataset.fk.split(':'); if (FS[k]) { FS[k]()[f] = t.value; PAGE[k] = 1; render(); return; } } });
+/* settings boxes save themselves when you leave the box */
+document.addEventListener('change', e => { const i = e.target; if (!i.dataset || i.dataset.set === undefined || view.name !== 'more') return; const s = DB.settings(), k = i.dataset.set;
+  const v = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim();
+  if (k === 'mootaiKg' && v <= 0) return toast('மூட்டை கிலோ 0 ஆக இருக்கக் கூடாது'); if (s[k] === v) return; s[k] = v; DB.saveSettings(s); toast('✓ சேமிக்கப்பட்டது'); });
 document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); hdrAuto(); } });
 let hdrDraft = null, setOpen = '', wishTab = 'farm', hdrT = 0;
 /* header changes save by themselves (no need to find the save button) */
@@ -1823,12 +1874,19 @@ function setSyncDot() {
   el.style.color = off ? '#F0A060' : q ? '#E9D49A' : '#8FE0B0';
 }
 const calmView = () => ['home', 'ops', 'sales', 'doc'].includes(view.name) || (view.name === 'acc' && !accForm && !wForm) || (view.name === 'more' && !editing && !millEdit && moreTab !== 'settings');
+window.skmT = () => ({ DB, mergeIn, store, queue });
 function mergeIn(tables) {
-  let changed = false;
+  let changed = false; const requeue = [];
   SYNC_TABLES.forEach(t => {
     const inc = tables[t] || []; if (!inc.length) return;
     const a = DB.raw(t);
-    inc.forEach(rec => { const i = a.findIndex(x => x.id === rec.id); if (i < 0) { a.push(rec); changed = true; } else if ((rec._u || 0) > (a[i]._u || 0)) { a[i] = rec; changed = true; } });
+    inc.forEach(rec => { const i = a.findIndex(x => x.id === rec.id); if (i < 0) { a.push(rec); changed = true; return; }
+      const loc = a[i]; if ((rec._u || 0) === (loc._u || 0)) return;
+      const { rec: m, joined } = mergeRec(loc, rec), incNewer = (rec._u || 0) > (loc._u || 0);
+      if (incNewer && !joined) { a[i] = rec; changed = true; return; }
+      /* both phones changed this bill: keep everything, send the joined copy back */
+      if (!joined) return; /* this phone has the newer copy and nothing new came in */
+      m._u = Date.now(); a[i] = m; changed = true; requeue.push({ t, rec: m }); });
     a.sort((x, y) => (y.created || y._u || 0) - (x.created || x._u || 0));
     store.set('rm_' + t, a);
   });
@@ -1836,6 +1894,7 @@ function mergeIn(tables) {
     if (m.id === 'settings' && (m._u || 0) > store.get('rm_settings_u', 0)) { store.set('rm_settings', m.data); store.set('rm_settings_u', m._u); changed = true; }
     if (m.id === 'tdict' && m.data) store.set('rm_tdict', Object.assign({}, store.get('rm_tdict', {}), m.data));
   });
+  requeue.forEach(op => queue(op));
   return changed;
 }
 async function getAll(key, since) { const r = await fetch(LINK_URL + '?key=' + encodeURIComponent(key) + '&since=' + since).then(x => x.json()); if (!r.ok) throw new Error(r.error === 'key' ? 'ரகசிய எண் தவறு' : r.error); return r; }
@@ -1883,8 +1942,20 @@ async function fetchPhoto(id) {
   try { const r = await fetch(LINK_URL + '?key=' + encodeURIComponent(L.key) + '&action=photo&id=' + encodeURIComponent(id)).then(x => x.json()); if (r.ok) { store.set('rm_photo_' + id, r.data); return r.data; } } catch (e) {}
   return '';
 }
+const DEV_OPTS = [['A', 'உரிமையாளர் போன்'], ['B', 'மேலாளர் போன்'], ['C', 'கணினி (PC)'], ['D', 'iPhone / 4-வது போன்'], ['E', 'மற்றொன்று']];
+function devUsedElsewhere() { const me = devId(), used = new Set(); ['ops', 'sales'].forEach(t => DB.raw(t).forEach(x => { const m = String(x.no || '').match(/^[A-Z]+-([A-Z])\d/); if (m && x.dev && x.dev !== me) used.add(m[1]); })); return used; }
+function askDevCode(force) {
+  if (devCode() && !force) return; const used = devUsedElsewhere(), cur = devCode();
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><b>இந்த போனுக்கு ஒரு பில் எழுத்து</b><span class="muted">இரண்டு போனிலும் ஒரே நேரத்தில் பில் போட்டாலும் எண் ஒன்றாக வராமல் இருக்க, ஒவ்வொரு போனுக்கும் தனி எழுத்து. உதா: A என்றால் பில் எண் PB-A000001/26.</span>
+    ${DEV_OPTS.map(([c, l]) => `<button class="item" data-dc="${c}" ${used.has(c) && c !== cur ? 'disabled style="opacity:.45"' : ''}><span class="ki" style="font-weight:800;font-size:20px">${c}</span><span class="mid"><b>${l}</b><small>${used.has(c) && c !== cur ? 'வேறு போனில் பயன்பாட்டில் உள்ளது' : (c === cur ? 'இப்போது இது' : '')}</small></span></button>`).join('')}
+    ${force ? '<button class="btn o" data-dc="">மூடு</button>' : ''}</div>`;
+  m.onclick = e => { const b = e.target.closest('[data-dc]'); if (!b || b.disabled) return; const c = b.dataset.dc; m.remove(); if (!c) return; store.set('rm_devcode', c); toast('இந்த போனின் பில் எழுத்து: ' + c); if (view.name === 'more') render(); };
+  document.body.appendChild(m);
+}
 const linkCardHTML = () => { const L = link(), q = store.get('rm_queue', []).length;
-  return `<div class="card"><b>Online இணைப்பு (மில் Google Sheet)</b>
+  return `<div class="card"><b>இந்த போனின் பில் எழுத்து</b><div class="between"><span class="muted">புதிய பில் எண்: PB-${esc(devCode() || '?')}000001/26 போல வரும்</span><b class="num" style="font-size:22px">${esc(devCode() || '—')}</b></div><button class="btn sm o" data-act="devCode">எழுத்தை மாற்று</button></div>
+  <div class="card"><b>Online இணைப்பு (மில் Google Sheet)</b>
     ${L.key ? `<div class="sum"><div><span>நிலை</span><b style="color:${L.ok ? 'var(--g)' : 'var(--red)'}">${L.ok ? 'இணைந்துள்ளது' : 'இணைப்பு இல்லை'}</b></div><div><span>கடைசி sync</span><b>${L.last ? new Date(L.last).toLocaleString('ta-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div><div><span>அனுப்பக் காத்திருப்பவை</span><b>${q}</b></div>${L.err ? `<small class="red">${esc(L.err)}</small>` : ''}</div><button class="btn sm" data-act="syncNow">இப்போது sync செய்</button>`
       : '<span class="muted">இணைத்தால், இந்த phone-ல் போடும் பில், செலவு, வருகை எல்லாம் மில் Google Sheet-ல் சேமிக்கப்படும். மற்ற phone-களிலும் தெரியும்.</span>'}
     <label>ரகசிய எண் (Key)<input id="linkKey" value="${esc(L.key)}" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px"></label>
@@ -1915,6 +1986,11 @@ function fromHash() { const h = location.hash.slice(1); view = { name: ['home', 
 window.addEventListener('hashchange', () => { if (ignoreHash) { ignoreHash = false; return; } fromHash(); });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#nav a'); if (a && /#more$/.test(a.getAttribute('href') || '')) { moreTab = ''; editing = null; } }, true);
 /* ---------- app feel: Android Back button, swipe & long-press on bills, light vibration ---------- */
+const tapAt = new Map(), tapEl = new WeakMap();
+/* a quick second tap never saves twice: same save button blocked for 0.9 s, any other button blocked only if it is the very same button */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,[data-act],[data-ax],[data-x]'); if (!b) return; const now = Date.now(), act = b.dataset.act || b.dataset.ax || '';
+  if (/^(save|pay|tpSave|pSave|dSave|hSave|addPay|share)/i.test(act)) { if (now - (tapAt.get(act) || 0) < 900) { e.stopImmediatePropagation(); e.preventDefault(); return; } tapAt.set(act, now); return; }
+  if (b.dataset.x || b.dataset.qs || b.dataset.pi || b.dataset.dc) { if (now - (tapEl.get(b) || 0) < 900) { e.stopImmediatePropagation(); e.preventDefault(); return; } tapEl.set(b, now); } }, true);
 let exiting = false, exitAt = 0, ignoreHash = false, swSuppress = false, sw = null, lpT = 0;
 const tabOf = () => ({ opForm: 'ops', saleForm: 'sales', doc: view.t === 'sales' ? 'sales' : 'ops' })[view.name] || view.name;
 window.skmDbg = () => ({ v: view.name, mt: moreTab });
@@ -1957,14 +2033,16 @@ function quickDo(a, t, id) { const d = DB.get(t, id); if (!d || a === 'close') r
   if (a === 'edit') setTimeout(() => { const e = $('[data-act=editOp],[data-act=editSale]'); if (e) e.click(); }, 60);
   if (a === 'pay') setTimeout(() => { const p = $('#payAmt') || $('[data-act=pay]'); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (p.focus) p.focus(); } }, 120); }
 app.addEventListener('touchstart', e => { const w = e.target.closest('.swrap'); closeSwipes(w); if (!w || e.target.closest('.sacts')) return; const t = e.touches[0];
-  sw = { w, x: t.clientX, y: t.clientY, dx: 0, moved: false, horiz: false, long: false, base: w.classList.contains('open') ? -w.querySelector('.sacts').offsetWidth : 0 };
-  clearTimeout(lpT); lpT = setTimeout(() => { if (sw && !sw.moved) { sw.long = true; quickSheet(w.dataset.sw); } }, 550); }, { passive: true });
+  sw = { w, sy: scrollY, x: t.clientX, y: t.clientY, dx: 0, moved: false, horiz: false, long: false, base: w.classList.contains('open') ? -w.querySelector('.sacts').offsetWidth : 0 };
+  clearTimeout(lpT); lpT = setTimeout(() => { if (sw && !sw.moved && Math.abs(scrollY - sw.sy) < 4) { sw.long = true; quickSheet(w.dataset.sw); } }, 550); }, { passive: true });
 app.addEventListener('touchmove', e => { if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
   if (!sw.moved) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; sw.moved = true; clearTimeout(lpT); sw.horiz = Math.abs(dx) > Math.abs(dy) * 1.2; }
   if (!sw.horiz) return; const W = sw.w.querySelector('.sacts').offsetWidth; sw.dx = Math.min(0, Math.max(-W, sw.base + dx)); sw.w.classList.add('drag'); sw.w.querySelector('.item').style.transform = `translateX(${sw.dx}px)`; }, { passive: true });
 app.addEventListener('touchend', () => { clearTimeout(lpT); if (!sw) return; const w = sw.w;
   if (sw.horiz) { const W = w.querySelector('.sacts').offsetWidth, open = sw.dx < -W / 2; w.classList.remove('drag'); w.classList.toggle('open', open); w.querySelector('.item').style.transform = open ? `translateX(${-W}px)` : ''; if (open) buzz(8); }
   if (sw.horiz || sw.long) { swSuppress = true; setTimeout(() => { swSuppress = false; }, 400); } sw = null; });
+app.addEventListener('touchcancel', () => { clearTimeout(lpT); if (sw) { const w = sw.w; w.classList.remove('drag'); if (!w.classList.contains('open')) { const i = w.querySelector('.item'); if (i) i.style.transform = ''; } } sw = null; }, { passive: true });
+window.addEventListener('scroll', () => { clearTimeout(lpT); }, { passive: true });
 app.addEventListener('contextmenu', e => { const w = e.target.closest('.swrap'); if (!w) return; e.preventDefault(); quickSheet(w.dataset.sw); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn,#nav a'); if (b) buzz(6); }, true);
 const goTab = n => { if (location.hash !== '#' + n) history.replaceState(history.state, '', '#' + n); fromHash(); };
@@ -2047,6 +2125,7 @@ app.addEventListener('click', e => {
   else if (act === 'addWs') { const rate = num($('#w_rate').value), q = num($('#w_qty').value); if (q <= 0 || rate <= 0) return toast('கிலோவும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: cart.cat, name: catName(cart.cat), unit: 'கிலோ', price: r2(rate), qty: r2(q) }); cart.wqty = ''; cart.wrate = ''; render(); }
   else if (act === 'back') { draft = null; cart = null; view = { name: view.t === 'sales' || view.name === 'saleForm' ? 'sales' : view.name === 'doc' || view.name === 'opForm' ? 'ops' : 'home' }; render(); }
   else if (act === 'print') printBill(d);
+  else if (act === 'shareImg') printIOS(d, true);
   else if (act === 'pay') { const a = num($('#payAmt').value); if (a <= 0) return toast('தொகை கொடுங்கள்'); d.payments = (d.payments || []).concat([{ amt: Math.min(a, balOf(d)), date: today() }]); DB.put(view.t, d); render(); toast('பணம் சேர்க்கப்பட்டது'); }
   else if (act === 'backup') doBackup();
   else if (act === 'wAdd') { const t = ($('#wNew').value || '').trim(); if (t.length < 8) return toast('செய்தியை எழுதுங்கள்'); const st = DB.settings(); st.wishOwn = (st.wishOwn || []).concat([{ id: 'o' + uid(), g: wishTab, t: /\{n\}/.test(t) ? t : '{n}, ' + t }]); DB.saveSettings(st); const y = scrollY; render(); scrollTo(0, y); toast('சேர்க்கப்பட்டது'); }
@@ -2087,6 +2166,7 @@ app.addEventListener('click', e => {
   else if (act === 'syncNow') { syncNow().then(() => { render(); toast(link().ok ? 'Sync முடிந்தது' : 'இணைப்பு இல்லை: ' + link().err); }); }
   else if (act === 'hAdd') { hdrDraft.lines.push({ t: '', sz: 16 }); const y = scrollY; render(); scrollTo(0, y); }
   else if (act === 'hSave') { const st = DB.settings(); hdrDraft.lines = hdrDraft.lines.filter(l => (l.t || '').trim()); if (!hdrDraft.lines.length) return toast('மில் பெயர் கொடுங்கள்'); st.hdr = JSON.parse(JSON.stringify(hdrDraft)); st.millName = hdrDraft.lines.map(l => l.t.trim()).join(' '); DB.saveSettings(st); hdrDraft = null; render(); toast('ஹெட்டர் சேமிக்கப்பட்டது'); }
+  else if (act === 'devCode') askDevCode(true);
   else if (act === 'hReset') { hdrDraft = null; const st = DB.settings(); delete st.hdr; DB.saveSettings(st); render(); toast('பழைய அமைப்பு'); }
   else if (act === 'tAdd') { const n = ($('#t_new').value || '').trim(); if (!n) return toast('வகையின் பெயர் கொடுங்கள்'); const T = ptypes().map(t => Object.assign({}, t)); if (T.some(t => t.name.toLowerCase() === n.toLowerCase())) return toast('ஏற்கனவே உள்ளது'); T.push({ name: n, main: false, group: '' }); saveTypes(T); render(); toast(n + ' சேர்க்கப்பட்டது'); }
   else if (act === 'gAdd') { const G = pgroups().map(g => Object.assign({}, g)); G.push({ id: uid(), name: 'குழு ' + (G.length + 1), price: '' }); saveTypes(null, G); render(); }
@@ -2141,6 +2221,7 @@ document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e =
 /* staff phones: open the app with  …/skm-app/#link=KEY  once and it links itself (the key is never stored in the public code) */
 storeInit().then(() => {
   const sp = document.getElementById('splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 300); }
+  devId(); if (!/^#pb=/.test(location.hash) && (!navigator.webdriver || window.__forceDev)) setTimeout(() => askDevCode(false), 900);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
 (() => { const m = location.hash.match(/^#link=([A-Za-z0-9]+)/); if (m) { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { if (!store.get('rm_link', {}).key) linkSetup(m[1]); }, 300); } })();
 (() => { const m = location.hash.match(/^#pb=(.+)$/); if (!m) { fromHash(); return; }
@@ -2156,7 +2237,12 @@ storeInit().then(() => {
 setSyncDot(); syncNow();
   storeUsage().then(u => { if (u && u.quota && u.used / u.quota > 0.8) { storeErr = ''; const b = document.createElement('div'); b.className = 'card'; b.style.cssText = 'background:#F8E3DC;color:#B5462E;margin:10px'; b.textContent = 'போன் சேமிப்பு ' + Math.round(u.used / u.quota * 100) + '% நிரம்பியுள்ளது. Backup எடுத்து, போனில் இடம் காலியாக்கவும்.'; document.querySelector('main') && document.querySelector('main').prepend(b); } });
 });
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch (e) {}
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) {
+  const hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').then(r => { setInterval(() => r.update().catch(() => {}), 30 * 60000); }).catch(() => {});
+  /* a new version arrived while the app was open: offer a one-tap refresh */
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtl || document.getElementById('updBar')) return; const b = document.createElement('div'); b.id = 'updBar';
+    b.innerHTML = '<span>புதிய version வந்துள்ளது</span><button>புதுப்பி</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); });
+} } catch (e) {}
 }
 </script>
 </body>
