@@ -56,7 +56,7 @@ main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-dir
 .between>b,.between>.num,.between b.num{white-space:nowrap;flex:none}.between>span{min-width:0}
 @media(max-width:350px){nav a{font-size:10.5px!important;letter-spacing:-.4px}}[data-hs]{min-width:64px}
 .wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}.wrow.off span{opacity:.45}.wtick{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--g);background:var(--g);color:#fff;font-weight:800;cursor:pointer}.wrow.off .wtick{background:transparent}
-html{-webkit-tap-highlight-color:transparent}body{overscroll-behavior-y:none}button,nav a,.chip,.btn,.item,summary{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html{-webkit-tap-highlight-color:transparent}html{overscroll-behavior-y:contain}button,nav a,.chip,.btn,.item,summary{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #splash{position:fixed;inset:0;z-index:50;background:#0E3B2B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}#splash img{width:132px;height:132px;border-radius:26px;background:#fff;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.3)}#splash .sp-bar{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}#splash .sp-bar i{display:block;width:40%;height:100%;background:#D4A845;animation:spb 1s ease-in-out infinite}@keyframes spb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}#splash.hide{opacity:0;pointer-events:none}
 @media (max-width:640px){.modal{align-items:end!important;padding:0!important}.modal .card{max-width:none!important;border-radius:22px 22px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}.modal .card::before{content:'';display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 6px}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
@@ -632,7 +632,7 @@ function billHTML(d) {
   ${table}
   <div class="b-sum">${side || '<div></div>'}<div class="b-tot">${tots}</div></div>
   ${d.remarks ? `<div class="b-note"><b>குறிப்பு:</b> ${esc(d.remarks)}</div>` : ''}
-  <div class="b-foot"><div class="b-wish">${greetHTML(d)}</div>${isOp && d.kind === 'parboil' ? '<small class="b-note">இந்தப் பில்லைக் கொண்டு வந்து அரிசி பெற்றுக்கொள்ளவும்.</small>' : ''}</div></div>`;
+  <div class="b-foot"><div class="b-wish">${greetHTML(d)}</div></div></div>`;
 }
 function waText(d) {
   const s = DB.settings();
@@ -738,7 +738,7 @@ function greetHTML(d) { const s = DB.settings(), nm0 = String(d.name || '').trim
   let h = 0; for (const c of String(d.id || d.no || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const t = list[h % list.length].t, f = festOf(d.date), lead = nm && /^\{n\}/.test(t);
   const body = lead ? wishFill(t, '') : wishFill(t, nm);
-  return (f ? `<span class="fest">${esc(f)}</span>` : '') + (lead ? `<span class="wname">${esc(nm)} அவர்களே,</span>` : '') + esc(body) + `<span class="from">— ${esc(s.millName || '')} குடும்பம்</span>`; }
+  return (f ? `<span class="fest">${esc(f)}</span>` : '') + (lead ? `<span class="wname">${esc(nm)} அவர்களே,</span>` : '') + esc(body) ; }
 function printBill(d) {
   if (isIOSApp()) { const st = DB.settings(), ss = {}; ['millName', 'place', 'address', 'phone', 'gstin', 'billBg', 'hdr', 'wishOff', 'wishOwn', 'festMsg', 'festFrom', 'festTo', 'mootaiKg', 'rate', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'gstOn'].forEach(k => { if (st[k] !== undefined) ss[k] = st[k]; });
     const url = 'https://skmricemill94.github.io/#pb=' + b64u(JSON.stringify({ d, s: ss }));
@@ -1535,16 +1535,21 @@ function billTopHTML(s, title, no, date, H) { const h = H || hdrCfg(s);
   return h.pos === 'top' && logo ? `<div class="b-top tl">${logo}<div class="b-row">${mill}${doc}</div></div>` : `<div class="b-top">${logo}${mill}${doc}</div>`; }
 document.addEventListener('input', e => { if (moreTab === 'mill') millInput(e.target); });
 document.addEventListener('input', e => { const t = e.target; if (!hdrDraft || !t.dataset) return;
-  if (t.dataset.hl !== undefined) { hdrDraft.lines[+t.dataset.hl].t = t.value; hdrPvUpdate(); }
-  else if (t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
+  if (t.dataset.hl !== undefined) { hdrDraft.lines[+t.dataset.hl].t = t.value; hdrPvUpdate(); hdrAuto(); }
+  else if (t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); hdrAuto(); } });
 document.addEventListener('change', e => { const t = e.target; if (!t.dataset) return;
   if (moreTab === 'mill' && millChange(t)) return;
   if (t.dataset.pgsz) { store.set('rm_pagesize', +t.value); Object.keys(PAGE).forEach(k => PAGE[k] = 1); render(); return; }
   if (t.dataset.ctown) { custTown = t.value; PAGE['cust' + custMode] = 1; render(); return; }
   if (t.dataset.cmin) { custMin = +t.value; PAGE.custmiss = 1; render(); return; }
   if (t.dataset.fk) { const [k, f] = t.dataset.fk.split(':'); if (FS[k]) { FS[k]()[f] = t.value; PAGE[k] = 1; render(); return; } } });
-document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); } });
-let hdrDraft = null, setOpen = '', wishTab = 'farm';
+document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); hdrAuto(); } });
+let hdrDraft = null, setOpen = '', wishTab = 'farm', hdrT = 0;
+/* header changes save by themselves (no need to find the save button) */
+function hdrAuto(now) { clearTimeout(hdrT); const go = () => { if (!hdrDraft) return; const lines = hdrDraft.lines.filter(l => (l.t || '').trim()); if (!lines.length) return;
+  const st = DB.settings(), h = JSON.parse(JSON.stringify(hdrDraft)); h.lines = lines.map(l => ({ t: l.t.trim(), sz: l.sz })); st.hdr = h; st.millName = h.lines.map(l => l.t).join(' '); DB.saveSettings(st);
+  const m = $('#hdrSaved'); if (m) { m.textContent = '✓ தானாகச் சேமிக்கப்பட்டது'; } };
+  if (now) go(); else hdrT = setTimeout(go, 500); }
 function hdrCardHTML() { const s = DB.settings(); if (!hdrDraft) hdrDraft = JSON.parse(JSON.stringify(hdrCfg(s))); const h = hdrDraft;
   const ch = (k, v, lab) => `<button class="chip ${h[k] === v ? 'on' : ''}" data-hk="${k}" data-hv="${v}">${lab}</button>`;
   const sizes = [12, 14, 16, 18, 20, 22, 24, 26, 28, 32];
@@ -1557,7 +1562,7 @@ function hdrCardHTML() { const s = DB.settings(); if (!hdrDraft) hdrDraft = JSON
    <span class="muted">லோகோ வகை</span><div class="chips">${ch('style', 'A', 'A · வெள்ளைக் கட்டம்')}${ch('style', 'B', 'B · பச்சையுடன் ஒன்றியது')}</div>
    <span class="muted">முகவரி / போன்</span><div class="chips">${ch('addr', 'two', 'தனித்தனி வரி')}${ch('addr', 'one', 'ஒரே வரி')}</div>
    <span class="muted">முன்னோட்டம்</span><div class="hdr-pv" id="hdrPv">${hdrPreview()}</div>
-   <div class="row"><button class="btn" data-act="hSave">சேமி</button><button class="btn o" data-act="hReset">பழையபடி</button></div></div>`; }
+   <small id="hdrSaved" class="muted">மாற்றம் செய்தால் தானாகச் சேமிக்கப்படும்</small><div class="row"><button class="btn" data-act="hSave">சேமி</button><button class="btn o" data-act="hReset">பழையபடி</button></div></div>`; }
 function hdrPreview() { const s = DB.settings(); return `<div class="bill">${billTopHTML(s, 'அவியல் பில்', 'PB000001/26', dmy(today()), hdrDraft)}<div style="height:6px"></div></div>`; }
 function hdrPvUpdate() { const p = $('#hdrPv'); if (p) p.innerHTML = hdrPreview(); }
 function themeCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get('rm_size', '');
@@ -1988,7 +1993,7 @@ app.addEventListener('click', e => {
     ask(dmy(x.date) + ' அன்று கொடுத்த ' + ((x.item || 'rice') === 'kur' ? 'குருணை ' : 'அரிசி ') + kg(x.kg) + ' கி பதிவை நீக்கவா?', 'நீக்கு', () => { d.deliveries = d.deliveries.filter((_, k) => k !== i); if (d.status === 'completed' && (riceBal(d) > 0 || kurBal(d) > 0)) { d.status = 'active'; delete d.doneDate; } view.dEdit = null; DB.put('ops', d); render(); toast('நீக்கப்பட்டது'); }); return; }
   if (ds.gtick !== undefined) { const [gi, k] = ds.gtick.split(':').map(Number), G = pgroups(), T = ptypes().map(t => Object.assign({}, t)); if (!G[gi] || !T[k]) return; T[k].group = T[k].group === G[gi].id ? '' : G[gi].id; saveTypes(T); const y = scrollY; render(); scrollTo(0, y); return; }
   if (ds.gdel !== undefined) { const G = pgroups().map(g => Object.assign({}, g)); const g = G[+ds.gdel]; ask(g.name + ' குழுவை நீக்கவா? அதில் உள்ள வகைகள் "குழு இல்லை" ஆகும்.', 'நீக்கு', () => { G.splice(+ds.gdel, 1); const T = ptypes().map(t => Object.assign({}, t, t.group === g.id ? { group: '' } : {})); saveTypes(T, G); render(); }); return; }
-  if (ds.hk !== undefined) { hdrDraft[ds.hk] = ds.hv; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (ds.hk !== undefined) { hdrDraft[ds.hk] = ds.hv; hdrAuto(true); const y = scrollY; render(); scrollTo(0, y); return; }
   if (ds.hdel !== undefined) { if (hdrDraft.lines.length > 1) hdrDraft.lines.splice(+ds.hdel, 1); const y = scrollY; render(); scrollTo(0, y); return; }
   if (ds.tpedit) { view.tpEdit = ds.tpedit; return render(); }
   if (ds.tpdel) { const p = DB.get('tpay', ds.tpdel); if (!p) return; ask(dmy(p.date) + ' பெற்ற ' + money(p.amt) + ' பதிவை நீக்கவா?', 'நீக்கு', () => { DB.del('tpay', p.id); render(); toast('நீக்கப்பட்டது'); }); return; }
