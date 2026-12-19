@@ -56,6 +56,13 @@ main{max-width:640px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-dir
 .between>b,.between>.num,.between b.num{white-space:nowrap;flex:none}.between>span{min-width:0}
 @media(max-width:350px){nav a{font-size:10.5px!important;letter-spacing:-.4px}}[data-hs]{min-width:64px}
 .wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}.wrow.off span{opacity:.45}.wtick{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--g);background:var(--g);color:#fff;font-weight:800;cursor:pointer}.wrow.off .wtick{background:transparent}
+html{-webkit-tap-highlight-color:transparent}body{overscroll-behavior-y:none}button,nav a,.chip,.btn,.item,summary{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#splash{position:fixed;inset:0;z-index:50;background:#0E3B2B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}#splash img{width:132px;height:132px;border-radius:26px;background:#fff;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.3)}#splash .sp-bar{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}#splash .sp-bar i{display:block;width:40%;height:100%;background:#D4A845;animation:spb 1s ease-in-out infinite}@keyframes spb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}#splash.hide{opacity:0;pointer-events:none}
+@media (max-width:640px){.modal{align-items:end!important;padding:0!important}.modal .card{max-width:none!important;border-radius:22px 22px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}.modal .card::before{content:'';display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 6px}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+#app.enter{animation:pgIn .2s ease-out}#app.enter.back{animation:pgBack .2s ease-out}@keyframes pgIn{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:none}}@keyframes pgBack{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.swrap{position:relative;border-radius:16px;overflow:hidden}.swrap>.item{position:relative;z-index:1;transition:transform .18s ease}.swrap.drag>.item{transition:none}.sacts{position:absolute;right:0;top:0;bottom:0;display:flex;z-index:0}.sacts button{width:76px;border:0;color:#fff;font:inherit;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.sacts .p{background:#0E3B2B}.sacts .e{background:#B8913A}
+.qsheet .item{box-shadow:none;border:1px solid var(--line)}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mtile{border:0;border-radius:20px;padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font:inherit;min-width:0}.mtile span{font-weight:800;font-size:15.5px;display:block;max-width:100%;white-space:nowrap;overflow:hidden}.mtile:active{transform:scale(.97)}
 .mback{display:flex;align-items:center;gap:10px}.mback b{display:flex;align-items:center;gap:6px;font-size:17px}
 .gbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px}
@@ -135,7 +142,7 @@ nav a.on{color:#0E3B2B;background:#E9D49A}
 .b-tot{display:flex;flex-direction:column;gap:3px}.b-r{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;border-bottom:1px dashed #E4E8E5}.b-r b{white-space:nowrap;font-family:Manrope,'SKM Tamil','Noto Sans Tamil',sans-serif}
 .b-strong b{font-size:13px}.b-due{background:#0E3B2B;color:#F1E3B5;border-radius:6px;padding:7px 10px;border:0;font-size:13px;margin-top:3px}.b-due b{font-size:15px}
 .b-note{font-size:11px;background:rgba(14,59,43,.04);border-radius:6px;padding:6px 8px}
-.b-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:2px solid #B8913A;padding-top:10px;color:#0E3B2B;text-align:center}.b-wish{font-size:13.5px;line-height:1.55;font-weight:600;max-width:92%}.b-wish .fest{display:block;color:#8A6620;font-weight:800;font-size:14.5px;margin-bottom:2px}.b-wish .wname{display:block;font-size:16.5px;font-weight:800;color:#0E3B2B;margin-bottom:2px;letter-spacing:.2px}.b-wish .wname::after{content:'';display:block;width:56px;height:2px;background:#B8913A;margin:3px auto 4px;border-radius:2px}.b-wish .from{display:block;font-size:11.5px;font-weight:600;color:#5c6b62;margin-top:3px}.b-note{font-size:10.5px;color:#5c6b62}
+.b-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:2px solid #B8913A;padding-top:10px;color:#0E3B2B;text-align:center}.b-wish{font-size:13.5px;line-height:1.55;font-weight:600;max-width:92%}.b-wish .fest{display:block;color:#8A6620;font-weight:800;font-size:14.5px;margin-bottom:2px}.b-wish .wname{display:block;font-size:16.5px;font-weight:800;color:#8A6620;margin-bottom:2px;letter-spacing:.2px}.b-wish .wname::after{content:'';display:block;width:56px;height:2px;background:#0E3B2B;margin:3px auto 4px;border-radius:2px}.b-wish .from{display:block;font-size:11.5px;font-weight:600;color:#5c6b62;margin-top:3px}.b-note{font-size:10.5px;color:#5c6b62}
 .b-sign{border-top:1px solid #1B1F1D;padding-top:3px;font-size:10.5px;min-width:130px;text-align:center;margin-top:26px}
 #print{display:none}#pbview{display:none}body.pbmode>header,body.pbmode>main,body.pbmode>nav{display:none!important}body.pbmode #pbview{display:flex;flex-direction:column;gap:12px;padding:14px;max-width:640px;margin:0 auto}.pbbar{display:flex;flex-direction:column;gap:6px}@media print{body.pbmode #pbview{display:none!important}}
 @media print{@page{size:A5 portrait;margin:0}html,body{background:#fff}header,main,nav,.toast,.modal{display:none!important}#print{display:block}#print .bill{--py:9mm;--px:10mm;max-width:none;width:148mm;height:210mm;min-height:0;overflow:hidden;border-radius:0;box-shadow:none;font-size:10pt}}
@@ -157,6 +164,7 @@ img,svg{max-width:100%}.bill{max-width:100%}
 </style>
 </head>
 <body>
+<div id="splash"><img src="logo.svg" alt="SKM"><div class="sp-bar"><i></i></div></div>
 <header><img class="logo" src="logo.svg" alt="SKM"><div><b id="millName">ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை</b><small id="pageTitle">முகப்பு</small></div><div class="dt"><span id="hdDate"></span><br><small id="syncDot" style="font-size:11px"></small></div></header>
 <main id="app"></main>
 <nav id="nav">
@@ -262,6 +270,7 @@ const IC = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   camera: '<path d="M4 8h3.5L9 6h6l1.5 2H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  phone: '<path d="M6.6 3.5 9 3l1.6 4-2 1.3a11 11 0 0 0 5.1 5.1l1.3-2 4 1.6-.5 2.4a2 2 0 0 1-2 1.6A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 1.6-2Z"/>',
   chat: '<path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"/><path d="M9 10h6M9 13h4"/>',
   printer: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>'
 };
@@ -787,7 +796,8 @@ function itemHTML(d) {
     else if (d.kind !== 'exchange') P.push(balOf(d) > 0 ? `<span class="pill red">நிலுவை ${money(balOf(d))}</span>` : '<span class="pill done">✓ வசூல்</span>');
     if (d.kind !== 'sale' && d.status === 'active') { const rb = riceBal(d), kb = kurBal(d); if (rb > 0) P.push(`<span class="pill gold">அரிசி மீதம் ${kg(rb)} கி</span>`); if (kb > 0) P.push(`<span class="pill gold">குருணை மீதம் ${kg(kb)} கி</span>`); }
   }
-  return `<button class="item billi" data-open="${esc(d.kind === 'sale' ? 'sale' : 'op')}:${esc(d.id)}"><span class="ki ${d.kind}">${icon(d.kind === 'parboil' ? 'paddy' : d.kind === 'exchange' ? 'swap' : 'cart', 22)}</span><span class="mid"><span class="top">${d.name ? `<b class="nmt">${esc(d.name)}</b>` : '<span class="nmt anon">நேரடி வாடிக்கையாளர்</span>'}<span class="amt"${d.cancelled ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${amt}</span></span><small>${esc(d.no)} · ${kindT} · ${dmy(d.date)}${d.town ? ' · ' + esc(d.town) : ''}${d.driver ? ' · டிரைவர் ' + esc(d.driver) : ''}</small><span class="pills">${P.join('')}</span></span></button>`;
+  const key = (d.kind === 'sale' ? 'sale' : 'op') + ':' + d.id;
+  return `<div class="swrap" data-sw="${esc(key)}"><div class="sacts"><button class="p" data-qa="print:${esc(key)}">${icon('printer', 20)}அச்சிடு</button>${d.cancelled ? '' : `<button class="e" data-qa="edit:${esc(key)}">${icon('edit', 20)}திருத்து</button>`}</div><button class="item billi" data-open="${esc(d.kind === 'sale' ? 'sale' : 'op')}:${esc(d.id)}"><span class="ki ${d.kind}">${icon(d.kind === 'parboil' ? 'paddy' : d.kind === 'exchange' ? 'swap' : 'cart', 22)}</span><span class="mid"><span class="top">${d.name ? `<b class="nmt">${esc(d.name)}</b>` : '<span class="nmt anon">நேரடி வாடிக்கையாளர்</span>'}<span class="amt"${d.cancelled ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${amt}</span></span><small>${esc(d.no)} · ${kindT} · ${dmy(d.date)}${d.town ? ' · ' + esc(d.town) : ''}${d.driver ? ' · டிரைவர் ' + esc(d.driver) : ''}</small><span class="pills">${P.join('')}</span></span></button></div>`;
 }
 
 let opsFilter = 'active', opsQ = '';
@@ -1822,9 +1832,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(syncNow, 60000);
 
 /* ---------- router & events ---------- */
+let lastKey = '', goingBack = false;
 function render() {
   if (!dbReady) return;
-  const v = view.name;
+  const v = view.name, key = v + '|' + (view.id || '') + '|' + (v === 'more' ? moreTab + (millOpen || '') + (millEdit ? 'e' : '') + (trOpen || '') : '');
+  if (!document.body.classList.contains('pbmode')) ensureGuard();
+  if (key !== lastKey) { app.classList.remove('enter', 'back'); void app.offsetWidth; app.classList.add('enter'); if (goingBack) app.classList.add('back'); lastKey = key; } goingBack = false;
   ({ home: viewHome, ops: viewOps, sales: viewSales, acc: viewAcc, more: viewMore, opForm: viewOpForm, saleForm: viewSaleForm, doc: viewDoc }[v] || viewHome)();
   const tab = { opForm: 'ops', doc: view.t === 'sales' ? 'sales' : 'ops', saleForm: 'sales' }[v] || v;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
@@ -1836,14 +1849,70 @@ function render() {
     if (note) app.insertAdjacentHTML('afterbegin', note); }
 }
 function fromHash() { const h = location.hash.slice(1); view = { name: ['home', 'ops', 'sales', 'acc', 'more'].includes(h) ? h : 'home' }; editing = null; render(); window.scrollTo(0, 0); }
-window.addEventListener('hashchange', fromHash);
+window.addEventListener('hashchange', () => { if (ignoreHash) { ignoreHash = false; return; } fromHash(); });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#nav a'); if (a && /#more$/.test(a.getAttribute('href') || '')) { moreTab = ''; editing = null; } }, true);
-const goTab = n => { if (location.hash === '#' + n) fromHash(); else location.hash = n; };
+/* ---------- app feel: Android Back button, swipe & long-press on bills, light vibration ---------- */
+let exiting = false, exitAt = 0, ignoreHash = false, swSuppress = false, sw = null, lpT = 0;
+const tabOf = () => ({ opForm: 'ops', saleForm: 'sales', doc: view.t === 'sales' ? 'sales' : 'ops' })[view.name] || view.name;
+window.skmDbg = () => ({ v: view.name, mt: moreTab });
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) { } };
+function ensureGuard() { try { if (!history.state || !history.state.g) { history.replaceState({ b: 1 }, '', location.hash || '#' + tabOf()); history.pushState({ g: 1 }, '', '#' + tabOf()); } } catch (e) { } }
+function leaveForm() { const t = view.name === 'saleForm' ? 'sales' : 'ops'; ask('சேமிக்காமல் வெளியேறவா? போட்டவை போய்விடும்.', 'ஆம், வெளியேறு', () => { draft = null; cart = null; goingBack = true; goTab(t); }); }
+function backStep() {
+  const m = document.querySelector('.modal'); if (m) { m.remove(); return true; }
+  if (document.querySelector('.swrap.open')) { closeSwipes(); return true; }
+  const v = view.name; goingBack = true;
+  if (v === 'doc') { if (view.dEdit != null || view.pEdit != null || view.tpEdit) { view.dEdit = view.pEdit = view.tpEdit = null; render(); return true; } view = { name: view.t === 'sales' ? 'sales' : 'ops' }; render(); window.scrollTo(0, 0); return true; }
+  if (v === 'opForm' || v === 'saleForm') { goingBack = false; leaveForm(); return true; }
+  if (v === 'more') { if (editing) editing = null; else if (moreTab === 'mill' && millEdit) millEdit = null; else if (moreTab === 'mill' && millOpen) millOpen = null; else if (moreTab === 'traders' && trOpen) trOpen = null; else if (moreTab) moreTab = ''; else { goTab('home'); return true; } render(); window.scrollTo(0, 0); return true; }
+  if (v === 'acc' && (accForm || wForm)) { accForm = null; wForm = null; render(); return true; }
+  if (v !== 'home') { goTab('home'); return true; }
+  goingBack = false; return false;
+}
+window.addEventListener('popstate', ev => {
+  if (exiting) return;
+  if (!ev.state || !ev.state.b) return; /* a new #link — handled by hashchange */
+  ignoreHash = true; setTimeout(() => { ignoreHash = false; }, 400);
+  if (backStep()) { ensureGuard(); return; }
+  if (Date.now() - exitAt > 2500) { exitAt = Date.now(); toast('வெளியேற மீண்டும் Back அழுத்தவும்'); ensureGuard(); }
+  else { exiting = true; history.go(-(history.length - 1) || -1); }
+});
+function closeSwipes(except) { document.querySelectorAll('.swrap.open').forEach(w => { if (w === except) return; w.classList.remove('open'); const i = w.querySelector('.item'); if (i) i.style.transform = ''; }); }
+function quickSheet(key) { const [k, id] = key.split(':'), t = k === 'sale' ? 'sales' : 'ops', d = DB.get(t, id); if (!d) return; closeSwipes();
+  const m = document.createElement('div'); m.className = 'modal qsheet'; const ph = String(d.phone || '').replace(/\D/g, '');
+  const b = (a, ic, lab) => `<button class="item" data-qs="${a}"><span class="ki">${icon(ic, 22)}</span><span class="mid"><b>${lab}</b></span></button>`;
+  m.innerHTML = `<div class="card"><b>${esc(d.name || 'நேரடி வாடிக்கையாளர்')}</b><small class="muted">${esc(d.no)} · ${dmy(d.date)}</small>
+    ${b('open', 'bill', 'திற')}${b('print', 'printer', 'அச்சிடு')}${d.cancelled ? '' : b('edit', 'edit', 'திருத்து')}${!d.cancelled && balOf(d) > 0 ? b('pay', 'cash', 'பணம் பெறு · நிலுவை ' + money(balOf(d))) : ''}
+    ${ph ? `<a class="item" href="tel:${esc(ph)}" style="text-decoration:none;color:inherit"><span class="ki">${icon('phone', 22)}</span><span class="mid"><b>அழை · ${esc(ph)}</b></span></a>` : ''}
+    ${d.kind !== 'sale' && waPhone(d.phone) ? `<a class="item" href="${esc(thanksUrl(d))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ki">${icon('chat', 22)}</span><span class="mid"><b>நன்றி மெசேஜ் (WhatsApp)</b></span></a>` : ''}
+    <button class="btn o" data-qs="close">மூடு</button></div>`;
+  m.onclick = e => { if (e.target === m) return m.remove(); const a = e.target.closest('[data-qs]'), l = e.target.closest('a'); if (l) { setTimeout(() => m.remove(), 100); return; } if (!a) return; m.remove(); quickDo(a.dataset.qs, t, id); };
+  document.body.appendChild(m); buzz(15); }
+function quickDo(a, t, id) { const d = DB.get(t, id); if (!d || a === 'close') return;
+  if (a === 'print') return printBill(d);
+  view = { name: 'doc', t, id }; render(); window.scrollTo(0, 0);
+  if (a === 'edit') setTimeout(() => { const e = $('[data-act=editOp],[data-act=editSale]'); if (e) e.click(); }, 60);
+  if (a === 'pay') setTimeout(() => { const p = $('#payAmt') || $('[data-act=pay]'); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (p.focus) p.focus(); } }, 120); }
+app.addEventListener('touchstart', e => { const w = e.target.closest('.swrap'); closeSwipes(w); if (!w || e.target.closest('.sacts')) return; const t = e.touches[0];
+  sw = { w, x: t.clientX, y: t.clientY, dx: 0, moved: false, horiz: false, long: false, base: w.classList.contains('open') ? -w.querySelector('.sacts').offsetWidth : 0 };
+  clearTimeout(lpT); lpT = setTimeout(() => { if (sw && !sw.moved) { sw.long = true; quickSheet(w.dataset.sw); } }, 550); }, { passive: true });
+app.addEventListener('touchmove', e => { if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.moved) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; sw.moved = true; clearTimeout(lpT); sw.horiz = Math.abs(dx) > Math.abs(dy) * 1.2; }
+  if (!sw.horiz) return; const W = sw.w.querySelector('.sacts').offsetWidth; sw.dx = Math.min(0, Math.max(-W, sw.base + dx)); sw.w.classList.add('drag'); sw.w.querySelector('.item').style.transform = `translateX(${sw.dx}px)`; }, { passive: true });
+app.addEventListener('touchend', () => { clearTimeout(lpT); if (!sw) return; const w = sw.w;
+  if (sw.horiz) { const W = w.querySelector('.sacts').offsetWidth, open = sw.dx < -W / 2; w.classList.remove('drag'); w.classList.toggle('open', open); w.querySelector('.item').style.transform = open ? `translateX(${-W}px)` : ''; if (open) buzz(8); }
+  if (sw.horiz || sw.long) { swSuppress = true; setTimeout(() => { swSuppress = false; }, 400); } sw = null; });
+app.addEventListener('contextmenu', e => { const w = e.target.closest('.swrap'); if (!w) return; e.preventDefault(); quickSheet(w.dataset.sw); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn,#nav a'); if (b) buzz(6); }, true);
+const goTab = n => { if (location.hash !== '#' + n) history.replaceState(history.state, '', '#' + n); fromHash(); };
 
 app.addEventListener('click', e => {
+  if (swSuppress) { e.preventDefault(); return; }
   const el = e.target.closest('button'); if (!el) return;
+  if (el.classList.contains('item') && el.closest('.swrap.open')) { closeSwipes(); return; }
   const ds = el.dataset;
-  if (ds.mgo) { view = { name: 'more' }; moreTab = 'mill'; millTab = 'purch'; millOpen = ds.mgo; millEdit = null; location.hash = 'more'; render(); return window.scrollTo(0, 0); }
+  if (ds.qa) { const [a, k, id] = ds.qa.split(':'); closeSwipes(); return quickDo(a, k === 'sale' ? 'sales' : 'ops', id); }
+  if (ds.mgo) { view = { name: 'more' }; moreTab = 'mill'; millTab = 'purch'; millOpen = ds.mgo; millEdit = null; history.replaceState(history.state, '', '#more'); render(); return window.scrollTo(0, 0); }
   if (view.name === 'more' && moreTab === 'mill') { const r = millClick(ds, ds.act); if (r === 'stop') return; if (r) { render(); return window.scrollTo(0, 0); } }
   if (ds.go === 'newParboil') return newOp('parboil');
   if (ds.go === 'newExchange') return newOp('exchange');
@@ -1965,7 +2034,7 @@ app.addEventListener('click', e => {
     DB.saveSettings(s); render(); toast('அமைப்புகள் சேமிக்கப்பட்டன');
   }
   else if (act === 'newProd') { editing = { id: uid(), name: '', price: '', active: true, cat: 'rice', unit: 'கிலோ', hist: [] }; render(); window.scrollTo(0, 0); }
-  else if (act === 'trOpen' || act === 'openTrader') { trOpen = el.dataset.tid; editing = null; moreTab = 'traders'; if (location.hash !== '#more') { location.hash = 'more'; } else { view = { name: 'more' }; render(); } window.scrollTo(0, 0); }
+  else if (act === 'trOpen' || act === 'openTrader') { trOpen = el.dataset.tid; editing = null; moreTab = 'traders'; history.replaceState(history.state, '', '#more'); view = { name: 'more' }; render(); window.scrollTo(0, 0); }
   else if (act === 'trBack') { trOpen = null; editing = null; render(); }
   else if (act === 'newTrader') { editing = { trForm: true, id: uid(), name: '', nameTa: '', town: '', phone: '', cats: [] }; render(); }
   else if (act === 'trEdit') { const t = DB.get('traders', trOpen); editing = Object.assign({}, t, { trForm: true, isEdit: true, name: t.nameEn || t.name, nameTa: t.name, nameFix: !!t.nameEn, cats: trCats(t).slice() }); render(); }
@@ -2008,6 +2077,7 @@ $('#hdDate').textContent = new Date().toLocaleDateString('ta-IN', { weekday: 'sh
 document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); draft = null; cart = null; goTab(a.dataset.t); }));
 /* staff phones: open the app with  …/skm-app/#link=KEY  once and it links itself (the key is never stored in the public code) */
 storeInit().then(() => {
+  const sp = document.getElementById('splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 300); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
 (() => { const m = location.hash.match(/^#link=([A-Za-z0-9]+)/); if (m) { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { if (!store.get('rm_link', {}).key) linkSetup(m[1]); }, 300); } })();
 (() => { const m = location.hash.match(/^#pb=(.+)$/); if (!m) { fromHash(); return; }
