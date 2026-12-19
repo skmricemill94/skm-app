@@ -231,7 +231,7 @@ const SYNC_TABLES = ['ops', 'sales', 'customers', 'products', 'drivers', 'trader
 const link = () => store.get('rm_link', { key: '', last: 0, ok: false });
 const queue = op => { const q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '30';
+const APP_VER = '31';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -454,6 +454,28 @@ const balOf = d => d.ws || d.cancelled ? 0 : Math.max(0, r2((d.kind === 'sale' ?
 const devCode = () => store.get('rm_devcode', '');
 const devId = () => { let d = store.get('rm_devid', ''); if (!d) { d = uid(); store.set('rm_devid', d); } return d; };
 const seriesNext = (list, prefix, f, w) => { let mx = 0; list.forEach(x => { const no = String(x.no || ''); if (!no.startsWith(prefix) || !no.endsWith('/' + f)) return; const m = no.slice(prefix.length).match(/^(\d+)\//); if (m) mx = Math.max(mx, +m[1]); }); return prefix + String(mx + 1).padStart(w, '0') + '/' + f; };
+/* one common series for all phones: the Sheet gives the next number (server v3). No internet → a temporary number, swapped for the real one as soon as the phone is online */
+async function getNum(prefix, date, id) {
+  const L = link(); if (!L.key || (L.v || 1) < 3 || !navigator.onLine) return null;
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
+  try { const r = await fetch(LINK_URL, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: L.key, num: { p: prefix, f: fy(date), id } }) }).then(x => x.json());
+    return r && r.ok && r.no ? r.no : null; } catch (e) { return null; } finally { clearTimeout(tm); } }
+const tempNo = (t, prefix, date) => seriesNext(DB.raw(t), prefix + '-T' + (devCode() || 'X'), fy(date), 4);
+function numWait(on) { let m = document.getElementById('numWait'); if (!on) { if (m) m.remove(); return; } if (m) return; m = document.createElement('div'); m.id = 'numWait'; m.className = 'modal'; m.innerHTML = '<div class="card" style="text-align:center"><b>பில் எண் பெறுகிறது…</b><span class="muted">ஒரு நொடி</span></div>'; document.body.appendChild(m); }
+/* new customer bill: ask the Sheet for the number; fall back to a temporary one */
+async function giveNumber(t, rec, prefix) {
+  const L = link(); if (!L.key || (L.v || 1) < 3) return; /* not linked / old Sheet script: keep this phone's own series */
+  numWait(true); const no = await getNum(prefix, rec.date, rec.id); numWait(false);
+  if (no) { rec.no = no; delete rec.tmpNo; } else { rec.no = tempNo(t, prefix, rec.date); rec.tmpNo = 1; toast('இணையம் இல்லை: தற்காலிக எண் ' + rec.no + '. இணையம் வந்ததும் நிரந்தர எண் கிடைக்கும்'); }
+}
+let fixingNos = false;
+async function fixTempNumbers() {
+  if (fixingNos) return; const L = link(); if (!L.key || (L.v || 1) < 3 || !navigator.onLine) return; fixingNos = true;
+  try { for (const t of ['ops', 'sales']) for (const r of DB.all(t).filter(x => x.tmpNo && x.dev === devId())) {
+      const prefix = t === 'sales' ? 'INV' : (r.kind === 'parboil' ? 'PB' : 'EX'), no = await getNum(prefix, r.date, r.id); if (!no) return;
+      const cur = DB.get(t, r.id); if (!cur || !cur.tmpNo) continue; const old = cur.no; cur.oldNo = old; cur.no = no; delete cur.tmpNo; DB.put(t, cur);
+      toast('தற்காலிக பில் ' + old + ' → நிரந்தர எண் ' + no + ' (மீண்டும் அச்சிடலாம்)'); if (calmView() || view.name === 'doc') render(); }
+  } finally { fixingNos = false; } }
 const nextNo = (t, prefix, date) => { const c = devCode(); return seriesNext(DB.raw(t), c ? prefix + '-' + c : prefix, fy(date), 6); };
 /* ---------- customers: one record per person (same name in another town = another person) ---------- */
 const ckey = n => { let t = String(n || '').toLowerCase().split(/[\s.]+/).filter(w => w.length > 1).join('').replace(/[^a-z஀-௿]/g, '');
@@ -652,7 +674,7 @@ function billHTML(d) {
   }
   const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div><div><small>நெல் தரம்</small><b>${d.quality === 'bad' ? 'குறைபாடு · ' + esc((d.defList || []).join(', ')) : 'தரமானது'}</b></div>` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
   return `<div class="bill">${billBgSVG(s)}
-  ${billTopHTML(s, title, d.no, dmy(d.date))}
+  ${billTopHTML(s, title, d.no + (d.tmpNo ? ' (தற்காலிக)' : ''), dmy(d.date))}
   <div class="b-party"><div><small>வாடிக்கையாளர்</small><b class="b-name">${esc(d.name || 'நேரடி வாடிக்கையாளர்')}</b><span>${esc([d.town, d.phone].filter(Boolean).join(' · '))}</span></div><div class="b-q">${q}</div></div>
   ${table}
   <div class="b-sum">${side || '<div></div>'}<div class="b-tot">${tots}</div></div>
@@ -808,15 +830,17 @@ function scoreOf(x, q) {
   let worst = 0;
   for (const w of words) {
     let sc = -1;
-    if (/^\d+$/.test(w)) {
+    const lw = w.match(/^([a-e])-?(\d+)$/); /* "a12" or "b-12": that phone's bill 12 */
+    if (lw) { const m = String(x.no || '').match(/-([A-Z])(\d+)\//); if (m && m[1].toLowerCase() === lw[1] && parseInt(m[2], 10) === parseInt(lw[2], 10)) sc = 1; }
+    else if (/^\d+$/.test(w)) {
       if (billN && parseInt(billN, 10) === parseInt(w, 10)) sc = 1;
       else if (w.length >= 4 && ph.includes(w)) sc = 2;
       else if (w.length >= 3 && String(x.vehicle || '').replace(/\s/g, '').includes(w)) sc = 2;
-      else if (String(x.no || '').includes(w)) sc = 3;
+      else if (String(x.no || '').includes(w) || String(x.oldNo || '').includes(w)) sc = 3;
     } else {
       const wt = toTa(w);
       if (txt.some(h => h.startsWith(w) || h.startsWith(wt) || h.split(/\s+/).some(p => p.startsWith(w) || p.startsWith(wt)))) sc = 2;
-      else if (txt.some(h => h.includes(w) || h.includes(wt)) || String(x.no || '').toLowerCase().includes(w)) sc = 3;
+      else if (txt.some(h => h.includes(w) || h.includes(wt)) || String(x.no || '').toLowerCase().includes(w) || String(x.oldNo || '').toLowerCase().includes(w)) sc = 3;
     }
     if (sc < 0) return -1; worst = Math.max(worst, sc);
   }
@@ -1241,10 +1265,14 @@ function saveOp() {
   resolveCustomer(rec, { needTown: true }, cid => {
     if (cid === null) { d._saving = false; return; }
     rec.custId = cid || '';
-    DB.put('ops', rec);
-    draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no);
-    if (!old && waPhone(rec.phone) && DB.settings().waThanks !== 'off') setTimeout(() => openWa(thanksUrl(rec)), 400);
+    finishOp();
   });
+  async function finishOp() {
+    if (!old) await giveNumber('ops', rec, d.kind === 'parboil' ? 'PB' : 'EX');
+    DB.put('ops', rec);
+    draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no + (rec.tmpNo ? ' (தற்காலிக எண் — இணையம் வந்ததும் நிரந்தர எண் வரும்)' : ''));
+    if (!old && waPhone(rec.phone) && DB.settings().waThanks !== 'off') setTimeout(() => openWa(thanksUrl(rec)), 400);
+  }
 }
 
 function viewDoc() {
@@ -1408,7 +1436,7 @@ function saveSale() {
   const rec = Object.assign({}, old || {}, { id: old ? old.id : uid(), kind: 'sale', ws, traderId: ws ? tr.id : '', no: old ? old.no : nextNo('sales', 'INV', date), date, name: ws ? tr.name : (cart.nameTa || cart.name).trim(), nameEn: ws ? (tr.nameEn || '') : cart.name.trim(), phone: ws ? (tr.phone || '') : cart.phone.trim(), town: ws ? (tr.town || '') : '', gstPct: s.gstPct, payBy: cart.payBy || (old && old.payBy) || '', created: old ? old.created : Date.now(), payments: old ? (old.payments || []) : paid > 0 ? [{ amt: paid, date }] : [] }, t);
   if (!ws && cart.nameFix) learnTa(cart.name, cart.nameTa);
   const cc = cart; cc._saving = true;
-  const fin = cid => { if (cid === null) { cc._saving = false; return; } if (cid) rec.custId = cid; DB.put('sales', rec); cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast((old ? 'மாற்றப்பட்டது: ' : 'பில் போடப்பட்டது: ') + rec.no); };
+  const fin = async cid => { if (cid === null) { cc._saving = false; return; } if (cid) rec.custId = cid; if (!old) await giveNumber('sales', rec, 'INV'); DB.put('sales', rec); cart = null; view = { name: 'doc', t: 'sales', id: rec.id }; render(); toast((old ? 'மாற்றப்பட்டது: ' : 'பில் போடப்பட்டது: ') + rec.no + (rec.tmpNo ? ' (தற்காலிக எண் — இணையம் வந்ததும் நிரந்தர எண் வரும்)' : '')); };
   if (ws || !rec.name) fin(''); else { rec.custId = cart.custId || ''; resolveCustomer(rec, {}, fin); }
 }
 
@@ -1917,6 +1945,7 @@ async function syncNow() {
     const changed = mergeIn(r.tables);
     store.set('rm_link', Object.assign(link(), { last: r.now, ok: true, err: '', v: r.v || 1 }));
     if (changed && calmView()) render();
+    fixTempNumbers();
   } catch (e) { store.set('rm_link', Object.assign(link(), { ok: false, err: String(e.message || e) })); }
   syncing = false; setSyncDot();
 }
@@ -1947,14 +1976,14 @@ function devUsedElsewhere() { const me = devId(), used = new Set(); ['ops', 'sal
 function askDevCode(force) {
   if (devCode() && !force) return; const used = devUsedElsewhere(), cur = devCode();
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="card"><b>இந்த போனுக்கு ஒரு பில் எழுத்து</b><span class="muted">இரண்டு போனிலும் ஒரே நேரத்தில் பில் போட்டாலும் எண் ஒன்றாக வராமல் இருக்க, ஒவ்வொரு போனுக்கும் தனி எழுத்து. உதா: A என்றால் பில் எண் PB-A000001/26.</span>
+  m.innerHTML = `<div class="card"><b>இந்த போனுக்கு ஒரு பில் எழுத்து</b><span class="muted">பில் எண்கள் எல்லா போனுக்கும் ஒரே வரிசையில் Sheet-லிருந்து வரும். இணையம் இல்லாத அரிதான நேரத்தில் மட்டும் இந்த எழுத்துடன் தற்காலிக எண் வரும் (உதா: PB-TA0001/26).</span>
     ${DEV_OPTS.map(([c, l]) => `<button class="item" data-dc="${c}" ${used.has(c) && c !== cur ? 'disabled style="opacity:.45"' : ''}><span class="ki" style="font-weight:800;font-size:20px">${c}</span><span class="mid"><b>${l}</b><small>${used.has(c) && c !== cur ? 'வேறு போனில் பயன்பாட்டில் உள்ளது' : (c === cur ? 'இப்போது இது' : '')}</small></span></button>`).join('')}
     ${force ? '<button class="btn o" data-dc="">மூடு</button>' : ''}</div>`;
   m.onclick = e => { const b = e.target.closest('[data-dc]'); if (!b || b.disabled) return; const c = b.dataset.dc; m.remove(); if (!c) return; store.set('rm_devcode', c); toast('இந்த போனின் பில் எழுத்து: ' + c); if (view.name === 'more') render(); };
   document.body.appendChild(m);
 }
 const linkCardHTML = () => { const L = link(), q = store.get('rm_queue', []).length;
-  return `<div class="card"><b>இந்த போனின் பில் எழுத்து</b><div class="between"><span class="muted">புதிய பில் எண்: PB-${esc(devCode() || '?')}000001/26 போல வரும்</span><b class="num" style="font-size:22px">${esc(devCode() || '—')}</b></div><button class="btn sm o" data-act="devCode">எழுத்தை மாற்று</button></div>
+  return `<div class="card"><b>இந்த போனின் பில் எழுத்து</b><div class="between"><span class="muted">இணையம் இல்லாத நேரத்தில் போடும் பில்லுக்கு தற்காலிக எண் PB-T${esc(devCode() || '?')}0001/26 போல வரும்</span><b class="num" style="font-size:22px">${esc(devCode() || '—')}</b></div><button class="btn sm o" data-act="devCode">எழுத்தை மாற்று</button></div>
   <div class="card"><b>Online இணைப்பு (மில் Google Sheet)</b>
     ${L.key ? `<div class="sum"><div><span>நிலை</span><b style="color:${L.ok ? 'var(--g)' : 'var(--red)'}">${L.ok ? 'இணைந்துள்ளது' : 'இணைப்பு இல்லை'}</b></div><div><span>கடைசி sync</span><b>${L.last ? new Date(L.last).toLocaleString('ta-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div><div><span>அனுப்பக் காத்திருப்பவை</span><b>${q}</b></div>${L.err ? `<small class="red">${esc(L.err)}</small>` : ''}</div><button class="btn sm" data-act="syncNow">இப்போது sync செய்</button>`
       : '<span class="muted">இணைத்தால், இந்த phone-ல் போடும் பில், செலவு, வருகை எல்லாம் மில் Google Sheet-ல் சேமிக்கப்படும். மற்ற phone-களிலும் தெரியும்.</span>'}
