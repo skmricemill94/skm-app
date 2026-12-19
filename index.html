@@ -739,10 +739,32 @@ function greetHTML(d) { const s = DB.settings(), nm0 = String(d.name || '').trim
   const t = list[h % list.length].t, f = festOf(d.date), lead = nm && /^\{n\}/.test(t);
   const body = lead ? wishFill(t, '') : wishFill(t, nm);
   return (f ? `<span class="fest">${esc(f)}</span>` : '') + (lead ? `<span class="wname">${esc(nm)} அவர்களே,</span>` : '') + esc(body) ; }
+/* iPhone home-screen app cannot print directly: make the bill a picture, then the iPhone share sheet gives "Print" (and WhatsApp) */
+function loadH2C() { return window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'h2c.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+async function billImage(d) {
+  await loadH2C(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const wrap = document.createElement('div'); wrap.id = 'print'; wrap.style.cssText = 'display:block;position:fixed;left:-9999px;top:0;background:#fff;z-index:-1';
+  wrap.innerHTML = billHTML(d); document.body.appendChild(wrap);
+  const bl = wrap.querySelector('.bill'); if (bl) { bl.style.width = '148mm'; bl.style.maxWidth = 'none'; bl.style.minHeight = '210mm'; bl.style.borderRadius = '0'; bl.style.boxShadow = 'none'; }
+  await Promise.all([...wrap.querySelectorAll('img')].filter(im => /\.svg(\?|$)|^data:image\/svg/.test(im.getAttribute('src') || '')).map(im => new Promise(res => {
+    const x = new Image(); x.onload = () => { try { const w = (im.width || 120) * 4, h = (im.height || 120) * 4, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(x, 0, 0, w, h); im.src = c.toDataURL('image/png'); } catch (e) { } res(); }; x.onerror = res; x.src = im.src; })));
+  try { const el = wrap.querySelector('.bill') || wrap; const c = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+    return await new Promise(r => c.toBlob(r, 'image/png')); } finally { wrap.remove(); }
+}
+async function printIOS(d) {
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="card"><b>பில் தயாராகிறது…</b><span class="muted">ஒரு நொடி காத்திருங்கள்</span></div>`; document.body.appendChild(m);
+  let blob; try { blob = await billImage(d); } catch (e) { m.remove(); return toast('பில் படம் உருவாக்க முடியவில்லை'); }
+  if (!blob) { m.remove(); return toast('பில் படம் உருவாக்க முடியவில்லை'); }
+  const name = String(d.no || 'bill').replace(/[^\w-]+/g, '_') + '.png', file = new File([blob], name, { type: 'image/png' }), url = URL.createObjectURL(blob);
+  const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+  m.innerHTML = `<div class="card"><b>பில் தயார்</b><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px;max-height:46vh;object-fit:contain;background:#fff">
+    ${canShare ? `<button class="btn" data-pi="share">அச்சிடு / பகிர்</button><span class="muted">அடுத்த திரையில் "Print" அழுத்தினால் அச்சாகும். WhatsApp-க்கும் அனுப்பலாம்.</span>` : `<a class="btn" href="${url}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">படத்தைத் திற</a><span class="muted">படத்தைத் திறந்து, பகிர் (Share) → Print அழுத்துங்கள்.</span>`}
+    <button class="btn o" data-pi="close">மூடு</button></div>`;
+  m.onclick = async e => { const b = e.target.closest('[data-pi]'); if (e.target === m || (b && b.dataset.pi === 'close')) { m.remove(); URL.revokeObjectURL(url); return; }
+    if (b && b.dataset.pi === 'share') { try { await navigator.share({ files: [file], title: d.no || 'பில்' }); } catch (er) { if (er && er.name !== 'AbortError') toast('பகிர முடியவில்லை'); } } };
+}
 function printBill(d) {
-  if (isIOSApp()) { const st = DB.settings(), ss = {}; ['millName', 'place', 'address', 'phone', 'gstin', 'billBg', 'hdr', 'wishOff', 'wishOwn', 'festMsg', 'festFrom', 'festTo', 'mootaiKg', 'rate', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'gstOn'].forEach(k => { if (st[k] !== undefined) ss[k] = st[k]; });
-    const url = 'https://skmricemill94.github.io/#pb=' + b64u(JSON.stringify({ d, s: ss }));
-    const w = window.open(url, '_blank'); if (!w) location.href = url; toast('Safari-ல் பில் திறக்கும் — அங்கே "அச்சிடு" அழுத்துங்கள்'); return; }
+  if (isIOSApp()) return printIOS(d);
   $('#print').innerHTML = billHTML(d);
   try { window.print(); } catch (e) { toast('இந்த preview-ல் print வேலை செய்யாது. உண்மையான app-ல் வேலை செய்யும்.'); }
 }

@@ -1,6 +1,6 @@
 /* keeps the app opening without internet; always tries the newest version first */
-const CACHE = 'skm-app-v28';
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.svg', './header-bg.svg', './tamil.woff2', './logo-dark.svg']))); self.skipWaiting(); });
+const CACHE = 'skm-app-v29';
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.svg', './header-bg.svg', './tamil.woff2', './logo-dark.svg', './h2c.js']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
