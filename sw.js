@@ -1,5 +1,5 @@
 /* keeps the app opening without internet; tries the newest version first but never waits more than 3 seconds on a weak signal */
-const CACHE = 'skm-app-v33';
+const CACHE = 'skm-app-v35';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.svg', './header-bg.svg', './tamil.woff2', './logo-dark.svg', './h2c.js', './xlsx.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('skm-app-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
