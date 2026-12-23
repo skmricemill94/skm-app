@@ -219,6 +219,8 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-
  .b-doc{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;text-align:left;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}.b-sum{grid-template-columns:1fr}.b-t th,.b-t td{padding:6px 6px}}
 .cline{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .acctabs .chip{font-size:13.5px;padding:0 4px;min-height:42px;gap:4px;white-space:nowrap}.acctabs .chip svg{display:none}
+/* header: medium size — logo and mill name readable, still far smaller than before */
+header{padding:10px 14px!important;padding-top:calc(10px + env(safe-area-inset-top))!important}header .logo{width:48px!important;height:48px!important;border-radius:10px}header b#millName{font-size:15.5px!important;-webkit-line-clamp:2!important;line-height:1.3}header small#pageTitle{font-size:12px}
 </style>
 </head>
 <body>
@@ -296,7 +298,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '40';
+const APP_VER = '41';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
