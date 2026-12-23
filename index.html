@@ -193,11 +193,31 @@ b,span,small,label,.chip,.item,.btn,td,th,p,h1,h2,h3{overflow-wrap:anywhere}
 input,select,textarea{font-size:16px !important;max-width:100%}
 img,svg{max-width:100%}.bill{max-width:100%}
 .modal .card{max-height:85vh;overflow:auto}
+.hdues{display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.hd2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hdc{border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.hdc.in{background:#FDECEA}.hdc.out{background:#EAF3EC}.hdc small{font-size:12.5px;font-weight:700}.hdc.in small,.hdc.in b{color:#A3341F}.hdc.out small,.hdc.out b{color:#1E6B3A}
+.hdc b{font-size:19px;overflow-wrap:anywhere}.hdc span{font-size:12px;color:var(--mut,#5f6b64);line-height:1.35}
+.todayl{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}.todayl small{flex:none;white-space:nowrap}.todayl span{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
+.repcats{flex-wrap:wrap}
+header{padding:8px 12px 8px!important;gap:10px!important;padding-top:calc(8px + env(safe-area-inset-top))!important}header .logo{width:36px;height:36px;border-radius:8px}
+header b{font-size:13.5px!important;-webkit-line-clamp:1!important;line-height:1.25}header small#pageTitle{font-size:11.5px}
+header .dt{max-width:none!important;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px}
+#syncDot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.7);cursor:pointer;padding:0}
+#hdBack{display:none;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0}
+body.cb #hdBack{display:grid;place-items:center}body.cb header .logo{display:none}
+.syncbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#FFF3D6;border:1px solid #E0B85A;font-size:13.5px;color:#5C3A00;font-weight:600}.syncbar button{margin-left:auto;flex:none}
+.rtab th{white-space:normal;line-height:1.25;vertical-align:bottom}.rtab td:first-child{min-width:118px;word-break:normal;overflow-wrap:break-word}.rtab td.n{font-size:13.5px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}.mchips .chip{flex:1 1 auto}
+input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}label{min-width:0}.row>*{min-width:0}
+.sum div>span{min-width:0;overflow-wrap:break-word}.row .btn{white-space:normal;line-height:1.2;padding:0 12px;text-align:center}.row .btn.sm{min-width:0}
+#app{overflow-x:hidden}.gbox .between>span{min-width:0}
+.rbt{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:4px}.rbt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rbt3>div{background:var(--gbg);border-radius:10px;padding:6px 8px;min-width:0}.rbt3 small{word-break:keep-all;display:block;font-size:11.5px;color:var(--mut);line-height:1.25}.rbt3 b{font-size:15px;overflow-wrap:anywhere}
+#hdDate{white-space:nowrap;line-height:1.3}header .dt{flex:none!important}#syncDot{width:14px;height:14px;margin-top:3px}
 </style>
 </head>
 <body>
 <div id="splash"><img src="logo.svg" alt="SKM"><div class="sp-bar"><i></i></div></div>
-<header><img class="logo" src="logo.svg" alt="SKM"><div><b id="millName">ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை</b><small id="pageTitle">முகப்பு</small></div><div class="dt"><span id="hdDate"></span><br><small id="syncDot" style="font-size:11px"></small><br><button id="roleBtn" type="button" aria-label="பூட்டு"></button></div></header>
+<header><button id="hdBack" type="button" aria-label="பின் செல்">‹</button><img class="logo" src="logo.svg" alt="SKM"><div><b id="millName">ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை</b><small id="pageTitle">முகப்பு</small></div><div class="dt"><span id="hdDate"></span><span id="syncDot" role="button" aria-label="இணைப்பு நிலை"></span><button id="roleBtn" type="button" aria-label="பூட்டு"></button></div></header>
 <main id="app"></main>
 <nav id="nav">
 <a href="#home" data-t="home" data-ic="home">முகப்பு</a><a href="#ops" data-t="ops" data-ic="paddy">அவியல்</a><a href="#sales" data-t="sales" data-ic="cart">விற்பனை</a><a href="#acc" data-t="acc" data-ic="wallet">கணக்கு</a><a href="#more" data-t="more" data-ic="grid">மேலும்</a>
@@ -251,16 +271,24 @@ function storeInit() {
 }
 async function storeUsage() { try { if (storeMode === 'ls') { let n = 0; for (const k in memStr) n += (memStr[k] || '').length + k.length; return { used: n * 2, quota: 10 * 1024 * 1024, mode: 'ls' }; }
   const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0, mode: 'idb' }; } catch (e) { return null; } }
-const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'plough', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
+const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, expOut: 35.5, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'plough', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
 const DEFAULT_PRODUCTS = [['NLR 25', 1150], ['RNR 25', 1450], ['DLX 25', 3000], ['KNM 50', 2000], ['BROKEN RICE 50', 1200], ['BROKEN RICE RNR', 1100], ['Black rice & Kurunai', 970], ['HUSK', 750], ['Husk 50 customer', 400], ['NLR 1 kg', 46], ['RNR RICE (கிலோ)', 58], ['DLX (கிலோ)', 54], ['BROKEN RICE (கிலோ)', 22], ['HUSK 1KG', 15]];
 /* ---------- online link: every change is queued and sent to the mill Google Sheet ---------- */
 const LINK_URL = 'https://script.google.com/macros/s/AKfycbypF0sljWi5i2pB-9Agy0YuIso1Ii8B75w5o-2-dyFnG5zxp4DGwAB0HowW_SHugM8w/exec';
 const NEW_TABLES = ['loads', 'purch', 'batches', 'packs', 'stockadj'];
 const SYNC_TABLES = ['ops', 'sales', 'customers', 'products', 'drivers', 'traders', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].concat(NEW_TABLES);
 const link = () => store.get('rm_link', { key: '', last: 0, ok: false });
-const queue = op => { const q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); q.push(op); store.set('rm_queue', q); syncSoon(); };
+/* a newer copy of the same record replaces the one still waiting, so the queue never fills up with old copies */
+/* settings travel with a time for each field, so an old copy on another phone can never bring back a value that was changed here */
+const pushSettings = () => queue({ t: 'meta', rec: { id: 'settings', data: store.get('rm_settings', {}), fu: store.get('rm_settings_fu', {}), _u: Date.now() } });
+function mergeSettings(m) { if (!m || !m.data) return false; const loc = store.get('rm_settings', {}), lfu = store.get('rm_settings_fu', {}), lu = store.get('rm_settings_u', 0); let changed = false, mineNewer = false;
+  new Set(Object.keys(m.data).concat(Object.keys(loc))).forEach(k => { const tIn = m.fu ? num(m.fu[k]) : num(m._u), tLoc = num(lfu[k]) || (k in loc ? lu : 0); if (!(k in m.data)) { if (k in loc) mineNewer = true; return; } if (tIn > tLoc) { if (JSON.stringify(loc[k]) !== JSON.stringify(m.data[k])) changed = true; loc[k] = m.data[k]; lfu[k] = tIn; } else if (tLoc > tIn && JSON.stringify(loc[k]) !== JSON.stringify(m.data[k])) mineNewer = true; });
+  store.set('rm_settings', loc); store.set('rm_settings_fu', lfu); store.set('rm_settings_u', Math.max(lu, num(m._u))); if (mineNewer) setTimeout(pushSettings, 50); return changed; }
+const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + op.rec.id : '';
+const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
+const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '35';
+const APP_VER = '38';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -290,7 +318,7 @@ const DB = {
   del(t, id) { const x = DB.raw(t).find(r => r.id === id); if (x) DB.put(t, Object.assign({}, x, { _del: true })); },
   get(t, id) { return DB.all(t).find(x => x.id === id); },
   settings() { const st = store.get('rm_settings', {}); if (st.defects === 'ஈரப்பதம் அதிகம், கருக்காய், மணல், கரம்பை') delete st.defects; return Object.assign({}, DEFAULT_SETTINGS, st); },
-  saveSettings(s) { store.set('rm_settings', s); store.set('rm_settings_u', Date.now()); queue({ t: 'meta', rec: { id: 'settings', data: s, _u: Date.now() } }); }
+  saveSettings(s) { const prev = store.get('rm_settings', {}), fu = store.get('rm_settings_fu', {}), now = Date.now(); new Set(Object.keys(prev).concat(Object.keys(s))).forEach(k => { if (JSON.stringify(prev[k]) !== JSON.stringify(s[k])) fu[k] = now; }); store.set('rm_settings', s); store.set('rm_settings_fu', fu); store.set('rm_settings_u', now); pushSettings(); }
 };
 if (!store.get('rm_seeded', false)) { store.set('rm_products', DEFAULT_PRODUCTS.map((p, i) => ({ id: 'p' + i, name: p[0], price: p[1], active: true }))); store.set('rm_seeded', true); }
 
@@ -351,8 +379,11 @@ const app = $('#app');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
 const r2 = n => Math.round(n * 100) / 100;
-const money = n => (n < 0 ? '− ₹' : '₹') + Math.abs(r2(n)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const kg = n => r2(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/* money is shown in whole rupees (0.50 and above goes up) */
+const rup = n => Math.round(num(n) + 1e-9);
+const urate = n => { const v = r2(num(n)); return (v < 0 ? '− ₹' : '₹') + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+const money = n => { const v = rup(n); return (v < 0 ? '− ₹' : '₹') + Math.abs(v).toLocaleString('en-IN'); };
+const kg = n => r2(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ymd = t => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 const today = () => ymd(new Date());
@@ -379,7 +410,9 @@ const ask = (msg, okText, onOk) => {
 /* ---------- PIN login, roles, change log ---------- */
 /* who is using this phone right now: 'owner' | 'manager' (PIN login; before PINs are set, the phone's own setting) */
 let session = null;
-const curRole = () => session ? session.role : (store.get('rm_devrole', 'owner') === 'manager' ? 'manager' : 'owner');
+/* without PINs everyone has full access; the phone's owner only decides which cash box its money goes to */
+const curRole = () => session ? session.role : (pinsSet() && store.get('rm_devrole', 'owner') === 'manager' ? 'manager' : 'owner');
+const phoneOf = () => session ? session.role : (store.get('rm_phoneOf', '') || store.get('rm_devrole', 'owner'));
 const isOwner = () => curRole() === 'owner';
 const pinsSet = () => { const p = (DB.settings().pins) || {}; return !!(p.owner && p.manager); };
 async function pinHash(role, pin) { const d = new TextEncoder().encode('skm-ricemill:' + role + ':' + pin); try { const h = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { let x = 0; for (const c of d) x = (x * 31 + c) >>> 0; return 'x' + x; } }
@@ -404,7 +437,9 @@ function can(what, quiet) { if (isOwner() || !OWNER_ONLY[what]) return true; if 
 /* change log: each phone writes its own monthly bucket; the owner sees all */
 function audit(action, text, ref, alert) { try { const e = { id: uid(), at: Date.now(), who: curRole(), dev: devCode() || '', action, text, ref: ref || '', alert: alert ? 1 : 0 };
   const L = store.get('rm_audit', []); L.unshift(e); if (L.length > 3000) L.length = 3000; store.set('rm_audit', L);
-  const mk = new Date().toISOString().slice(0, 7), bid = 'audit_' + devId() + '_' + mk; if (link().key) queue({ t: 'meta', rec: { id: bid, data: L.filter(x => new Date(x.at).toISOString().slice(0, 7) === mk), _u: Date.now() } }); } catch (x) { } }
+  clearTimeout(auditT); auditT = setTimeout(pushAudit, 45000); } catch (x) { } }
+let auditT = 0;
+function pushAudit() { try { if (!link().key) return; const mk = new Date().toISOString().slice(0, 7), bid = 'audit_' + devId() + '_' + mk; let data = store.get('rm_audit', []).filter(x => new Date(x.at).toISOString().slice(0, 7) === mk).slice(0, 400); while (data.length > 20 && JSON.stringify(data).length > 38000) data = data.slice(0, Math.floor(data.length * 0.8)); queue({ t: 'meta', rec: { id: bid, data, _u: Date.now() } }); } catch (x) { } }
 function auditAll() { const m = new Map(); store.get('rm_audit', []).forEach(e => m.set(e.id, e)); Object.values(store.get('rm_auditR', {})).forEach(l => (l || []).forEach(e => { if (!m.has(e.id)) m.set(e.id, e); })); return [...m.values()].sort((a, b) => b.at - a.at); }
 const auditAck = () => store.get('rm_auditAck', {});
 function ackAudit(ids) { const a = Object.assign({}, auditAck()); ids.forEach(i => a[i] = 1); store.set('rm_auditAck', a); if (link().key) queue({ t: 'meta', rec: { id: 'auditack', data: a, _u: Date.now() } }); }
@@ -429,12 +464,15 @@ async function savePins() { const g = id => ($(id) || {}).value || '', o = g('#p
   const st = DB.settings(); st.pins = P; DB.saveSettings(st); session = { role: 'owner', at: Date.now() }; audit('pin', 'PIN மாற்றம்', '', 0); updRole(); render(); toast('PIN சேமிக்கப்பட்டது'); }
 /* asks for a short reason (manager editing old bills etc.) */
 function askText(msg, ph, cb) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="card"><b style="white-space:pre-line">${esc(msg)}</b><input id="askTxt" placeholder="${esc(ph || '')}"><div class="row"><button class="btn o" data-x="no">வேண்டாம்</button><button class="btn" data-x="ok">சரி</button></div></div>`;
-  m.onclick = e => { const x = e.target.dataset.x; if (x === 'ok') { const v = m.querySelector('#askTxt').value.trim(); if (!v) { m.querySelector('#askTxt').focus(); return; } m.remove(); cb(v); } else if (x === 'no' || e.target === m) m.remove(); }; document.body.appendChild(m); setTimeout(() => { const i = m.querySelector('#askTxt'); if (i) i.focus(); }, 50); }
+  m.onclick = e => { const x = e.target.dataset.x; if (x === 'ok') { const v = m.querySelector('#askTxt').value.trim(); if (!v) { m.querySelector('#askTxt').focus(); return; } m.remove(); cb(v); } else if (x === 'no') m.remove(); }; document.body.appendChild(m); setTimeout(() => { const i = m.querySelector('#askTxt'); if (i) i.focus(); }, 50); }
 /* money boxes: cash with the manager, cash with the owner, and the bank (all UPI / bank money) */
 const BOXES = [['mgr', 'மேலாளர் கையில்'], ['own', 'உரிமையாளர் கையில்'], ['bank', 'வங்கி']];
 const boxName = b => (BOXES.find(x => x[0] === b) || ['', b])[1];
 const isBankMode = m => m === 'UPI' || m === 'வங்கி';
-const boxFor = mode => isBankMode(mode) ? 'bank' : (curRole() === 'manager' ? 'mgr' : 'own');
+const boxFor = mode => isBankMode(mode) ? 'bank' : (phoneOf() === 'manager' ? 'mgr' : 'own');
+/* money cannot leave a box that does not hold it */
+function boxOk(mode, amt, back) { const b = boxFor(mode), have = r2((boxBals(today())[b] || 0) + num(back)); if (num(amt) <= have + 0.5) return true;
+  blockBox(`${boxName(b)} இப்போது ${money(Math.max(0, have))} தான் உள்ளது.\n${money(amt)} கொடுக்க முடியாது.\n\n${b === 'mgr' ? 'உரிமையாளரிடம் பணம் வாங்கியதை "வரவு" ஆகப் போடுங்கள், அல்லது உரிமையாளர் போனில் இருந்து பதியுங்கள்.' : b === 'bank' ? 'வங்கி ஆரம்ப இருப்பைச் சரிபாருங்கள் (கணக்கு → பணம் எங்கே இருக்கிறது).' : 'உங்கள் சொந்தப் பணம் என்றால் முதலில் வரவு → "முதலீடு (உரிமையாளர் கொண்டு வந்தது)" போடுங்கள், அல்லது ஆரம்ப இருப்பைச் சரிபாருங்கள்.'}`, 'பெட்டியில் பணம் போதாது'); return false; }
 const boxOf = p => p.box || (isBankMode(p.mode) ? 'bank' : 'own');
 /* ---------- English → Tamil (phonetic) ---------- */
 const SEED = { raj: 'ராஜ்', periya: 'பெரிய', chinna: 'சின்ன', elango: 'இளங்கோ', ilango: 'இளங்கோ', ramanathan: 'ராமநாதன்', rajesh: 'ராஜேஷ்', kannan: 'கண்ணன்', ramesh: 'ரமேஷ்', suresh: 'சுரேஷ்', ganesh: 'கணேஷ்', ganesan: 'கணேசன்', mahesh: 'மகேஷ்', dinesh: 'தினேஷ்', kumar: 'குமார்', raja: 'ராஜா', rajan: 'ராஜன்', ramu: 'ராமு', raman: 'ராமன்', ravi: 'ரவி', gopal: 'கோபால்', gopi: 'கோபி', bala: 'பாலா', balu: 'பாலு', murugan: 'முருகன்', muthu: 'முத்து', velu: 'வேலு', selvam: 'செல்வம்', selvi: 'செல்வி', senthil: 'செந்தில்', siva: 'சிவா', sivakumar: 'சிவக்குமார்', saravanan: 'சரவணன்', karthik: 'கார்த்திக்', krishnan: 'கிருஷ்ணன்', pandi: 'பாண்டி', pandian: 'பாண்டியன்', panju: 'பஞ்சு', meenakshi: 'மீனாட்சி', lakshmi: 'லட்சுமி', nagalingam: 'நாகலிங்கம்', nagarathinam: 'நாகரத்தினம்', rajkumar: 'ராஜ்குமார்', arumugam: 'ஆறுமுகம்', subramani: 'சுப்பிரமணி', mani: 'மணி', kandasamy: 'கந்தசாமி', ramasamy: 'ராமசாமி', chinnasamy: 'சின்னசாமி', periyasamy: 'பெரியசாமி', karuppaiah: 'கருப்பையா', palani: 'பழனி', palanisamy: 'பழனிசாமி', annamalai: 'அண்ணாமலை', vaniyakkudi: 'வாணியக்குடி', vaniyakudi: 'வாணியக்குடி', sembulangudi: 'செம்புலங்குடி', poolangudi: 'பூலாங்குடி', vandal: 'வண்டல்', vamdal: 'வண்டல்', muthur: 'முத்தூர்', venkulam: 'வெங்குளம்', sivagangai: 'சிவகங்கை', ilayangudi: 'இளையான்குடி', sathanur: 'சாத்தனூர்', paramakudi: 'பரமக்குடி', madurai: 'மதுரை' };
@@ -534,7 +572,7 @@ function calcOp(d, s) {
   const totalKg = rows.reduce((a, r) => a + num(r.kg), 0);
   const bags = rows.reduce((a, r) => a + num(r.bags), 0);
   const moo = Math.floor(totalKg / s.mootaiKg), rem = totalKg - moo * s.mootaiKg, mf = totalKg / s.mootaiKg;
-  const charge = type === 'parboil' ? r2(mf * s.rate) : 0;
+  const charge = type === 'parboil' ? rup(mf * s.rate) : 0;
   /* paddy quality: 'ok' = standard rice per moottai; 'bad' = lowest kg entered against the ticked defects */
   const defKeys = d.quality === 'bad' ? Object.keys(d.defects || {}).filter(k => d.defects[k].on) : [];
   const defList = defKeys.map(k => (d.defects[k].label || (k.startsWith('c:') ? '' : k)).trim()).filter(Boolean);
@@ -544,7 +582,10 @@ function calcOp(d, s) {
   let rice = mf * ricePer, kur = mf * kurPer;
   const noKur = type === 'parboil' && !!d.noKur;
   if (noKur) { rice += kur / (s.kurunaiRatio || 2.5); kur = 0; }
-  return { totalKg: r2(totalKg), bags, moo, rem: r2(rem), charge, ricePer, quality: d.quality || 'ok', defList, defKeys, kurPer, noKur, kurRatio: s.kurunaiRatio, rice: r2(rice), kurunai: r2(kur) };
+  /* customer wants another rice type: paddy value (moottai × paddy price) ÷ that rice's price per kg */
+  const cv = d.conv && d.conv.on && d.conv.type && d.conv.type !== d.paddy && num(d.conv.pp) > 0 && num(d.conv.rp) > 0 ? { on: 1, type: d.conv.type, pp: num(d.conv.pp), rp: num(d.conv.rp) } : null;
+  if (cv) rice = mf * cv.pp / cv.rp;
+  return { totalKg: r2(totalKg), bags, moo, rem: r2(rem), charge, ricePer, quality: d.quality || 'ok', defList, defKeys, kurPer, noKur, kurRatio: s.kurunaiRatio, rice: r2(rice), kurunai: r2(kur), conv: cv };
 }
 const paidOf = d => (d.payments || []).reduce((a, p) => a + num(p.amt), 0);
 /* rice + kurunai to hand back, delivered part by part */
@@ -553,7 +594,7 @@ const riceTotalOf = d => num(d.rice);
 const riceGiven = d => givenOf(d, 'rice');
 const riceBal = d => d.cancelled ? 0 : Math.max(0, r2(num(d.rice) - givenOf(d, 'rice')));
 const kurBal = d => d.cancelled ? 0 : Math.max(0, r2(num(d.kurunai) - givenOf(d, 'kur')));
-const balOf = d => d.ws || d.cancelled ? 0 : Math.max(0, r2((d.kind === 'sale' ? d.total : d.charge) - paidOf(d)));
+const balOf = d => { if (d.ws || d.cancelled) return 0; const b = r2((d.kind === 'sale' ? d.total : d.charge) - paidOf(d)); return b < 0.5 ? 0 : b; };
 /* every phone has its own letter (A, B, C…) so two phones billing at the same time never get the same number */
 const devCode = () => store.get('rm_devcode', '');
 const devId = () => { let d = store.get('rm_devid', ''); if (!d) { d = uid(); store.set('rm_devid', d); } return d; };
@@ -577,6 +618,8 @@ async function giveNumber(t, rec, prefix, pre) {
   if (no) { rec.no = no; delete rec.tmpNo; } else { rec.no = tempNo(t, prefix, rec.date); rec.tmpNo = 1; toast('இணையம் இல்லை: தற்காலிக எண் ' + rec.no + '. இணையம் வந்ததும் நிரந்தர எண் கிடைக்கும்'); }
 }
 let fixingNos = false;
+/* bills marked done while rice or kurunai was still owed go back to active (once each), with a note in the change log */
+function reopenOwed() { try { DB.all('ops').filter(o => !o.cancelled && !o.old && o.status === 'completed' && (riceBal(o) > 0.5 || kurBal(o) > 0.5) && !o.reopened).forEach(o => { const x = Object.assign({}, o, { status: 'active', reopened: today() }); delete x.doneDate; DB.put('ops', x); audit('reopen', o.no + ' · அரிசி/குருணை பாக்கி இருந்ததால் மீண்டும் செயலில் (அரிசி ' + kg(riceBal(o)) + ' கி, குருணை ' + kg(kurBal(o)) + ' கி)', o.id, 1); }); } catch (e) { } }
 async function fixTempNumbers() {
   if (fixingNos) return; const L = link(); if (!L.key || (L.v || 1) < 3 || !navigator.onLine) return; fixingNos = true;
   try { for (const t of ['ops', 'sales']) for (const r of DB.all(t).filter(x => x.tmpNo && x.dev === devId())) {
@@ -818,7 +861,7 @@ function billHTML(d) {
 function waText(d) {
   const s = DB.settings();
   const lines = [s.millName, (d.kind === 'sale' ? 'விற்பனை பில் ' : d.kind === 'parboil' ? 'அவியல் பில் ' : 'மாற்று பில் ') + d.no, 'தேதி: ' + dmy(d.date), 'பெயர்: ' + (d.name || '')];
-  if (d.kind === 'sale') { d.items.forEach(it => lines.push(it.name + ' · ' + fq(it.qty) + ' ' + (it.unit || '') + ' × ' + money(it.price) + ' = ' + money(it.price * it.qty))); if (d.discount) lines.push('தள்ளுபடி: − ' + money(d.discount)); lines.push('மொத்தம்: ' + money(d.total)); if (d.ws) lines.push('இப்போது கொடுத்தது: ' + money(paidOf(d)), 'மொத்த நிலுவை: ' + money(traderBal(d.traderId))); }
+  if (d.kind === 'sale') { d.items.forEach(it => lines.push(it.name + ' · ' + fq(it.qty) + ' ' + (it.unit || '') + ' × ' + urate(it.price) + ' = ' + money(it.price * it.qty))); if (d.discount) lines.push('தள்ளுபடி: − ' + money(d.discount)); lines.push('மொத்தம்: ' + money(d.total)); if (d.ws) lines.push('இப்போது கொடுத்தது: ' + money(paidOf(d)), 'மொத்த நிலுவை: ' + money(traderBal(d.traderId))); }
   else { lines.push('எடை: ' + kg(d.totalKg) + ' கி (' + d.moo + ' மூ + ' + kg(d.rem) + ' கி)'); if (d.kind === 'parboil') lines.push('கட்டணம்: ' + money(d.charge)); }
   if (d.kind !== 'exchange' && !d.ws) lines.push('பெற்றது: ' + money(paidOf(d)), 'நிலுவை: ' + money(balOf(d)));
   if (d.kind !== 'sale') { lines.push('அரிசி: ' + kg(d.rice) + ' கி · கொடுத்தது ' + kg(riceGiven(d)) + ' · மீதம் ' + kg(riceBal(d)) + ' கி'); if (num(d.kurunai) > 0) lines.push('குருணை: ' + kg(d.kurunai) + ' கி · கொடுத்தது ' + kg(givenOf(d, 'kur')) + ' · மீதம் ' + kg(kurBal(d)) + ' கி'); }
@@ -1009,22 +1052,8 @@ function viewHome() {
    <button class="tile ex" data-go="newExchange"><span class="ic">${icon('swap', 26)}</span>புதிய மாற்று</button>
    <button class="tile sl" data-go="newSale"><span class="ic">${icon('cart', 26)}</span>விற்பனை பில்</button></div>
   ${stockStripHTML(true)}
-  ${dueListHTML()}
-  <h2>இன்று</h2>
-  <div class="grid2">
-   ${stat('இன்று போட்ட பில்கள்', billsToday, '', '')}
-   ${stat('இன்று டெலிவரி', dl.length, 'முறை கொடுத்தது', '')}
-   ${stat('வெளியே போன அரிசி', kg(riceOut) + ' கி', '', '')}
-   ${stat('வெளியே போன குருணை', kg(kurOut) + ' கி', '', '')}
-   ${stat('உள்ளே வந்த நெல்', r2(inMoo).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' மூட்டை', kg(inKg) + ' கி', '')}
-   ${stat('இன்றைய செலவு', money(cashTotals(x => x === t).exp), '', '')}</div>
-  <h2>மொத்தம்</h2>
-  <div class="grid2">
-   ${stat('மொத்த பில்கள்', all.length, 'அவியல் / மாற்று ' + ops.length + ' · விற்பனை ' + sales.length, '')}
-   ${stat('செயலில் உள்ளவை', active, 'அரிசி மீதம் ' + kg(riceLeft) + ' கி', 'active')}
-   ${stat('மொத்த நிலுவை', money(due), '', '', 'red')}</div>
-  ${(() => { const b = DB.all('batches'); if (!b.length && !DB.all('loads').length) return ''; const op = Object.values(ownPaddy()).reduce((a, v) => a + Math.max(0, v), 0), wt = b.filter(x => !x.mill), mt = b.filter(x => x.mill && x.mill.date === t);
-    return `<h2>ஆலை</h2><div class="grid2">${stat('நெல் இருப்பு', fmtM((op + Object.values(custPaddy()).reduce((a, v) => a + Math.max(0, v), 0)) / mkg()) + ' மூட்டை', 'வாடிக்கையாளர் + சொந்தம்', '')}${stat('அரைக்கக் காத்திருப்பவை', wt.length + ' பேட்ச்', fmtM(wt.reduce((a, x) => a + num(x.kg), 0) / mkg()) + ' மூட்டை', '')}${stat('இன்று அரைத்த அரிசி', kg(mt.reduce((a, x) => a + num(x.mill.rice), 0)) + ' கி', mt.length + ' பேட்ச்', '')}${stat('இன்று அவியல் பேட்ச்', b.filter(x => x.date === t).length, fmtM(b.filter(x => x.date === t).reduce((a, x) => a + num(x.kg), 0) / mkg()) + ' மூட்டை', '')}</div>`; })()}`;
+  ${homeDuesHTML(due, riceLeft)}
+  <button class="card todayl" data-today=""><span>${icon('chart', 20)} இன்று: <b>${billsToday}</b> பில் · நெல் <b>${fmtM(inMoo)}</b> மூ · அரிசி <b>${kg(riceOut)}</b> கி வெளியே</span><small class="muted">முழு விவரம் ›</small></button>`;
 }
 let homeQ = '';
 function itemHTML(d) {
@@ -1061,7 +1090,7 @@ const purMoo = p => num(p.kg) / purMsz(p);
 const looseKg = r => (r.loose || []).reduce((a, v) => a + num(v), 0);
 const rowKg = r => num(r.moo) * (num(r.msz) || MSIZES[0]) + looseKg(r);
 const rowAmt = r => r2(rowKg(r) / (num(r.msz) || MSIZES[0]) * num(r.rate));
-const rowCalc = r => rowKg(r) ? `மொத்தம் ${kg(rowKg(r))} கி = ${fmtM(rowKg(r) / (num(r.msz) || MSIZES[0]))} மூ (${num(r.msz) || MSIZES[0]} கி) × ${money(r.rate)} = <b>${money(rowAmt(r))}</b>` : '';
+const rowCalc = r => rowKg(r) ? `மொத்தம் ${kg(rowKg(r))} கி = ${fmtM(rowKg(r) / (num(r.msz) || MSIZES[0]))} மூ (${num(r.msz) || MSIZES[0]} கி) × ${urate(r.rate)} = <b>${money(rowAmt(r))}</b>` : '';
 /* paddy type picker for the mill forms: main types first, then the others, then "new type" */
 function paddySelect(attr, val, newVal) { const T = ptypes(), mains = T.filter(t => t.main), oth = T.filter(t => !t.main), isNew = val === '__new' || (val && !T.some(t => t.name === val));
   const o = t => `<option ${val === t.name ? 'selected' : ''}>${esc(t.name)}</option>`;
@@ -1077,9 +1106,11 @@ function loadCalc(L) { const rows = DB.all('purch').filter(p => p.loadId === L.i
 /* average landed cost per moottai of own paddy, by paddy type */
 function avgCost(paddy) { let m = 0, c = 0; DB.all('loads').forEach(L => { const k = loadCalc(L); k.rows.filter(p => p.paddy === paddy).forEach(p => { const pm = num(p.kg) / mkg(); m += pm; c += pm * k.per; }); }); return m ? c / m : 0; }
 /* customers' paddy still lying in the godown = paddy on parboil/exchange bills − "customer paddy" batches put to parboil */
+/* paddy sold on sale bills: kg by paddy type, own (bought) or customers' */
+function paddySold(src, skipId) { const o = {}; DB.all('sales').forEach(x => { if (x.cancelled || x.id === skipId) return; (x.items || []).forEach(i => { if (i.cat !== 'paddy') return; if ((i.src || 'own') !== src) return; const t = i.ptype || String(i.name || '').replace(/^நெல் · /, ''); o[t] = (o[t] || 0) + num(i.qty) * (num(i.mkg) || mkg()); }); }); return o; }
 function custPaddy() { const o = {}; DB.all('ops').forEach(x => { if (x.cancelled || x.old) return; o[x.paddy] = (o[x.paddy] || 0) + (x.rows || []).reduce((a, r) => a + num(r.kg), 0); });
-  DB.all('batches').filter(b => b.owner === 'party').forEach(b => { o[b.paddy] = (o[b.paddy] || 0) - num(b.kg); }); return o; }
-function ownPaddy() { const o = {}; DB.all('purch').forEach(p => { o[p.paddy] = (o[p.paddy] || 0) + num(p.kg); }); DB.all('stockadj').filter(a => a.item === 'paddy').forEach(a => { o[a.variety] = (o[a.variety] || 0) + num(a.kg); }); DB.all('batches').filter(b => b.owner === 'own').forEach(b => { o[b.paddy] = (o[b.paddy] || 0) - num(b.kg); }); return o; }
+  DB.all('batches').filter(b => b.owner === 'party').forEach(b => { o[b.paddy] = (o[b.paddy] || 0) - num(b.kg); }); Object.entries(paddySold('cust')).forEach(([k, v]) => { o[k] = (o[k] || 0) - v; }); return o; }
+function ownPaddy() { const o = {}; DB.all('purch').forEach(p => { o[p.paddy] = (o[p.paddy] || 0) + num(p.kg); }); DB.all('stockadj').filter(a => a.item === 'paddy').forEach(a => { o[a.variety] = (o[a.variety] || 0) + num(a.kg); }); DB.all('batches').filter(b => b.owner === 'own').forEach(b => { o[b.paddy] = (o[b.paddy] || 0) - num(b.kg); }); Object.entries(paddySold('own')).forEach(([k, v]) => { o[k] = (o[k] || 0) - v; }); return o; }
 
 /* products → which stock item they take from, and how many kg one unit is */
 function prodStock(p) { if (!p) return null; const item = p.stockItem || ({ rice: 'rice', kur: 'kur', bran: 'bran', karu: 'karu', black: 'black' })[p.cat]; if (!item) return null;
@@ -1102,6 +1133,7 @@ function saleNeeds(items) { const prods = DB.all('products'), o = {}; (items || 
 function ownRiceLedger() { const L = [];
   DB.all('batches').forEach(b => { if (b.owner === 'own' && b.mill && num(b.mill.rice)) L.push({ date: b.mill.date, kg: num(b.mill.rice), what: 'சொந்த அரவை · ' + b.no + ' · ' + b.paddy }); });
   DB.all('stockadj').forEach(a => { if (a.item === 'rice' && a.own && num(a.kg)) L.push({ date: a.date, kg: num(a.kg), what: (num(a.kg) > 0 ? 'ஆரம்ப / சேர்த்த சொந்த அரிசி' : 'சொந்த அரிசி சரிசெய்தது') + (a.variety ? ' · ' + a.variety : '') }); });
+  DB.all('sales').forEach(x => { if (x.cancelled) return; (x.items || []).forEach(i => { if (i.cat === 'paddy' && i.src === 'cust') { const per = num(i.riceKg) || num(DB.settings().riceKg) || 31; L.push({ date: x.date, kg: -r2(num(i.qty) * per), what: 'வாடிக்கையாளர் நெல் விற்றது · ' + x.no + ' · ' + fmtM(num(i.qty)) + ' மூ × ' + per + ' கி', id: x.id }); } }); });
   DB.all('sales').forEach(x => { if (x.cancelled) return; const r = Object.entries(saleNeeds(x.items)).filter(([k]) => k.startsWith('rice')).reduce((a, [, v]) => a + v, 0); if (r) L.push({ date: x.date, kg: -r, what: 'விற்பனை · ' + x.no + (x.name ? ' · ' + x.name : ''), id: x.id }); });
   L.sort((a, b) => String(a.date).localeCompare(String(b.date)) || (b.kg > 0) - (a.kg > 0)); let bal = 0; L.forEach(e => { bal = r2(bal + e.kg); e.bal = bal; }); return L; }
 const ownRiceBal = () => { const L = ownRiceLedger(); return L.length ? L[L.length - 1].bal : 0; };
@@ -1144,7 +1176,7 @@ function loadDetailHTML() { const L = DB.get('loads', millOpen); if (!L) { millO
    <section class="hero"><div><div class="lbl">${esc(L.no)} · ${dmy(L.date)}</div><div class="big">${fmtM(k.moo)} மூட்டை</div></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>நெல் தொகை</span><b>${money(k.amt)}</b></div><div><span>வண்டி + கூலி</span><b>${money(k.extra)}</b></div><div><span>மூட்டைக்கு அடக்கம்</span><b>${money(k.per)}</b></div></div></section>
    <div class="card"><div class="between"><span>வண்டி</span><b>${esc(L.vehicle || '-')}${L.driver ? ' · ' + esc(L.driver) : ''}</b></div><div class="between"><span>போக்குவரத்து</span><b>${money(L.transport)}</b></div><div class="between"><span>ஏற்று-இறக்கு கூலி</span><b>${money(L.labour)}</b></div><div class="between"><span>இதர செலவு</span><b>${money(L.other)}</b></div>${L.note ? `<small class="muted">${esc(L.note)}</small>` : ''}</div>
    ${k.rows.map(p => { const bal = purBal(p), late = p.payBy && p.payBy <= today() && bal > 0; return `<div class="card"><div class="between"><b>${esc(p.name)}${p.town ? ' · ' + esc(p.town) : ''}</b>${p.phone ? `<a href="tel:${esc(p.phone)}" class="chip" style="text-decoration:none">அழை</a>` : ''}</div>
-     <small class="muted">${esc(p.no)} · ${esc(p.paddy)} · ${num(p.moo) ? fmtM(p.moo) + ' மூ (' + purMsz(p) + ' கி)' + ((p.loose || []).length ? ' + உதிரி ' + p.loose.map(v => kg(v)).join(', ') + ' கி' : '') + ' · ' : num(p.bags) ? p.bags + ' சாக்கு · ' : ''}${kg(p.kg)} கி = ${fmtM(purMoo(p))} மூ × ${money(p.rate)}</small>
+     <small class="muted">${esc(p.no)} · ${esc(p.paddy)} · ${num(p.moo) ? fmtM(p.moo) + ' மூ (' + purMsz(p) + ' கி)' + ((p.loose || []).length ? ' + உதிரி ' + p.loose.map(v => kg(v)).join(', ') + ' கி' : '') + ' · ' : num(p.bags) ? p.bags + ' சாக்கு · ' : ''}${kg(p.kg)} கி = ${fmtM(purMoo(p))} மூ × ${urate(p.rate)}</small>
      <div class="between"><span>தொகை</span><b>${money(p.amount)}</b></div>${(p.payments || []).map((x, i) => `<div class="between" style="align-items:center"><span>${dmy(x.date)} · கொடுத்தது${x.mode ? ' · ' + esc(x.mode) : ''}</span><span style="display:flex;gap:6px;align-items:center"><b>${money(x.amt)}</b><button class="chip" data-ppdel="${esc(p.id)}:${i}" style="min-height:34px;padding:0 10px;color:#C0392B" aria-label="நீக்கு">×</button></span></div>`).join('')}
      <div class="between"><span>${bal > 0 ? 'கொடுக்க வேண்டியது' : 'முழுதும் கொடுத்தாயிற்று'}${p.payBy && bal > 0 ? ` · <span class="${late ? 'red' : ''}">${dmy(p.payBy)}-க்குள்</span>` : ''}</span><b class="${bal > 0 ? 'red' : ''}">${money(bal)}</b></div>
      ${bal > 0 ? `<div class="row"><input id="pp_${esc(p.id)}" inputmode="decimal" placeholder="தொகை (முழுதும் ${kg(bal)})"><button class="btn sm" data-pp="${esc(p.id)}" style="flex:0 0 auto">பணம் கொடு</button></div>` : ''}</div>`; }).join('')}
@@ -1231,7 +1263,7 @@ function shortSumHTML(all) { const done = all.filter(b => b.mill), mk = today().
 function batchDetailHTML() { const b = DB.get('batches', millOpen); if (!b) { millOpen = null; return batchListHTML(); }
   const m = b.mill, packs = DB.all('packs').filter(p => p.batchId === b.id), cost = b.owner === 'own' ? avgCost(b.paddy) * num(b.kg) / mkg() : 0;
   return `<div class="row"><button class="btn o sm" data-act="millBack">‹ பேட்ச்கள்</button><button class="btn o sm" data-act="editBatch">திருத்து</button></div>
-   <section class="hero"><div><div class="lbl">${esc(b.no)} · ${b.owner === 'own' ? 'சொந்த நெல்' : 'வாடிக்கையாளர் நெல்'} · ${esc(b.paddy)}</div><div class="big">${fmtM(num(b.kg) / mkg())} மூட்டை</div></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>அவியல்</span><b>${dmy(b.date)}</b></div><div><span>நெல் கிலோ</span><b>${kg(b.kg)}</b></div><div><span>நெல் ஈரப்பதம்</span><b>${b.moist !== '' && b.moist != null ? esc(b.moist) + '%' : '—'}</b></div></div></section>
+   <section class="hero"><div><div class="lbl">${esc(b.no)} · ${b.owner === 'own' ? 'சொந்த நெல்' : 'வாடிக்கையாளர் நெல்'} · ${esc(b.paddy)}</div><div class="big">${fmtM(num(b.kg) / mkg())} மூட்டை</div></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>அவியல்</span><b>${dmy(b.date)}</b></div><div><span>நெல் கிலோ</span><b>${kg(b.kg)}</b><small>(${fmtM(num(b.kg) / mkg())} மூ)</small></div><div><span>நெல் ஈரப்பதம்</span><b>${b.moist !== '' && b.moist != null ? esc(b.moist) + '%' : '—'}</b></div></div></section>
    ${m ? `<div class="card"><div class="between"><b>அரவை · ${dmy(m.date)}</b><button class="chip" data-act="editMill">திருத்து</button></div>${OUTS.map(([k, n]) => `<div class="between"><span>${n}</span><b>${kg(m[k] || 0)} கி${k === 'rice' ? ` <small>(${yieldOf(b)}%)</small>` : ''}</b></div>`).join('')}
      <div class="between"><span>மொத்தம் வந்தது</span><b>${kg(millOut(m))} கி</b></div>
      <div class="between" style="font-size:17px;border-top:1px solid var(--line);padding-top:6px"><span>ஷார்ட்டேஜ் (நெல் − வெளியீடு)</span><b class="${shortOf(b) < 0 ? 'red' : ''}">${kg(shortOf(b))} கி · ${pct(shortOf(b), num(b.kg))}%</b></div>
@@ -1247,7 +1279,7 @@ function batchDetailHTML() { const b = DB.get('batches', millOpen); if (!b) { mi
 function stockSummary() { const { st } = stockCalc(), o = { paddy: Object.values(ownPaddy()).reduce((a, v) => a + Math.max(0, v), 0) + Object.values(custPaddy()).reduce((a, v) => a + Math.max(0, v), 0) }; OUTS.forEach(([k]) => o[k] = 0);
   Object.entries(st).forEach(([k, v]) => { const it = k.split(':')[0]; o[it] = (o[it] || 0) + v.in + v.adj - v.out; }); return o; }
 function stockStripHTML(go) { const o = stockSummary(), cell = (n, v) => `<div><span>${n}</span><b class="${v < -0.5 ? 'red' : ''}">${kg(v)}<small> கி</small></b></div>`;
-  return `<button class="card stkstrip" ${go ? 'data-act="goStock"' : 'disabled'}><div class="between"><b>${ficon('stock', 20)} இருப்பு</b>${go ? '<small class="muted">விவரம் ›</small>' : ''}</div><div class="stkg">${cell('நெல்', o.paddy)}${cell('அரிசி', o.rice)}${cell('குருணை', o.kur)}${cell('தவிடு', o.bran)}${cell('கருப்பரிசி', o.black)}${o.karu ? cell('கருக்காய்', o.karu) : ''}</div></button>`; }
+  return `<button class="card stkstrip" ${go ? 'data-act="goStock"' : 'disabled'}><div class="between"><b>${ficon('stock', 20)} இருப்பு</b>${go ? '<small class="muted">விவரம் ›</small>' : ''}</div><div class="stkg"><div><span>நெல்</span><b class="${o.paddy < -0.5 ? 'red' : ''}">${kg(o.paddy)}<small> கி</small></b><small class="muted">(${fmtM(o.paddy / mkg())} மூ)</small></div>${cell('அரிசி', o.rice)}${cell('குருணை', o.kur)}${cell('தவிடு', o.bran)}${cell('கருப்பரிசி', o.black)}${o.karu ? cell('கருக்காய்', o.karu) : ''}</div></button>`; }
 let stockOpenK = '';
 function paddyBreakHTML(k) { const kgOf = o => (o.rows || []).reduce((a, r) => a + num(r.kg), 0), M = v => fmtM(v / mkg()) + ' மூ';
   const ops = DB.all('ops').filter(o => !o.cancelled && !o.old && o.paddy === k), pb = DB.all('batches').filter(b => b.paddy === k), pu = DB.all('purch').filter(p => p.paddy === k), adj = DB.all('stockadj').filter(a => a.item === 'paddy' && a.variety === k);
@@ -1268,7 +1300,7 @@ function stockHTML() { const { from, st } = stockCalc(), op = ownPaddy(), wait =
     ${rows.length ? rows.map(([k, v]) => { const bal = v.in + v.adj - v.out; return `<div class="stk"><div class="between"><b>${esc(lab(k))}</b><b class="${bal < 0 ? 'red' : ''}" style="font-size:18px">${kg(bal)} கி</b></div><small class="muted">வந்தது ${kg(v.in)}${v.adj ? ' · சரிசெய்தது ' + kg(v.adj) : ''} · போனது ${kg(v.out)}</small></div>`; }).join('') : '<small class="muted">இன்னும் இல்லை</small>'}
     ${rows.some(([k, v]) => v.in + v.adj - v.out < 0) ? '<small class="red">இருப்பு மைனஸ் ஆக இருந்தால்: ஆரம்ப இருப்பைச் சேர்க்கவில்லை, அல்லது பொருளுக்கு "ஒரு யூனிட் = கிலோ" சரியில்லை (மேலும் → பொருட்கள்).</small>' : ''}`
     : '<small class="muted">முதல் அரவையைப் பதிவு செய்தாலோ, ஆரம்ப இருப்பைச் சேர்த்தாலோ கணக்கு தொடங்கும்.</small>'}</div>
-   ${DB.all('stockadj').length ? `<div class="card"><b>சேர்த்தவை / சரிசெய்தவை</b>${DB.all('stockadj').slice(0, 20).map(a => `<div class="between" style="align-items:center"><span>${dmy(a.date)} · ${esc(outName(a.item))}${a.variety ? ' ' + esc(a.variety) : ''}${a.item === 'rice' ? (a.own ? ' · சொந்தம்' : ' · வாடிக்கையாளர்') : ''}${a.note ? ' · ' + esc(a.note) : ''}</span><span style="display:flex;gap:6px;align-items:center"><b>${num(a.kg) > 0 ? '+' : ''}${kg(a.kg)} கி</b><button class="chip" data-adel="${esc(a.id)}" style="min-height:34px;padding:0 10px;color:#C0392B">×</button></span></div>`).join('')}</div>` : ''}`; }
+   ${DB.all('stockadj').length ? `<div class="card"><b>சேர்த்தவை / சரிசெய்தவை</b>${DB.all('stockadj').slice(0, 20).map(a => `<div class="between" style="align-items:center"><span>${dmy(a.date)} · ${esc(outName(a.item))}${a.variety ? ' ' + esc(a.variety) : ''}${a.item === 'rice' ? (a.own ? ' · சொந்தம்' : ' · வாடிக்கையாளர்') : ''}${a.note ? ' · ' + esc(a.note) : ''}</span><span style="display:flex;gap:6px;align-items:center"><b>${num(a.kg) > 0 ? '+' : ''}${kg(a.kg)} கி${a.item === 'paddy' ? ' (' + fmtM(num(a.kg) / mkg()) + ' மூ)' : ''}</b><button class="chip" data-adel="${esc(a.id)}" style="min-height:34px;padding:0 10px;color:#C0392B">×</button></span></div>`).join('')}</div>` : ''}`; }
 
 /* ----- பேக்கிங் ----- */
 const BAGS = [50, 26, 25, 10, 5];
@@ -1301,7 +1333,7 @@ function millClick(ds, act) {
   if (ds.adel) { if (!can('stockAdj')) return 'stop'; const a = DB.get('stockadj', ds.adel); if (a && num(a.kg) > 0) { const why = a.item === 'paddy' ? ((ownPaddy()[a.variety] || 0) < num(a.kg) - 0.5 ? 'இந்த நெல் ஏற்கனவே அவியலுக்குப் போய்விட்டது. நீக்க முடியாது.' : '') : stockShort({ [skey(a.item, a.variety)]: num(a.kg) }); if (why) { blockBox('நீக்க முடியாது: ' + why); return 'stop'; } } ask('இந்தப் பதிவை நீக்கவா?', 'நீக்கு', () => { DB.del('stockadj', ds.adel); render(); }); return 'stop'; }
   if (ds.ppdel) { const [id, i] = ds.ppdel.split(':'), p = DB.get('purch', id); if (!p) return 'stop'; const x = p.payments[+i];
     ask(dmy(x.date) + ' கொடுத்த ' + money(x.amt) + ' பதிவை நீக்கவா?', 'நீக்கு', () => { p.payments = p.payments.filter((_, k) => k !== +i); DB.put('purch', p); render(); }); return 'stop'; }
-  if (ds.pp) { const p = DB.get('purch', ds.pp), inp = $('#pp_' + ds.pp); if (!p) return 'stop'; const a = inp && inp.value.trim() ? num(inp.value) : purBal(p); if (a <= 0) { toast('தொகை கொடுங்கள்'); return 'stop'; } if (a > purBal(p) + 0.001) { toast('கொடுக்க வேண்டியது ' + money(purBal(p)) + ' தான்'); return 'stop'; }
+  if (ds.pp) { const p = DB.get('purch', ds.pp), inp = $('#pp_' + ds.pp); if (!p) return 'stop'; const a = inp && inp.value.trim() ? num(inp.value) : purBal(p); if (a <= 0) { toast('தொகை கொடுங்கள்'); return 'stop'; } if (a > purBal(p) + 0.001) { toast('கொடுக்க வேண்டியது ' + money(purBal(p)) + ' தான்'); return 'stop'; } if (!boxOk(purPayMode || 'ரொக்கம்', a)) return 'stop';
     const pm = purPayMode || 'ரொக்கம்'; p.payments = (p.payments || []).concat([{ amt: r2(a), date: today(), mode: pm, box: boxFor(pm), by: curRole() }]); DB.put('purch', p); render(); toast(money(a) + ' கொடுத்தது பதிவானது'); return 'stop'; }
   const f = millEdit, read = () => { document.querySelectorAll('[data-mf]').forEach(e => { f[e.dataset.mf] = e.value; }); document.querySelectorAll('[data-mr]').forEach(e => { const [i, k] = e.dataset.mr.split(':'); f.rows[+i][k] = e.value; }); document.querySelectorAll('[data-ml]').forEach(e => { const [i, j] = e.dataset.ml.split(':'); f.rows[+i].loose[+j] = e.value; }); document.querySelectorAll('[data-pk]').forEach(e => { const [k, x] = e.dataset.pk.split(':'); (f.items[k] = f.items[k] || {})[x] = e.value; }); };
   if (ds.msz) { read(); const [i, z] = ds.msz.split(':'); f.rows[+i].msz = +z; return 'keep'; }
@@ -1322,7 +1354,7 @@ function millClick(ds, act) {
       if (f.id) { const ch = {}; DB.all('purch').filter(p => p.loadId === f.id).forEach(p => ch[p.paddy] = (ch[p.paddy] || 0) - num(p.kg)); rows.forEach(r => ch[r.paddy] = (ch[r.paddy] || 0) + num(r.kg)); const op = ownPaddy(), bad = Object.keys(ch).find(k => (op[k] || 0) + ch[k] < -0.5); if (bad) { toast(bad + ' நெல் ஏற்கனவே அவியலுக்குப் போய்விட்டது. இதைவிடக் குறைக்க முடியாது'); return 'stop'; } }
       const old = f.id ? DB.get('loads', f.id) : null, L = Object.assign({}, old || {}, { id: f.id || uid(), no: f.no || nextNo('loads', 'PL', f.date), date: f.date || today(), vehicle: f.vehicle.trim().toUpperCase(), driver: f.driver, transport: r2(num(f.transport)), labour: r2(num(f.labour)), other: r2(num(f.other)), note: f.note.trim(), created: old ? old.created : Date.now() });
       DB.put('loads', L);
-      rows.forEach(r => { const o = r.id ? DB.get('purch', r.id) : null, msz = num(r.msz) || MSIZES[0], moo = num(r.kg) / msz, loose = (r.loose || []).map(num).filter(v => v > 0); DB.put('purch', Object.assign({}, o || {}, { id: r.id || uid(), loadId: L.id, no: o ? o.no : nextNo('purch', 'PU', L.date), date: L.date, name: r.nameTa || toTaIf(r.name), nameEn: /[a-z]/i.test(r.name) ? r.name.trim() : (o && o.nameEn) || '', town: r.townTa || toTaIf(r.town), phone: r.phone.replace(/\D/g, ''), paddy: r.paddy, msz, moo: num(r.moo), loose, bags: Math.ceil(num(r.moo)) + loose.length, kg: r2(num(r.kg)), rate: r2(num(r.rate)), amount: r2(moo * num(r.rate)), payBy: r.payBy || (o && o.payBy) || '', payments: o ? (o.payments || []) : (num(r.paid) > 0 ? [{ amt: r2(Math.min(num(r.paid), moo * num(r.rate))), date: L.date, mode: 'ரொக்கம்', box: boxFor('ரொக்கம்'), by: curRole() }] : []), created: o ? o.created : Date.now() })); });
+      rows.forEach(r => { const o = r.id ? DB.get('purch', r.id) : null, msz = num(r.msz) || MSIZES[0], moo = num(r.kg) / msz, loose = (r.loose || []).map(num).filter(v => v > 0); DB.put('purch', Object.assign({}, o || {}, { id: r.id || uid(), loadId: L.id, no: o ? o.no : nextNo('purch', 'PU', L.date), date: L.date, name: r.nameTa || toTaIf(r.name), nameEn: /[a-z]/i.test(r.name) ? r.name.trim() : (o && o.nameEn) || '', town: r.townTa || toTaIf(r.town), phone: r.phone.replace(/\D/g, ''), paddy: r.paddy, msz, moo: num(r.moo), loose, bags: Math.ceil(num(r.moo)) + loose.length, kg: r2(num(r.kg)), rate: r2(num(r.rate)), amount: rup(moo * num(r.rate)), payBy: r.payBy || (o && o.payBy) || '', payments: o ? (o.payments || []) : (num(r.paid) > 0 ? [{ amt: r2(Math.min(num(r.paid), moo * num(r.rate))), date: L.date, mode: 'ரொக்கம்', box: boxFor('ரொக்கம்'), by: curRole() }] : []), created: o ? o.created : Date.now() })); });
       (f.dropped || []).forEach(id => DB.del('purch', id));
       millEdit = null; millOpen = L.id; toast('சேமிக்கப்பட்டது: ' + L.no); return true; }
     case 'delLoad': { if (!can('millDel')) return 'stop'; const L = DB.get('loads', millOpen), use = {}; DB.all('purch').filter(p => p.loadId === millOpen).forEach(p => use[p.paddy] = (use[p.paddy] || 0) + num(p.kg)); const op = ownPaddy(), bad = Object.keys(use).find(k => (op[k] || 0) < use[k] - 0.5); if (bad) { toast('நீக்க முடியாது: இந்த ' + bad + ' நெல் ஏற்கனவே அவியலுக்குப் போய்விட்டது'); return 'stop'; } ask((L ? L.no : '') + ' கொள்முதலையும் அதன் விவசாயி பதிவுகளையும் நீக்கவா?', 'நீக்கு', () => { DB.all('purch').filter(p => p.loadId === millOpen).forEach(p => DB.del('purch', p.id)); DB.del('loads', millOpen); millOpen = null; render(); toast('நீக்கப்பட்டது'); }); return 'stop'; }
@@ -1380,6 +1412,15 @@ function millChange(t) { const f = millEdit; if (f && t.dataset && t.dataset.mr 
   if (!f || !t.dataset || !t.dataset.mf) return false; if (['item', 'paddy', 'batchId'].includes(t.dataset.mf)) { document.querySelectorAll('[data-mf]').forEach(e => { f[e.dataset.mf] = e.value; }); if (f.rows) document.querySelectorAll('[data-mr]').forEach(e => { const [i, k] = e.dataset.mr.split(':'); f.rows[+i][k] = e.value; }); render(); return true; } return false; }
 
 /* ----- வசூல் / கொடுக்க வேண்டியவை (முகப்பு) ----- */
+/* home: what others owe us and what we owe — the two things the owner looks at first */
+function homeDuesHTML() { const live = x => !x.cancelled, sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
+  const T1 = sum(DB.all('sales').filter(x => live(x) && !x.ws), balOf), T2 = sum(DB.all('traders'), t => Math.max(0, traderBal(t.id))), T3 = sum(DB.all('ops').filter(x => live(x) && x.kind === 'parboil' && x.status === 'completed'), balOf);
+  const X = xTotal(), fl = farmDueList(), F = sum(fl, purBal), farmers = new Set(fl.map(p => p.phone || p.name)).size;
+  const act = DB.all('ops').filter(x => live(x) && x.status === 'active'), rice = sum(act, x => Math.max(0, riceBal(x))), riceN = act.filter(x => riceBal(x) > 0.5).length;
+  const cell = (lab, v, sub) => `<div><span>${lab}</span><b class="num">${v}</b>${sub ? `<small class="muted">${sub}</small>` : ''}</div>`;
+  return `${dueListHTML()}<button class="card hdues" data-mt="dues" data-go2="more"><div class="between"><b>நிலுவை</b><small class="muted">விவரம் ›</small></div>
+   <div class="hd2"><div class="hdc in"><small>நமக்கு வர வேண்டியது</small><b class="num">${money(T1 + T2 + T3 + X)}</b><span>அரிசி கடன் ${money(T1)} · வியாபாரிகள் ${money(T2)} · அவியல் கூலி ${money(T3)}${X > 0.5 ? ' · வெளி கடன் ' + money(X) : ''}</span></div>
+   <div class="hdc out"><small>நாம் கொடுக்க வேண்டியது</small><b class="num">${money(F)}</b><span>${farmers ? 'விவசாயிகள் ' + farmers + ' பேர்' : 'விவசாயிகள் பாக்கி இல்லை'}</span>${rice > 0.5 ? `<b class="num" style="font-size:16px;margin-top:4px">அரிசி ${kg(Math.round(rice))} கி</b><span>${riceN} பில்களுக்குத் தர வேண்டியது</span>` : ''}</div></div></button>`; }
 function dueListHTML() { const t = today(), sales = DB.all('sales').filter(x => !x.cancelled && x.payBy && x.payBy <= t && (x.ws ? traderBal(x.traderId) > 0 : balOf(x) > 0));
   const seenT = new Set(), recv = sales.filter(x => !x.ws || (!seenT.has(x.traderId) && seenT.add(x.traderId)));
   const pay = DB.all('purch').filter(p => p.payBy && p.payBy <= t && purBal(p) > 0);
@@ -1472,6 +1513,7 @@ function viewOpForm() {
    <button class="chip ${otherOpen(d, s) ? 'on' : ''}" data-act="toggleOther" style="align-self:flex-start">மற்றவை ${otherOpen(d, s) ? '▲' : '▼'}</button>
    ${otherOpen(d, s) ? defectNames(s, 'defectsOther').map(n => defRow(d, n)).join('') + Object.keys(d.defects || {}).filter(k => k.startsWith('c:')).map(k => defRow(d, k, true)).join('') + '<button class="btn sm o" data-act="addDef">+ வேறு குறைபாடு (எழுதவும்)</button>' : ''}`}
    <div id="qualNote" style="font-weight:600"></div></div>
+  ${convCardHTML(d)}
   ${d.kind === 'parboil' ? `<div class="card"><b>குருணை</b><label>மூட்டைக்கு குருணை (கிலோ)<input id="f_kp" value="${esc(d.kurPer)}" inputmode="decimal"></label>
    <label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="f_nk" type="checkbox" style="width:24px;height:24px;flex:none" ${d.noKur ? 'checked' : ''}> குருணை வேண்டாம், அரிசியாகக் கொடு (${s.kurunaiRatio} கி குருணை = 1 கி அரிசி)</label></div>` : ''}
   <div class="sum" id="sumBox">${sumHTML(d, c, s)}</div>
@@ -1494,13 +1536,16 @@ function viewOpForm() {
     if (el.dataset.rk !== undefined && num(el.value) > 0) preNum(d);
     $('#sumBox').innerHTML = sumHTML(d, calcOp(d, s), s);
   });
-  const upd = () => { const c2 = calcOp(d, s); $('#sumBox').innerHTML = sumHTML(d, c2, s); $('#qualNote').textContent = d.quality === 'bad' ? (c2.defList.length ? 'இறுதியாக: மூட்டைக்கு ' + kg(c2.ricePer) + ' கி அரிசி' : '') : ''; };
+  const upd = () => { const c2 = calcOp(d, s); $('#sumBox').innerHTML = sumHTML(d, c2, s); const cn = $('#cvNote'); if (cn) cn.textContent = c2.conv ? `${d.paddy} ${fmtM(c2.totalKg / s.mootaiKg)} மூட்டை = ${c2.conv.type} அரிசி ${kg(c2.rice)} கி` : 'இரண்டு விலையும் கொடுங்கள்'; $('#qualNote').textContent = d.quality === 'bad' ? (c2.defList.length ? 'இறுதியாக: மூட்டைக்கு ' + kg(c2.ricePer) + ' கி அரிசி' : '') : ''; };
   const dset = (k, v) => { d.defects = d.defects || {}; d.defects[k] = Object.assign({ on: false, kg: '' }, d.defects[k], v); };
   app.querySelectorAll('[data-dc]').forEach(cb => cb.onchange = () => { const k = cb.dataset.dc; dset(k, { on: cb.checked }); const row = cb.closest('.row'); row.querySelectorAll('[data-dk],[data-dl]').forEach(i => i.disabled = !cb.checked); const inp = row.querySelector(k.startsWith('c:') ? '[data-dl]' : '[data-dk]'); if (cb.checked) inp.focus(); upd(); });
   app.querySelectorAll('[data-dk]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dk, { kg: inp.value }); upd(); });
   app.querySelectorAll('[data-dl]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dl, { label: inp.value }); upd(); });
   upd();
   const okp = $('#f_okp'); if (okp) okp.oninput = () => { d.okPer = okp.value; upd(); };
+  const cvb = $('#f_cv'); if (cvb) cvb.onchange = () => { if (cvb.checked) { const ty = (d.conv && d.conv.type) || pnames().find(n => n !== d.paddy) || ''; d.conv = Object.assign({ type: ty }, convDefaults(d, ty), d.conv || {}, { on: true }); } else d.conv = Object.assign({}, d.conv || {}, { on: false }); render(); };
+  const cvt = $('#f_cvt'); if (cvt) cvt.onchange = () => { d.conv = Object.assign({}, d.conv, { type: cvt.value }, { rp: convDefaults(d, cvt.value).rp || d.conv.rp }); render(); };
+  [['#f_cvp', 'pp'], ['#f_cvr', 'rp']].forEach(([id, k]) => { const e = $(id); if (e) e.oninput = () => { d.conv = Object.assign({}, d.conv, { [k]: e.value }); upd(); }; });
   const kp = $('#f_kp'); if (kp) kp.oninput = () => { d.kurPer = kp.value; upd(); };
   const nk = $('#f_nk'); if (nk) nk.onchange = () => { d.noKur = nk.checked; upd(); };
 }
@@ -1521,10 +1566,19 @@ function defRow(d, k, custom) {
   return custom ? `<div class="row">${cb}<input data-dl="${esc(k)}" value="${esc(x.label || '')}" placeholder="குறைபாட்டின் பெயர்" ${x.on ? '' : 'disabled'}>${kgIn}</div>`
     : `<div class="row"><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit;min-height:48px">${cb} ${esc(k)}</label>${kgIn}</div>`;
 }
+const baseRice = d => (d.conv && d.conv.on && d.conv.type) || d.paddy;
+function convDefaults(d, type) { const T = ptypes().find(t => t.name === type), g = T && pgroups().find(x => x.id === T.group), lp = DB.all('purch').filter(p => p.paddy === d.paddy && num(p.rate) > 0).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  return { pp: lp ? num(lp.rate) : '', rp: g && num(g.price) > 0 ? num(g.price) : '' }; }
+function convCardHTML(d) { const cv = d.conv || {}, names = pnames().filter(n => n !== d.paddy);
+  if (!names.length) return '';
+  return `<div class="card"><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="f_cv" type="checkbox" style="width:24px;height:24px;flex:none" ${cv.on ? 'checked' : ''}> வேறு வகை அரிசி வேண்டும் (நெல் விலைக்கு ஈடாக)</label>
+   ${cv.on ? `<label>கொடுக்கும் அரிசி வகை<select id="f_cvt">${names.map(n => `<option ${n === cv.type ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+   <div class="row"><label>${esc(d.paddy || 'நெல்')} விலை / மூட்டை ₹<input id="f_cvp" inputmode="decimal" value="${esc(cv.pp ?? '')}"></label><label>${esc(cv.type || '')} அரிசி விலை / கிலோ ₹<input id="f_cvr" inputmode="decimal" value="${esc(cv.rp ?? '')}"></label></div>
+   <div id="cvNote" class="muted" style="font-weight:600"></div>` : ''}</div>`; }
 function sumHTML(d, c, s) {
   return `<div><span>மொத்த எடை</span><b>${kg(c.totalKg)} கிலோ</b></div><div><span>சாக்கு</span><b>${c.bags}</b></div><div><span>மூட்டை (${s.mootaiKg} கி)</span><b>${c.moo} மூட்டை + ${kg(c.rem)} கி</b></div>` +
     (d.kind === 'parboil' ? `<div style="font-size:18px"><span>கட்டணம் (₹${s.rate}/மூட்டை)</span><b>${money(c.charge)}</b></div>` : '<span class="muted">மாற்று · கட்டணம் இல்லை</span>') +
-    `<div style="font-size:18px"><span>கொடுக்க வேண்டிய அரிசி</span><b>${kg(c.rice)} கிலோ</b></div>` +
+    `<div style="font-size:18px"><span>கொடுக்க வேண்டிய ${c.conv ? esc(c.conv.type) + ' ' : ''}அரிசி</span><b>${kg(c.rice)} கிலோ</b></div>` + (c.conv ? `<span class="muted">${fmtM(c.totalKg / s.mootaiKg)} மூ × ₹${c.conv.pp} ÷ ₹${c.conv.rp}/கி</span>` : '') +
     (d.kind === 'parboil' ? (c.noKur ? '<span class="muted">குருணைக்குப் பதில் அரிசி சேர்க்கப்பட்டது</span>' : `<div style="font-size:18px"><span>கொடுக்க வேண்டிய குருணை</span><b>${kg(c.kurunai)} கிலோ</b></div>`) : '');
 }
 function saveOp() {
@@ -1559,7 +1613,7 @@ function saveOp() {
     if (!old) await giveNumber('ops', rec, d.kind === 'parboil' ? 'PB' : 'EX', d._pre);
     DB.put('ops', rec);
     draft = null; view = { name: 'doc', t: 'ops', id: rec.id }; render(); toast('சேமிக்கப்பட்டது: ' + rec.no + (rec.tmpNo ? ' (தற்காலிக எண் — இணையம் வந்ததும் நிரந்தர எண் வரும்)' : ''));
-    if (!old && waPhone(rec.phone) && DB.settings().waThanks !== 'off') setTimeout(() => openWa(thanksUrl(rec)), 400);
+    if (!old && waPhone(rec.phone) && DB.settings().waThanks !== 'off') setTimeout(() => choose('வாடிக்கையாளருக்கு WhatsApp நன்றி மெசேஜ் அனுப்பவா?', 'அனுப்பு', 'வேண்டாம்', () => openWa(thanksUrl(rec)), () => {}), 400);
   }
 }
 
@@ -1596,11 +1650,11 @@ function riceCardHTML(d) {
     if (hasK) h += `<div class="tabs"><button class="chip ${item === 'rice' ? 'on' : ''}" data-di="rice">அரிசி கொடு</button><button class="chip ${item === 'kur' ? 'on' : ''}" data-di="kur">குருணை கொடு</button></div>`;
     if (bal > 0 && item === 'rice') {
       const names = pnames(); if (d.paddy && !names.includes(d.paddy)) names.unshift(d.paddy);
-      const rt = view.dType && names.includes(view.dType) ? view.dType : (d.paddy || names[0] || ''), diff = !!d.paddy && rt !== d.paddy, f = diff ? riceFactor(d.paddy, rt) : 1;
+      const bt = baseRice(d); if (bt && !names.includes(bt)) names.unshift(bt); const rt = view.dType && names.includes(view.dType) ? view.dType : (bt || names[0] || ''), diff = !!bt && rt !== bt, f = diff ? riceFactor(bt, rt) : 1;
       h += `<label>கொடுக்கும் அரிசி வகை<select id="dType">${names.map(n => `<option ${n === rt ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
-      if (diff) h += `<div class="card" style="background:var(--goldbg);box-shadow:none;padding:10px 12px"><span>போட்ட நெல்: <b>${esc(d.paddy)}</b> · கொடுப்பது: <b>${esc(rt)}</b></span>${f ? `<span>${esc(d.paddy)} 1 கி = ${esc(rt)} ${r2(f)} கி · மீதம் ${kg(bal)} கி = <b>${esc(rt)} ${kg(r2(bal * f))} கி</b></span>` : '<span class="red">இந்த இரண்டு வகைக்கும் குழு / விலை அமைக்கப்படவில்லை (மேலும் → அமைப்புகள் → நெல் / அரிசி வகைகள்). இரண்டு கட்டத்தையும் கையால் நிரப்புங்கள்.</span>'}</div>`;
+      if (diff) h += `<div class="card" style="background:var(--goldbg);box-shadow:none;padding:10px 12px"><span>கணக்கில் உள்ள அரிசி: <b>${esc(bt)}</b> · கொடுப்பது: <b>${esc(rt)}</b></span>${f ? `<span>${esc(bt)} 1 கி = ${esc(rt)} ${r2(f)} கி · மீதம் ${kg(bal)} கி = <b>${esc(rt)} ${kg(r2(bal * f))} கி</b></span>` : '<span class="red">இந்த இரண்டு வகைக்கும் குழு / விலை அமைக்கப்படவில்லை (மேலும் → அமைப்புகள் → நெல் / அரிசி வகைகள்). இரண்டு கட்டத்தையும் கையால் நிரப்புங்கள்.</span>'}</div>`;
       h += `<span class="muted">இப்போது கொடுக்கும் ${diff ? esc(rt) + ' ' : ''}அரிசி</span><div class="chips">${[25, 50, 75, 100].map(k => `<button class="chip" data-dq="${k}">${k} கி</button>`).join('')}<button class="chip" data-dq="${diff && f ? r2(bal * f) : bal}">மீதம் முழுதும்</button></div>`;
-      h += diff ? `<div class="row"><label>கொடுக்கும் ${esc(rt)} கிலோ<input id="dGive" inputmode="decimal" placeholder="0" data-f="${f || ''}"></label><label>கணக்கில் கழியும் (${esc(d.paddy)}) கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label></div>` : `<div class="row"><label>கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label></div>`;
+      h += diff ? `<div class="row"><label>கொடுக்கும் ${esc(rt)} கிலோ<input id="dGive" inputmode="decimal" placeholder="0" data-f="${f || ''}"></label><label>கணக்கில் கழியும் (${esc(bt)}) கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label></div>` : `<div class="row"><label>கிலோ<input id="dKg" inputmode="decimal" placeholder="0"></label></div>`;
       h += `<label>குறிப்பு<input id="dNote" placeholder="உ.ம். 2 மூட்டை"></label><button class="btn" data-act="deliver">அரிசி கொடுத்ததைச் சேர்</button>`;
     }
     else if (bal > 0) h += `<span class="muted">இப்போது கொடுக்கும் ${iname}</span><div class="chips">${[5, 10, 20].map(k => `<button class="chip" data-dq="${k}">${k} கி</button>`).join('')}<button class="chip" data-dq="${bal}">மீதம் முழுதும்</button></div>
@@ -1654,7 +1708,7 @@ function saleTotals(s) {
   const discountable = items.filter(i => i.cat !== 'paddy').reduce((a, i) => a + i.price * i.qty, 0);
   const discount = cart.mode === 'ws' ? 0 : Math.min(num(cart.discount), discountable);
   const gst = cart.mode === 'retail' && cart.gstOn ? r2((discountable - discount) * s.gstPct / 100) : 0;
-  return { items, subtotal: r2(subtotal), discountable: r2(discountable), discount: r2(discount), gst, total: r2(subtotal - discount + gst) };
+  return { items, subtotal: r2(subtotal), discountable: r2(discountable), discount: r2(discount), gst, total: rup(subtotal - discount + gst) };
 }
 function viewSaleForm() {
   setTitle('புதிய விற்பனை பில்');
@@ -1679,7 +1733,7 @@ function viewSaleForm() {
       ${hist.length ? '<span class="muted">முந்தைய விலைகள்</span>' + hist.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} கி</small><b class="num">₹${kg(x.rate)}</b></div>`).join('') : ''}</div>`;
   } else {
     const prods = DB.all('products').filter(p => p.active && p.cat === cart.cat);
-    h += prods.length ? `<div class="grid2">${prods.map(p => { const l = cart.lines.find(x => x.pid === p.id); const inner = `<b>${esc(p.name)}</b><span>${money(p.price)}</span><small class="muted" style="white-space:nowrap">ஒரு ${esc(p.unit)}</small><small class="muted">${l ? fq(l.qty) + ' ' + esc(p.unit) + ' சேர்க்கப்பட்டது' : 'தொட்டுச் சேர்'}</small>`; return p.img ? `<button class="prod hasimg" data-add="${esc(p.id)}"><img class="pim" src="${p.img}" alt=""><span class="pin">${inner}</span></button>` : `<button class="prod" data-add="${esc(p.id)}">${inner}</button>`; }).join('')}</div>`
+    h += prods.length ? `<div class="grid2">${prods.map(p => { const l = cart.lines.find(x => x.pid === p.id); const inner = `<b>${esc(p.name)}</b><span>${urate(p.price)}</span><small class="muted" style="white-space:nowrap">ஒரு ${esc(p.unit)}</small><small class="muted">${l ? fq(l.qty) + ' ' + esc(p.unit) + ' சேர்க்கப்பட்டது' : 'தொட்டுச் சேர்'}</small>`; return p.img ? `<button class="prod hasimg" data-add="${esc(p.id)}"><img class="pim" src="${p.img}" alt=""><span class="pin">${inner}</span></button>` : `<button class="prod" data-add="${esc(p.id)}">${inner}</button>`; }).join('')}</div>`
       : `<div class="card muted">${catName(cart.cat)} வகையில் பொருள் இல்லை. "மேலும் → பொருட்கள்" பகுதியில் சேருங்கள்.</div>`;
   }
   h += `<div class="card" id="cartBox">${cartHTML(t, s)}</div><button class="btn or" data-act="saveSale">${cart.editId ? 'மாற்றத்தைச் சேமி' : 'பில் போடு'}</button><button class="btn o" data-act="back">ரத்து</button>`;
@@ -1694,13 +1748,13 @@ function viewSaleForm() {
 }
 function paddyFormHTML(s) {
   const hist = wsRateHist('paddy').slice(0, 4);
-  return `<div class="card"><b>நெல் விற்பனை · அன்றைய விலை</b><div class="chips">${pnames().map(x => `<button class="chip ${cart.pty === x ? 'on' : ''}" data-pty="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  return `<div class="card"><b>நெல் விற்பனை · அன்றைய விலை</b><div class="chips">${pnames().map(x => `<button class="chip ${cart.pty === x ? 'on' : ''}" data-pty="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${[['own', 'சொந்த நெல்'], ['cust', 'வாடிக்கையாளர் நெல்']].map(([k, n]) => `<button class="chip ${(cart.psrc || 'own') === k ? 'on' : ''}" data-psrc="${k}">${n}</button>`).join('')}</div><small class="muted">குடோனில்: ${fmtM(Math.max(0, ((cart.psrc || 'own') === 'own' ? ownPaddy() : custPaddy())[cart.pty] || 0) / mkg())} மூட்டை${(cart.psrc || 'own') === 'cust' ? ` · ஒரு மூட்டைக்கு ${num(DB.settings().riceKg) || 31} கி அரிசி சொந்த அரிசி பேலன்ஸில் கழியும்` : ''}</small>
       <div class="row"><label>எத்தனை மூட்டை (${s.mootaiKg} கி)<input id="p_moo" inputmode="decimal" value="${esc(cart.pmoo)}"></label><label>ஒரு மூட்டை விலை ₹<input id="p_rate" inputmode="decimal" value="${esc(cart.prate)}"></label></div>
       <div class="between"><span class="muted">தொகை</span><b id="p_tot" class="num">${money(num(cart.pmoo) * num(cart.prate))}</b></div><button class="btn" data-act="addPaddy">பில்லில் சேர்</button>${hist.length ? '<span class="muted">முந்தைய விலைகள்</span>' + hist.map(x => `<div class="between"><small>${dmy(x.date)} · ${esc(x.trader)} · ${fq(x.qty)} மூட்டை</small><b class="num">₹${kg(x.rate)} / மூட்டை</b></div>`).join('') : ''}</div>`;
 }
 function cartHTML(t, s) {
   const ws = cart.mode === 'ws';
-  return `<b>பில் விவரம்</b>${cart.lines.length ? cart.lines.map(l => `<div class="between"><span style="flex:1">${esc(l.name)}<br><small class="muted">${money(l.price)} / ${esc(l.unit)}</small></span><div class="qty"><button data-lpm="${esc(l.key)}|-1" aria-label="குறை">−</button><input data-lq="${esc(l.key)}" value="${esc(fq(l.qty))}" inputmode="decimal" style="width:64px;height:40px;padding:0 6px;text-align:center"><button data-lpm="${esc(l.key)}|1" aria-label="கூட்டு">+</button></div><b class="num" data-lt="${esc(l.key)}" style="width:90px;text-align:right">${money(num(l.price) * num(l.qty))}</b></div>`).join('') : '<span class="muted">பொருளைச் சேர்த்தால் இங்கே வரும்.</span>'}
+  return `<b>பில் விவரம்</b>${cart.lines.length ? cart.lines.map(l => `<div class="between"><span style="flex:1">${esc(l.name)}<br><small class="muted">${urate(l.price)} / ${esc(l.unit)}</small></span><div class="qty"><button data-lpm="${esc(l.key)}|-1" aria-label="குறை">−</button><input data-lq="${esc(l.key)}" value="${esc(fq(l.qty))}" inputmode="decimal" style="width:64px;height:40px;padding:0 6px;text-align:center"><button data-lpm="${esc(l.key)}|1" aria-label="கூட்டு">+</button></div><b class="num" data-lt="${esc(l.key)}" style="width:90px;text-align:right">${money(num(l.price) * num(l.qty))}</b></div>`).join('') : '<span class="muted">பொருளைச் சேர்த்தால் இங்கே வரும்.</span>'}
   <div class="row">${!ws && t.discountable > 0 ? `<label>தள்ளுபடி (மொத்தத்தில்) ₹<input id="s_disc" value="${esc(cart.discount)}" inputmode="decimal" placeholder="0"></label>` : ''}${cart.editId ? '' : `<label>${ws ? 'இப்போது கொடுத்தது ₹' : 'பெற்ற தொகை ₹'}<input id="s_paid" value="${esc(cart.paid)}" inputmode="decimal" placeholder="${ws ? '0 (கடன்)' : 'முழுத் தொகை'}"></label>`}</div>
   ${(ws || (cart.paid !== '' && num(cart.paid) < t.total)) ? `<label>மீதம் தருவதாகச் சொன்ன தேதி (விருப்பம்)<input id="s_payBy" type="date" value="${esc(cart.payBy || '')}"></label>${!ws && !cart.editId ? '<small class="red">கடன் / பகுதிப் பணம்: வாடிக்கையாளர் பெயரும் போனும் கட்டாயம்.</small>' : ''}` : ''}
   ${!ws && s.gstOn ? `<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="s_gst" type="checkbox" style="width:24px;height:24px" ${cart.gstOn ? 'checked' : ''}> GST பில் (${s.gstPct}%)</label>` : ''}
@@ -1798,7 +1852,7 @@ function rbPeriod() { const t = today(); RB.month = RB.month || t.slice(0, 7); R
 function rbData() { const P = rbPeriod(), st = DB.settings(), ops = DB.all('ops').filter(o => !o.cancelled && o.date >= P.a && o.date <= P.b);
   const kgOf = o => (o.rows || []).reduce((a, r) => a + num(r.kg), 0), mooOf = o => kgOf(o) / (num(o.mootaiKg) || st.mootaiKg || 62), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
   const K = k => ops.filter(o => o.kind === k && !o.old), par = K('parboil'), ex = K('exchange');
-  const types = {}; ops.forEach(o => { const t = types[o.paddy || '—'] = types[o.paddy || '—'] || { moo: 0, owe: 0, give: 0, bal: 0, kOwe: 0, kGive: 0, kBal: 0 }; t.moo += mooOf(o); t.owe += num(o.rice); t.give += givenOf(o, 'rice'); t.bal += riceBal(o); t.kOwe += num(o.kurunai); t.kGive += givenOf(o, 'kur'); t.kBal += kurBal(o); });
+  const types = {}, tOf = k => types[k || '—'] = types[k || '—'] || { moo: 0, owe: 0, give: 0, bal: 0, kOwe: 0, kGive: 0, kBal: 0 }; ops.forEach(o => { tOf(o.paddy).moo += mooOf(o); const t = tOf(baseRice(o)); t.owe += num(o.rice); t.give += givenOf(o, 'rice'); t.bal += riceBal(o); t.kOwe += num(o.kurunai); t.kGive += givenOf(o, 'kur'); t.kBal += kurBal(o); });
   return { P, n: ops.filter(o => !o.old).length, moo: sum(ops, mooOf), kg: sum(ops, kgOf), pMoo: sum(par, mooOf), eMoo: sum(ex, mooOf), pN: par.length, eN: ex.length,
     owe: sum(ops, o => num(o.rice)), give: sum(ops, o => givenOf(o, 'rice')), bal: sum(ops, riceBal), kOwe: sum(ops, o => num(o.kurunai)), kGive: sum(ops, o => givenOf(o, 'kur')), kBal: sum(ops, kurBal),
     types: Object.entries(types).sort((a, b) => b[1].moo - a[1].moo) }; }
@@ -1806,10 +1860,25 @@ const rbPending = () => DB.all('ops').filter(o => !o.cancelled && (riceBal(o) > 
 function rbListHTML() { const q = (RB.q || '').trim().toLowerCase(), all = rbPending(), list = q ? all.filter(o => [o.name, o.nameEn, o.town, o.townEn, o.no, o.phone].some(v => String(v || '').toLowerCase().includes(q))) : all, pg = pager(list, 'rbp');
   return list.length ? pg.slice.map(o => { const done = o.status === 'completed', days = Math.round((new Date(today()) - new Date(o.date)) / 864e5);
     return `<button class="item" data-open="op:${esc(o.id)}" style="${done ? 'border:2px solid #E0A100' : ''}"><span class="mid"><span class="nm"><b>${esc(o.name)}</b>${o.old ? '<span class="tag" style="background:#F6EBD0;color:#8A6620">பழைய பாக்கி</span>' : ''}${done ? '<span class="tag red">முடிந்ததாகக் குறித்தது!</span>' : ''}</span><small>${esc([o.no, o.town, dmy(o.date) + ' (' + days + ' நாள்)', o.old ? 'Paddy+' : o.kind === 'exchange' ? 'மாற்று' : 'அவியல்'].filter(Boolean).join(' · '))}</small></span><span class="amt">${riceBal(o) > 0.004 ? kg(riceBal(o)) + ' கி' : ''}<small>${kurBal(o) > 0.004 ? 'குருணை ' + kg(kurBal(o)) + ' கி' : 'அரிசி'}</small></span></button>`; }).join('') + pg.html : '<div class="card muted">யாருக்கும் கொடுக்க வேண்டியது இல்லை ✓</div>'; }
+/* paddy: where it is now, and whether the customers' paddy in the godown is enough for the rice still owed */
+function paddyBookHTML() { const st = DB.settings(), mk = mkg(), exp = num(st.expOut) || 35.5, cp = custPaddy(), op = ownPaddy(), sc = stockCalc().st, M = v => fmtM(v / mk);
+  const owed = {}; DB.all('ops').filter(o => !o.cancelled && o.status === 'active').forEach(o => { const k = baseRice(o); owed[k] = (owed[k] || 0) + riceBal(o); });
+  const rs = k => { const v = sc['rice:' + k]; return v ? v.in + v.adj - v.out : 0; };
+  const keys = [...new Set(Object.keys(cp).concat(Object.keys(op), Object.keys(owed)))].filter(k => k && k !== 'undefined' && (Math.abs(cp[k] || 0) > 1 || Math.abs(op[k] || 0) > 1 || (owed[k] || 0) > 0.5));
+  const B = DB.all('batches'), wait = B.filter(b => !b.mill), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
+  const rows = keys.map(k => { const need = Math.max(0, (owed[k] || 0) - Math.max(0, rs(k))) / exp * mk, have = Math.max(0, cp[k] || 0), diff = have - need;
+    return `<div class="rbt"><div class="between"><b>${esc(k)}</b><span class="${diff < -mk / 2 ? 'red' : ''}" style="font-weight:700">${Math.abs(diff) < mk / 2 ? 'சரியாக உள்ளது' : diff > 0 ? 'கூடுதல் ' + M(diff) + ' மூ' : 'குறைவு ' + M(-diff) + ' மூ'}</span></div>
+      <div class="rbt3"><div><small>அவர்கள் நெல்</small><b>${M(have)} மூ</b></div><div><small>அரிசிக்குத் தேவை</small><b>${M(need)} மூ</b></div><div><small>சொந்த நெல்</small><b>${M(Math.max(0, op[k] || 0))} மூ</b></div></div>
+      <small class="muted">தர வேண்டிய அரிசி ${f2k(owed[k] || 0)} கி${rs(k) > 0.5 ? ' − கையிருப்பு அரிசி ' + f2k(rs(k)) + ' கி' : ''} ÷ ${exp} கி/மூ</small></div>`; }).join('');
+  return `<div class="card"><b>நெல் கணக்கு (இன்றைய நிலவரம்)</b>
+    <div class="rbt3"><div><small>அவர்கள் நெல்</small><b>${M(sum(Object.values(cp), v => Math.max(0, v)))} மூ</b></div><div><small>சொந்த நெல்</small><b>${M(sum(Object.values(op), v => Math.max(0, v)))} மூ</b></div><div><small>அரைக்கக் காத்திருப்பது</small><b>${M(sum(wait, b => num(b.kg)))} மூ</b></div></div>
+    ${rows || '<small class="muted">நெல் இருப்பு இல்லை</small>'}
+    <small class="muted">அவர்கள் நெல் = குடோனில் உள்ள வாடிக்கையாளர் நெல். தேவை = இன்னும் தர வேண்டிய அரிசிக்கு எத்தனை மூட்டை நெல் அரைக்க வேண்டும் (மூட்டைக்கு ${exp} கி — அமைப்புகளில் மாற்றலாம்). "குறைவு" என்றால் வாடிக்கையாளர் நெல் விற்கப்பட்டோ குறைந்தோ உள்ளது.</small></div>`; }
+const f2k = v => kg(Math.round(v));
 function ricebookHTML() { const D = rbData(), P = D.P, ob = ownRiceBal(), L = ownRiceLedger(), pend = rbPending(), late = pend.filter(o => o.status === 'completed').length;
   const pctv = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0, f = v => kg(v).replace('.00', '');
   const bar = (give, owe, col) => `<div class="rbbar"><i style="width:${pctv(give, owe)}%;background:${col}"></i></div><small class="muted">${pctv(give, owe)}% கொடுத்தாயிற்று</small>`;
-  const mode = [['all', 'எல்லாம்'], ['month', 'மாதம்'], ['year', 'வருடம்'], ['range', 'தேதி முதல்–வரை']];
+  const mode = [['all', 'எல்லாம்'], ['month', 'மாதம்'], ['year', 'வருடம்'], ['range', 'முதல்–வரை']];
   const pick = RB.mode === 'month' ? `<label>மாதம்<input id="rbMonth" type="month" value="${RB.month}"></label>` : RB.mode === 'year' ? `<label>வருடம்<select id="rbYear">${Array.from({ length: 6 }, (_, i) => String(seasonOf(today()) - i)).map(y => `<option ${y === RB.year ? 'selected' : ''}>${y}</option>`).join('')}</select></label>` : RB.mode === 'range' ? `<div class="row"><label>முதல்<input id="rbFrom" type="date" value="${RB.from}"></label><label>வரை<input id="rbTo" type="date" value="${RB.to}"></label></div>` : '';
   return `<div class="card"><div class="tabs wrap" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${mode.map(([k, n]) => `<button class="chip ${RB.mode === k ? 'on' : ''}" data-rbm="${k}">${n}</button>`).join('')}</div>${pick}</div>
    <section class="hero"><div><div class="lbl">${esc(P.lab)} · வாடிக்கையாளர் நெல் வந்தது</div><div class="big">${fmtM(D.moo)} மூட்டை</div><small style="opacity:.85">${f(D.kg)} கி · ${D.n} பில்</small></div>
@@ -1821,7 +1890,8 @@ function ricebookHTML() { const D = rbData(), P = D.P, ob = ownRiceBal(), L = ow
     ${ob < -0.5 ? `<div style="background:#FDECEA;border-radius:10px;padding:10px;color:#8E2A1D;font-weight:600">⚠️ ${f(-ob)} கி வாடிக்கையாளர் அரிசியிலிருந்து விற்கப்பட்டுள்ளது. அடுத்த சொந்த நெல் அரவையில் இது முதலில் கழியும்.</div>` : `<small class="muted">இவ்வளவு அரிசி விற்கலாம் ✓</small>`}
     <button class="rhead" data-rbl="1"><small class="muted">கணக்கு வரலாறு (${L.length})</small><span>${RB.led ? '▲' : '▼'}</span></button>
     ${RB.led ? `<div class="rtab"><table><thead><tr><th>தேதி</th><th>விவரம்</th><th>கிலோ</th><th>பேலன்ஸ்</th></tr></thead><tbody>${L.slice().reverse().slice(0, 60).map(e => `<tr><td>${dmy(e.date)}</td><td style="font-size:13px">${esc(e.what)}</td><td class="n ${e.kg < 0 ? 'red' : ''}">${e.kg > 0 ? '+' : ''}${f(e.kg)}</td><td class="n ${e.bal < 0 ? 'red' : ''}">${f(e.bal)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">இன்னும் இல்லை</td></tr>'}</tbody></table></div>` : ''}</div>
-   <div class="card"><b>நெல் வகை வாரியாக</b><div class="rtab"><table><thead><tr><th>வகை</th><th>மூட்டை</th><th>அரிசி கொடுக்க</th><th>கொடுத்தது</th><th>மீதம்</th></tr></thead><tbody>${D.types.map(([k, t]) => `<tr><td>${esc(k)}</td><td class="n">${fmtM(t.moo)}</td><td class="n">${f(t.owe)}</td><td class="n">${f(t.give)}</td><td class="n ${t.bal > 0.5 ? 'red' : ''}">${f(t.bal)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">இல்லை</td></tr>'}</tbody></table></div></div>
+   <div class="card"><b>நெல் வகை வாரியாக (இந்தக் காலம்)</b>${D.types.map(([k, t]) => `<div class="rbt"><div class="between"><b>${esc(k)}</b><span class="muted">${fmtM(t.moo)} மூட்டை வந்தது</span></div><div class="rbt3"><div><small>கொடுக்க</small><b>${f(t.owe)}</b></div><div><small>கொடுத்தது</small><b>${f(t.give)}</b></div><div><small>மீதம்</small><b class="${t.bal > 0.5 ? 'red' : ''}">${f(t.bal)}</b></div></div></div>`).join('') || '<small class="muted">இல்லை</small>'}<small class="muted">எல்லாம் கிலோ அரிசி</small></div>
+   ${paddyBookHTML()}
    ${(() => { const g = {}; pend.forEach(o => { const k = o.old ? 'பழைய பாக்கி (Paddy+)' : seasonOf(o.date) + ' பருவம்'; const x = g[k] = g[k] || { n: 0, r: 0, k: 0 }; x.n++; x.r += riceBal(o); x.k += kurBal(o); });
       const rows = Object.entries(g).sort((a, b) => a[0].startsWith('பழைய') ? -1 : b[0].startsWith('பழைய') ? 1 : a[0].localeCompare(b[0]));
       return rows.length ? `<div class="card"><b>எந்த வருட பில்லுக்கு எவ்வளவு மீதம்</b><div class="rtab"><table><thead><tr><th>பில் வருடம்</th><th>பில்</th><th>அரிசி</th><th>குருணை</th></tr></thead><tbody>${rows.map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n">${x.n}</td><td class="n">${f(x.r)}</td><td class="n">${f(x.k)}</td></tr>`).join('')}</tbody></table></div></div>` : ''; })()}
@@ -1849,13 +1919,17 @@ function duesHTML() {
   const sec = (title, sub, list, total) => `<div class="card"><div class="between"><span><b>${title}</b><small class="muted" style="display:block">${sub}</small></span><b class="num red" style="font-size:19px">${money(total)}</b></div>${list || '<small class="muted">நிலுவை இல்லை ✓</small>'}</div>`;
   const it = (attrs, name, sub, amt) => `<button class="item" ${attrs} style="box-shadow:none;border:1px solid var(--line)"><span class="mid"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="amt red">${money(amt)}</span></button>`;
   const T1 = tot(retail.map(balOf)), T2 = tot(trs.map(x => x.b)), T3 = tot(wage.map(balOf));
-  return `<section class="hero"><div><div class="lbl">மொத்த நிலுவை (நமக்கு வர வேண்டியது)</div><div class="big">${money(T1 + T2 + T3)}</div></div>
+  return `<section class="hero"><div><div class="lbl">மொத்த நிலுவை (நமக்கு வர வேண்டியது)</div><div class="big">${money(T1 + T2 + T3 + xTotal())}</div></div>
      <div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>அரிசி கடன்</span><b>${money(T1)}</b></div><div><span>வியாபாரிகள்</span><b>${money(T2)}</b></div><div><span>அவியல் கூலி</span><b>${money(T3)}</b></div></div></section>
    ${sec('1. அரிசி கடன் (சில்லறை விற்பனை)', retail.length + ' பில்', retail.map(x => it(`data-open="sale:${esc(x.id)}"`, x.name || 'நேரடி வாடிக்கையாளர்', [x.no, dmy(x.date), x.phone, x.payBy ? dmy(x.payBy) + '-க்குள் தருவதாக' : ''].filter(Boolean).join(' · '), balOf(x))).join(''), T1)}
    ${sec('2. மொத்த வியாபாரிகள்', trs.length + ' பேர்', trs.map(x => it(`data-act="trOpen" data-tid="${esc(x.t.id)}"`, x.t.name, [x.t.town, x.t.phone].filter(Boolean).join(' · ') || 'கணக்குப் புத்தகம்', x.b)).join('') + (trAdv.length ? `<small class="muted" style="margin-top:6px">முன்பணம் வைத்திருப்பவர்கள் (இந்த மொத்தத்தில் சேராது):</small>` + trAdv.map(x => `<button class="item" data-act="trOpen" data-tid="${esc(x.t.id)}" style="box-shadow:none;border:1px solid var(--line)"><span class="mid"><b>${esc(x.t.name)}</b><small>முன்பணம் — அடுத்த சரக்கில் கழியும்</small></span><span class="amt grn">${money(-x.b)}</span></button>`).join('') : ''), T2)}
    ${sec('3. அவியல் கூலி நிலுவை', 'டெலிவரி முடிந்த பில்கள் மட்டும் · ' + wage.length + ' பில்', wage.map(x => it(`data-open="op:${esc(x.id)}"`, x.name, [x.no, dmy(x.date), x.town, x.phone].filter(Boolean).join(' · '), balOf(x))).join(''), T3)}
+   ${(() => { const xl = xLedger().filter(p => p.bal > 0.5).sort((a, b) => b.bal - a.bal); return sec('4. வெளி முன்பணம் / கடன்', 'டிரைவர், வாடிக்கையாளர், மற்றவர்கள் · ' + xl.length + ' பேர்', xl.map(p => it(`data-goxadv="${esc(p.k)}"`, p.xn, xTypeName(p.xt) + (p.xp ? ' · ' + p.xp : '') + ' · கடைசி ' + dmy(p.last), p.bal)).join(''), xl.reduce((a, p) => a + p.bal, 0)); })()}
    ${(() => { const fl = farmDueList(), ft = fl.reduce((a, p) => a + purBal(p), 0); return `<h2>நாம் கொடுக்க வேண்டியது</h2>` + sec('விவசாயிகள் (கொள்முதல்)', fl.length + ' பதிவு', fl.map(p => it(`data-mgo="${esc(p.loadId)}"`, p.name, [p.no, dmy(p.date), p.town, p.payBy ? dmy(p.payBy) + '-க்குள்' : ''].filter(Boolean).join(' · '), purBal(p))).join(''), ft); })()}`;
 }
+const REP_CATS = [['bill', 'பில்கள்', ['bills', 'dlv', 'in', 'out', 'paddy', 'town', 'driver', 'cust', 'top']], ['mill', 'ஆலை & அரிசி', ['mill', 'purch', 'cost']], ['money', 'பணம்', ['pl', 'cash', 'dues', 'xadv', 'capital']], ['sal', 'சம்பளம்', ['sal', 'adv']], ['exp', 'செலவு விவரம்', ['eb', 'spare', 'cost']]];
+const REP_OWNER = ['pl', 'cash', 'capital', 'cost', 'sal', 'adv'];
+let repCat = 'bill';
 let repMode = 'month', repDay = '', repMonth = '', repYear = '', repFrom = '', repTo = '', repOpen = {};
 /* the chosen period, and the same-length period just before it (for comparison) */
 function repPeriod() { const t = today(); if (!repDay) repDay = t; if (!repMonth) repMonth = t.slice(0, 7); if (!repYear) repYear = String(seasonOf(t)); if (!repFrom) repFrom = t.slice(0, 8) + '01'; if (!repTo) repTo = t;
@@ -1892,12 +1966,12 @@ function reportData() {
   /* 1 paddy in */
   const byK = k => ops.filter(o => o.kind === k), tot = { moo: sum(ops, mooOf), kg: sum(ops, kgOf) }, ptot = sum(prevOps, mooOf);
   T.push({ id: 'in', title: 'நெல் வரவு', head: ['', 'பில்', 'மூட்டை', 'கிலோ'], rows: [['அவியல்', byK('parboil').length, f2(sum(byK('parboil'), mooOf)), f2(sum(byK('parboil'), kgOf))], ['மாற்று', byK('exchange').length, f2(sum(byK('exchange'), mooOf)), f2(sum(byK('exchange'), kgOf))]], foot: ['மொத்தம்', ops.length, f2(tot.moo), f2(tot.kg)] });
-  const gRows = (l, extra) => l.map(([k, g]) => [k, f2(g.parboil), f2(g.exchange), f2(g.parboil + g.exchange)].concat(extra ? [g.cust.size, g.nw.size] : []));
-  const gFoot = (l, extra) => ['மொத்தம்', f2(sum(l, x => x[1].parboil)), f2(sum(l, x => x[1].exchange)), f2(sum(l, x => x[1].parboil + x[1].exchange))].concat(extra ? ['', ''] : []);
+  const gRows = (l, extra) => l.map(([k, g]) => [extra ? k + ' · ' + g.cust.size + ' பேர்' + (g.nw.size ? ' (' + g.nw.size + ' புதிது)' : '') : k, f2(g.parboil), f2(g.exchange), f2(g.parboil + g.exchange)]);
+  const gFoot = (l, extra) => ['மொத்தம்', f2(sum(l, x => x[1].parboil)), f2(sum(l, x => x[1].exchange)), f2(sum(l, x => x[1].parboil + x[1].exchange))];
   const gp = grp(o => o.paddy), gt = grp(o => o.town), gd = grp(o => o.driver);
   T.push({ id: 'paddy', title: 'நெல் வகை வாரியாக (மூட்டை)', head: ['நெல் வகை', 'அவியல்', 'மாற்று', 'மொத்தம்'], rows: gRows(gp), foot: gFoot(gp) });
-  T.push({ id: 'town', title: 'ஊர் வாரியாக (மூட்டை, வாடிக்கையாளர்)', head: ['ஊர்', 'அவியல்', 'மாற்று', 'மொத்தம்', 'வாடிக்கையாளர்', 'புதியவர்'], rows: gRows(gt, 1), foot: gFoot(gt, 1) });
-  T.push({ id: 'driver', title: 'டிரைவர் வாரியாக (மூட்டை, வாடிக்கையாளர்)', head: ['டிரைவர்', 'அவியல்', 'மாற்று', 'மொத்தம்', 'வாடிக்கையாளர்', 'புதியவர்'], rows: gRows(gd, 1), foot: gFoot(gd, 1) });
+  T.push({ id: 'town', title: 'ஊர் வாரியாக (மூட்டை, வாடிக்கையாளர்)', head: ['ஊர் · வாடிக்கையாளர்', 'அவியல்', 'மாற்று', 'மொத்தம்'], rows: gRows(gt, 1), foot: gFoot(gt, 1) });
+  T.push({ id: 'driver', title: 'டிரைவர் வாரியாக (மூட்டை, வாடிக்கையாளர்)', head: ['டிரைவர் · வாடிக்கையாளர்', 'அவியல்', 'மாற்று', 'மொத்தம்'], rows: gRows(gd, 1), foot: gFoot(gd, 1) });
   /* customers */
   const cs = new Set(ops.map(custKey)), nw = [...cs].filter(k => inR(first[k])).length, everC = Object.keys(first).length;
   const pc = {}; ops.forEach(o => { const k = custKey(o), x = pc[k] = pc[k] || { name: o.name, town: o.town, moo: 0, bills: 0 }; x.moo += mooOf(o); x.bills++; });
@@ -1910,7 +1984,7 @@ function reportData() {
   const income = svc + sl + ct.inc, profit = income - ct.exp, pIncome = sum(prevOps.filter(o => o.kind === 'parboil'), o => num(o.charge)) + sum(sales.filter(x => inP(x.date)), x => num(x.total)) + pct2.inc;
   T.push({ id: 'pl', title: 'வருமானம் − செலவு = லாபம்', head: ['', '₹'], rows: [['அவியல் கூலி (பில்)', f2(svc)]].concat(Object.entries(scat).sort((a, b) => b[1] - a[1]).map(([c, v]) => ['விற்பனை · ' + c, f2(v)])).concat([['இதர வரவு', f2(ct.inc)], ['மொத்த வருமானம்', f2(income)]]).concat(Object.entries(ecat).sort((a, b) => b[1] - a[1]).map(([c, v]) => ['செலவு · ' + c, neg(v)])).concat([['மொத்த செலவு', neg(ct.exp)]]), foot: ['லாபம்', f2(profit)], note: 'முதலீடு, கடன் வாங்கியது, உரிமையாளர் எடுத்தது இதில் சேராது.' });
   const o = DB.settings().cashOpen || {}, capAll = cashTotals(() => true);
-  T.push({ id: 'cash', title: 'பண நகர்வு (கையிருப்பு)', head: ['', '₹'], rows: [['பில் வசூல்', f2(ct.col)], ['இதர வரவு', f2(ct.inc)], ['முதலீடு கொண்டு வந்தது', f2(ct.cap)], ['கடன் வாங்கியது', f2(ct.loan)], ['செலவு', neg(ct.exp - ct.nocash)], ['விவசாயிகளுக்குக் கொடுத்தது', neg(ct.purPay)], ['ஆட்களுக்கு முன்பணம்', neg(ct.adv)], ['உரிமையாளர் எடுத்தது', neg(ct.own)]], foot: ['நிகர கையிருப்பு மாற்றம்', f2(ct.net)] });
+  T.push({ id: 'cash', title: 'பண நகர்வு (கையிருப்பு)', head: ['', '₹'], rows: [['பில் வசூல்', f2(ct.col)], ['இதர வரவு', f2(ct.inc)], ['முதலீடு கொண்டு வந்தது', f2(ct.cap)], ['கடன் வாங்கியது', f2(ct.loan)], ['செலவு', neg(ct.exp - ct.nocash)], ['விவசாயிகளுக்குக் கொடுத்தது', neg(ct.purPay)], ['ஆட்களுக்கு முன்பணம்', neg(ct.adv)], ['வெளி முன்பணம் / கடன் கொடுத்தது', neg(ct.xadv)], ['வெளி முன்பணம் திரும்ப வந்தது', f2(ct.xret)], ['உரிமையாளர் எடுத்தது', neg(ct.own)]], foot: ['நிகர கையிருப்பு மாற்றம்', f2(ct.net)] });
   T.push({ id: 'capital', title: 'முதலீடு (எல்லாக் காலமும்)', head: ['', '₹'], rows: [['ஆரம்ப இருப்பு', f2(num(o.amt))], ['மொத்தம் கொண்டு வந்தது', f2(capAll.cap)], ['மொத்தம் எடுத்தது', neg(capAll.own)]], foot: ['நிகர முதலீடு', f2(capAll.cap - capAll.own)] });
   /* processing cost per moottai */
   { const C = procCost(P.a === '0000' ? (DB.all('batches').map(b => b.date).sort()[0] || today()) : P.a, P.b), rate = num(st.rate);
@@ -1921,7 +1995,7 @@ function reportData() {
   T.push({ id: 'mill', title: 'அரவை (அரிசி %, ஷார்ட்டேஜ் %)', head: ['நெல் வகை', 'பேட்ச்', 'நெல் கி', 'அரிசி %', 'ஷார்ட்டேஜ் %'], rows: mr, foot: ['மொத்தம்', mT.n, f2(mT.pk), pct(mT.rice, mT.pk), pct(mT.pk - mT.out, mT.pk)] });
   /* purchases */
   const pu = DB.all('purch').filter(p => inR(p.date)), pt = {}; pu.forEach(p => { const x = pt[p.paddy] = pt[p.paddy] || { kg: 0, moo: 0, amt: 0 }; x.kg += num(p.kg); x.moo += purMoo(p); x.amt += num(p.amount); });
-  T.push({ id: 'purch', title: 'கொள்முதல்', head: ['நெல் வகை', 'கிலோ', 'மூட்டை', 'தொகை ₹', 'சராசரி மூட்டை விலை'], rows: Object.entries(pt).map(([k, x]) => [k, f2(x.kg), f2(x.moo), f2(x.amt), x.moo ? f2(x.amt / x.moo) : 0]), foot: ['மொத்தம்', f2(sum(pu, p => num(p.kg))), f2(sum(pu, purMoo)), f2(sum(pu, p => num(p.amount))), ''] });
+  T.push({ id: 'purch', title: 'கொள்முதல்', head: ['நெல் வகை · சராசரி விலை', 'மூட்டை', 'தொகை ₹'], rows: Object.entries(pt).map(([k, x]) => [k + (x.moo ? ' · ₹' + Math.round(x.amt / x.moo) + '/மூ' : ''), f2(x.moo), Math.round(x.amt)]), foot: ['மொத்தம்', f2(sum(pu, purMoo)), Math.round(sum(pu, p => num(p.amount)))] });
   /* goods out */
   const dl = []; allOps.forEach(x => (x.deliveries || []).forEach(d => { if (inR(d.date)) dl.push(d); }));
   const so = {}; Object.entries(saleNeeds([].concat(...ps.map(x => x.items || [])))).forEach(([k, v]) => { const [it, va] = k.split(':'); const n = outName(it) + (va && va !== '?' ? ' ' + va : ''); so[n] = (so[n] || 0) + v; });
@@ -1932,16 +2006,33 @@ function reportData() {
   /* EB */
   const eb = ct.man.filter(x => x.cat === 'EB பில்'), units = sum(eb, x => num(x.units)), procMoo = tot.moo + sum(DB.all('batches').filter(b => b.owner === 'own' && inR(b.date)), b => num(b.kg)) / mkg();
   T.push({ id: 'eb', title: 'EB மின்சாரம்', head: ['', ''], rows: [['EB பில் தொகை ₹', f2(sum(eb, x => num(x.amt)))], ['யூனிட்', units], ['வேலை செய்த நெல் (மூட்டை)', f2(procMoo)], ['ஒரு மூட்டைக்கு யூனிட்', procMoo ? f2(units / procMoo) : 0]], note: 'EB பில் அந்தக் காலத்தில் போட்டிருந்தால் மட்டும்.' });
+  /* bills of the period, one line each (newest first) */
+  const bl = ops.concat(sales.filter(x => inR(x.date))).sort((a, b) => String(b.date + (b.created || '')).localeCompare(String(a.date + (a.created || ''))));
+  T.push({ id: 'bills', title: 'பில்கள் பட்டியல்', head: ['பில் · பெயர்', 'நெல் மூ', '₹ / அரிசி'], rows: bl.slice(0, 300).map(x => [x.no + ' · ' + (x.name || 'நேரடி') + (repMode === 'day' ? '' : ' · ' + dmy(x.date)), x.kind === 'sale' ? '—' : f2(mooOf(x)), x.kind === 'sale' ? '₹' + Math.round(num(x.total)).toLocaleString('en-IN') : x.kind === 'exchange' ? kg(x.rice) + ' கி' : '₹' + Math.round(num(x.charge)).toLocaleString('en-IN')]), note: bl.length > 300 ? 'முதல் 300 பில்கள் மட்டும் காட்டப்படுகிறது.' : '' });
+  /* who got rice / kurunai in the period */
+  const dr = []; allOps.forEach(o => (o.deliveries || []).forEach(d => { if (inR(d.date)) dr.push([(o.name || '') + ' · ' + o.no + (repMode === 'day' ? '' : ' · ' + dmy(d.date)), d.item === 'kur' ? 'குருணை' : 'அரிசி' + (d.riceType ? ' · ' + d.riceType : ''), f2(d.item === 'kur' ? num(d.kg) : delQty(d))]); }));
+  T.push({ id: 'dlv', title: 'அரிசி / குருணை கொடுத்தது (யாருக்கு)', head: ['பெயர் · பில்', 'என்ன', 'கிலோ'], rows: dr.slice(0, 300), foot: dr.length ? ['மொத்தம் ' + dr.length + ' முறை', '', f2(dr.reduce((a, r) => a + r[2], 0))] : null });
+  /* salary: every month that falls in the period */
+  const fm = DB.all('attendance').map(x => x.id.slice(0, 7)).concat(DB.all('wpay').map(x => x.month || String(x.date || '').slice(0, 7))).filter(x => /^\d{4}-\d\d$/.test(x)).sort()[0] || today().slice(0, 7), tmk = today().slice(0, 7), months = []; for (let m = P.a.slice(0, 7) < fm ? fm : P.a.slice(0, 7); m <= (P.b.slice(0, 7) > tmk ? tmk : P.b.slice(0, 7)) && months.length < 36; m = addMonths(m, 1)) months.push(m);
+  const sr = DB.all('workers').map(w => { let P2 = 0, A2 = 0, e = 0, ot = 0, pd = 0, bal = 0; months.forEach(m => { const r = workerMonth(w, m); P2 += r.days; A2 += r.leave; e += r.earned; ot += r.ot.earned; pd += r.paid + r.ot.early + r.cut; bal += r.bal; }); return [w.name + ' · வந்தது ' + f2(P2) + ' · விடுப்பு ' + f2(A2), Math.round(e + ot), Math.round(pd), Math.round(bal)]; }).filter(r => r[1] || r[2]);
+  T.push({ id: 'sal', title: 'சம்பளம் (' + months.map(monthName).join(', ').slice(0, 60) + ')', head: ['பெயர்', 'சம்பளம் + OT', 'கொடுத்தது', 'மீதம்'], rows: sr, foot: sr.length ? ['மொத்தம்', sr.reduce((a, r) => a + r[1], 0), sr.reduce((a, r) => a + r[2], 0), sr.reduce((a, r) => a + r[3], 0)] : null, note: 'கொடுத்தது = சம்பளம் + முன்கூட்டிய OT + முன்பணக் கழிவு. முழு மாதச் சம்பளமாகக் கணக்கிடப்படுகிறது.' });
+  const ar = DB.all('workers').map(w => [w.name, Math.round(advOf(w).bal)]).filter(r => r[1]);
+  T.push({ id: 'adv', title: 'ஆட்களிடம் முன்பண பாக்கி (இன்றைய நிலவரம்)', head: ['பெயர்', '₹'], rows: ar, foot: ar.length ? ['மொத்தம்', ar.reduce((a, r) => a + r[1], 0)] : null });
+  const xl = xLedger(), xg = {}; ct.man.filter(x => x.cat === XADV_CAT || x.cat === XRET_CAT).forEach(x => { const k = xKey(x), g = xg[k] = xg[k] || [0, 0]; g[x.cat === XADV_CAT ? 0 : 1] += num(x.amt); });
+  const xr = xl.filter(p => p.bal > 0.5 || xg[p.k]).sort((a, b) => b.bal - a.bal).map(p => [p.xn + ' · ' + xTypeName(p.xt), Math.round((xg[p.k] || [0])[0]), Math.round((xg[p.k] || [0, 0])[1]), Math.round(p.bal)]);
+  T.push({ id: 'xadv', title: 'வெளி முன்பணம் / கடன்', head: ['பெயர்', 'கொடுத்தது', 'வந்தது', 'பாக்கி (இன்று)'], rows: xr, foot: xr.length ? ['மொத்தம்', xr.reduce((a, r) => a + r[1], 0), xr.reduce((a, r) => a + r[2], 0), xr.reduce((a, r) => a + r[3], 0)] : null, note: 'கொடுத்தது / வந்தது = இந்தக் காலத்தில். பாக்கி = இன்றைய நிலவரம்.' });
+  const spr = ct.man.filter(x => x.cat === 'ஸ்பேர்');
+  T.push({ id: 'spare', title: 'வாங்கிய ஸ்பேர்கள்', head: ['தேதி · பொருள்', '₹'], rows: spr.map(x => [dmy(x.date) + ' · ' + (x.item || x.note || ''), Math.round(num(x.amt))]), foot: spr.length ? ['மொத்தம்', Math.round(sum(spr, x => num(x.amt)))] : null });
   const chg = (a, b) => b ? Math.round((a - b) / b * 1000) / 10 : null;
   return { P, T, hero: { moo: tot.moo, bills: ops.length, income, profit, cust: cs.size, nw, dMoo: chg(tot.moo, ptot), dInc: chg(income, pIncome) } };
 }
-function reportHTML() { const R = reportData(), P = R.P, H = R.hero; if (!isOwner()) R.T = R.T.filter(t => !['pl', 'cash', 'capital', 'cost'].includes(t.id)); const fmt = v => typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toLocaleString('en-IN', { maximumFractionDigits: 2 })) : esc(v);
+function reportHTML() { const R = reportData(), P = R.P, H = R.hero; if (!isOwner()) R.T = R.T.filter(t => !REP_OWNER.includes(t.id)); const cat = REP_CATS.find(c => c[0] === repCat) || REP_CATS[0], cats = REP_CATS.filter(c => isOwner() || c[2].some(id => !REP_OWNER.includes(id))); R.T = cat[2].map(id => R.T.find(t => t.id === id)).filter(Boolean); const fmt = v => typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString('en-IN') : Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-IN') : v.toLocaleString('en-IN', { maximumFractionDigits: 2 })) : esc(v);
   const arrow = v => v == null ? '' : `<small style="color:${v >= 0 ? '#BFE6A8' : '#FFC2B3'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% (${P.plab})</small>`;
   const mode = [['day', 'நாள்'], ['month', 'மாதம்'], ['year', 'வருடம்'], ['range', 'தேதி முதல்–வரை'], ['all', 'எல்லாம்']];
   const pick = repMode === 'day' ? `<label>தேதி<input id="repDay" type="date" value="${repDay}"></label>` : repMode === 'month' ? `<label>மாதம்<input id="repMonth" type="month" value="${repMonth}"></label>` : repMode === 'year' ? `<label>வருடம்<select id="repYear">${Array.from({ length: 6 }, (_, i) => String(seasonOf(today()) - i)).map(y => `<option ${y === repYear ? 'selected' : ''}>${y}</option>`).join('')}</select></label>` : repMode === 'range' ? `<div class="row"><label>முதல்<input id="repFrom" type="date" value="${repFrom}"></label><label>வரை<input id="repTo" type="date" value="${repTo}"></label></div>` : '';
   const tbl = t => `<div class="rtab"><table><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.length ? t.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'n' : ''}${typeof c === 'number' && c < 0 ? ' red' : ''}">${fmt(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${t.head.length}" class="muted">இந்தக் காலத்தில் இல்லை</td></tr>`}</tbody>${t.foot ? `<tfoot><tr>${t.foot.map((c, i) => `<td class="${i ? 'n' : ''}">${fmt(c)}</td>`).join('')}</tr></tfoot>` : ''}</table></div>${t.note ? `<small class="muted">${esc(t.note)}</small>` : ''}`;
-  const open = id => repOpen[id] ?? ['in', 'paddy', 'cust', 'pl'].includes(id);
-  return `<div class="card"><div class="tabs wrap" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${mode.map(([k, n]) => `<button class="chip ${repMode === k ? 'on' : ''}" data-rep="${k}">${n}</button>`).join('')}</div>${pick}</div>
+  const open = id => repOpen[id] ?? R.T.slice(0, 3).some(t => t.id === id);
+  return `<div class="card"><div class="chips repcats">${cats.map(c => `<button class="chip ${cat[0] === c[0] ? 'on' : ''}" data-rcat="${c[0]}">${c[1]}</button>`).join('')}</div>${cat[0] === 'mill' ? '<button class="btn sm o" data-mt="ricebook">அரிசி கணக்கு (முழு விவரம்) ›</button>' : ''}</div><div class="card"><div class="mchips">${mode.map(([k, n]) => `<button class="chip ${repMode === k ? 'on' : ''}" data-rep="${k}">${n}</button>`).join('')}</div>${pick}</div>
    <section class="hero"><div><div class="lbl">${esc(P.lab)} · மொத்த நெல் வரவு</div><div class="big">${fmtM(H.moo)} மூட்டை</div>${arrow(H.dMoo)}</div>
     <div class="split" style="grid-template-columns:.7fr 1.1fr 1.3fr"><div><span>பில்கள்</span><b>${H.bills}</b></div><div><span>வாடிக்கை­யாளர்</span><b>${H.cust}</b><small>புதியவர் ${H.nw}</small></div><div><span>${isOwner() ? 'லாபம்' : 'பில்கள் / நாள்'}</span><b style="white-space:nowrap">${isOwner() ? (H.profit < 0 ? '− ₹' : '₹') + Math.round(Math.abs(H.profit)).toLocaleString('en-IN') : '—'}</b><small>${H.dInc == null ? '' : 'வருமானம் ' + (H.dInc >= 0 ? '▲' : '▼') + Math.abs(H.dInc) + '%'}</small></div></div></section>
    ${isOwner() ? '<button class="btn o" data-act="repXlsx">Excel ஆக download செய்</button>' : ''}
@@ -2015,7 +2106,7 @@ function viewMore() {
        <div class="card"><b>பில் பின்னணிப் படம்</b><div class="chips">${BG_OPTS.map(o => `<button class="chip ${bgKind(s) === o[0] ? 'on' : ''}" data-bg="${o[0]}">${o[1]}</button>`).join('')}</div></div>
        <div class="card"><b>GST (விருப்பம்)</b><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input data-set="gstOn" type="checkbox" style="width:24px;height:24px" ${s.gstOn ? 'checked' : ''}> விற்பனையில் GST option காட்டு</label>${f('gstPct', 'GST %', 1)}${f('gstin', 'GSTIN எண்')}${save}</div>`) +
      sec('types', icon('grain', 20), 'நெல் / அரிசி வகைகள்', 'வகைகள், அரிசிக் குழுக்கள் & விலை', typesCardHTML()) +
-     sec('rate', icon('cash', 20), 'கட்டணம் & கணக்கு', 'அவியல் கட்டணம், மூட்டை, அரிசி, குருணை', `<div class="card">${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${save}</div>
+     sec('rate', icon('cash', 20), 'கட்டணம் & கணக்கு', 'அவியல் கட்டணம், மூட்டை, அரிசி, குருணை', `<div class="card">${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('expOut', 'அரவையில் ஒரு மூட்டைக்கு வரும் அரிசி (கிலோ, எதிர்பார்ப்பு)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${save}</div>
        <div class="card"><b>உபபொருள் விலை (ஒரு கிலோ ₹)</b><span class="muted">சொந்த நெல் பேட்சின் அரிசி நிகர அடக்க விலைக் கணக்கில் கழிக்கப் பயன்படும்.</span><div class="row">${f('bpKur', 'குருணை', 1)}${f('bpBran', 'தவிடு', 1)}</div><div class="row">${f('bpBlack', 'கருப்பு அரிசி', 1)}${f('bpKaru', 'கருக்காய்', 1)}</div>${save}</div>
        <div class="card"><b>நெல் குறைபாடுகள்</b>${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}${save}</div>`) +
      sec('salary', icon('worker', 20), 'சம்பள விதி', 'விடுப்பு, நாள் கழிவு', `<div class="card">${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${save}</div>`) +
@@ -2036,7 +2127,7 @@ function viewMore() {
   } else if (moreTab === 'products') {
     const ps = DB.all('products');
     app.innerHTML = tabs + `<button class="btn" data-act="newProd">+ புதிய பொருள்</button>${editing ? editProdHTML() : ''}` +
-      SCATS.filter(c => c[0] !== 'paddy').map(c => { const list = ps.filter(p => p.cat === c[0]); return list.length ? `<h2>${c[1]}</h2>` + list.map(p => `<button class="item" data-ep="${esc(p.id)}">${p.img ? `<img class="pth" src="${p.img}" alt="">` : `<span class="ki">${icon('box', 22)}</span>`}<span class="mid"><b>${esc(p.name)}</b>${p.active ? '' : ' <span class="tag done">நிறுத்தப்பட்டது</span>'}<small>${esc(p.unit)} · விலை மாற்றம் ${(p.hist || []).length} முறை</small></span><span class="amt">${money(p.price)}<small>/ ${esc(p.unit)}</small></span></button>`).join('') : ''; }).join('') +
+      SCATS.filter(c => c[0] !== 'paddy').map(c => { const list = ps.filter(p => p.cat === c[0]); return list.length ? `<h2>${c[1]}</h2>` + list.map(p => `<button class="item" data-ep="${esc(p.id)}">${p.img ? `<img class="pth" src="${p.img}" alt="">` : `<span class="ki">${icon('box', 22)}</span>`}<span class="mid"><b>${esc(p.name)}</b>${p.active ? '' : ' <span class="tag done">நிறுத்தப்பட்டது</span>'}<small>${esc(p.unit)} · விலை மாற்றம் ${(p.hist || []).length} முறை</small></span><span class="amt">${urate(p.price)}<small>/ ${esc(p.unit)}</small></span></button>`).join('') : ''; }).join('') +
       '<span class="muted">நெல் விற்பனைக்கு ஒவ்வொரு முறையும் அன்றைய மூட்டை விலையைப் போடலாம், அதனால் நெல் இங்கே இல்லை.</span>';
     const fi = $('#e_img'); if (fi) fi.onchange = () => { const f = fi.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
       img.onload = () => { const M = 220, sc = Math.min(1, M / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
@@ -2084,7 +2175,7 @@ function editProdHTML() { const p = editing; return `<div class="card"><div clas
   <span class="muted">அளவு அலகு (விலை எதற்கு)</span><div class="chips">${UNITS.map(u => `<button class="chip ${p.unit === u ? 'on' : ''}" data-pu="${esc(u)}">${esc(u)}</button>`).join('')}</div>
   <label>விலை ₹ (ஒரு ${esc(p.unit)})<input id="e_price" value="${esc(p.price)}" inputmode="decimal"></label>
   ${(() => { const m = prodStock(p); if (!m) return ''; return `<div class="row"><label>ஒரு ${esc(p.unit)} = எத்தனை கிலோ (இருப்புக் கணக்கு)<input id="e_kgu" inputmode="decimal" value="${esc(p.kgu || m.kgu || '')}"></label>${m.item === 'rice' ? `<label>அரிசி வகை<select id="e_var"><option value="">—</option>${ptypes().map(t => `<option ${(p.variety || m.variety) === t.name ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>` : ''}</div>`; })()}
-  ${(p.hist || []).length ? '<b>விலை வரலாறு</b>' + p.hist.slice().reverse().map((h, i, a) => `<div class="between"><span>${dmy(h.date)}${i === 0 ? ' <span class="tag">இப்போது</span>' : ''}</span><b class="num">${money(h.price)}${a[i + 1] ? ` <small class="${h.price > a[i + 1].price ? 'red' : ''}">(${h.price > a[i + 1].price ? '▲' : '▼'} ${money(Math.abs(h.price - a[i + 1].price))})</small>` : ''}</b></div>`).join('') : ''}<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="e_active" type="checkbox" style="width:24px;height:24px" ${p.active ? 'checked' : ''}> விற்பனையில் காட்டு</label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveProd">சேமி</button></div></div>`; }
+  ${(p.hist || []).length ? '<b>விலை வரலாறு</b>' + p.hist.slice().reverse().map((h, i, a) => `<div class="between"><span>${dmy(h.date)}${i === 0 ? ' <span class="tag">இப்போது</span>' : ''}</span><b class="num">${urate(h.price)}${a[i + 1] ? ` <small class="${h.price > a[i + 1].price ? 'red' : ''}">(${h.price > a[i + 1].price ? '▲' : '▼'} ${money(Math.abs(h.price - a[i + 1].price))})</small>` : ''}</b></div>`).join('') : ''}<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="e_active" type="checkbox" style="width:24px;height:24px" ${p.active ? 'checked' : ''}> விற்பனையில் காட்டு</label><div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveProd">சேமி</button></div></div>`; }
 let trOpen = null;
 function tradersHTML() {
   if (editing && editing.trForm) { const t = editing; return `<div class="card"><b>${t.isEdit ? 'வியாபாரி விவரம் திருத்து' : 'புதிய வியாபாரி'}</b>${taField('name', 'வியாபாரி பெயர்', t.name, t.nameTa)}<div class="row"><label>ஊர்<input id="t_town" value="${esc(t.town || '')}"></label><label>போன்<input id="t_phone" value="${esc(t.phone || '')}" inputmode="numeric"></label></div>${catPicker(t.cats || [], 'data-tcat')}<div class="row"><button class="btn o" data-act="cancelEdit">ரத்து</button><button class="btn" data-act="saveTrader">சேமி</button></div></div>`; }
@@ -2136,7 +2227,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t.dataset) r
   if (t.dataset.fk) { const [k, f] = t.dataset.fk.split(':'); if (FS[k]) { FS[k]()[f] = t.value; PAGE[k] = 1; render(); return; } } });
 /* settings boxes save themselves when you leave the box */
 document.addEventListener('change', e => { const i = e.target; if (!i.dataset || i.dataset.set === undefined || view.name !== 'more') return; const s = DB.settings(), k = i.dataset.set;
-  const v = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim();
+  const v = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'expOut', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim();
   if (k === 'mootaiKg' && v <= 0) return toast('மூட்டை கிலோ 0 ஆக இருக்கக் கூடாது'); if (s[k] === v) return; s[k] = v; DB.saveSettings(s); toast('✓ சேமிக்கப்பட்டது'); });
 document.addEventListener('change', e => { const t = e.target; if (hdrDraft && t.dataset && t.dataset.hs !== undefined) { hdrDraft.lines[+t.dataset.hs].sz = +t.value; hdrPvUpdate(); hdrAuto(); } });
 let hdrDraft = null, setOpen = '', wishTab = 'farm', hdrT = 0;
@@ -2191,7 +2282,14 @@ const EXP = [
 ];
 /* cost of parboiling + milling: direct running costs, and upkeep kept on a separate line */
 const PROC_CATS = ['விறகு', 'மரத்தூள்', 'எரிபொருள் (டீசல்)', 'EB பில்', 'அவியலுக்கான சம்பளம்', 'சாக்கு / ஏற்று-இறக்கு கூலி'], MAINT_CATS = ['மெஷின் சர்வீஸ்', 'மெக்கானிக் சம்பளம்', 'எலக்ட்ரீஷியன் சார்ஜஸ்', 'ஸ்பேர்'];
-const OWN_CAT = 'உரிமையாளர் எடுத்தது', ADV_CAT = 'ஆட்களுக்கு முன்பணம்', NON_EXP = [OWN_CAT, ADV_CAT];
+const OWN_CAT = 'உரிமையாளர் எடுத்தது', ADV_CAT = 'ஆட்களுக்கு முன்பணம்', XADV_CAT = 'வெளி முன்பணம் / கடன் கொடுத்தது', XRET_CAT = 'வெளி முன்பணம் திரும்ப வந்தது', NON_EXP = [OWN_CAT, ADV_CAT, XADV_CAT];
+/* advances / loans to people outside the staff (drivers, customers, others): kept as cash records, the balance is worked out per person */
+const XTYPES = [['driver', 'டிரைவர்'], ['cust', 'வாடிக்கையாளர்'], ['other', 'மற்றவர்']];
+const xTypeName = k => (XTYPES.find(t => t[0] === k) || ['', 'மற்றவர்'])[1];
+const xKey = x => (x.xt || 'other') + '|' + String(x.xn || '').trim().toLowerCase();
+function xLedger() { const P = {}; DB.all('cash').filter(x => x.cat === XADV_CAT || x.cat === XRET_CAT).sort((a, b) => String(a.date + (a.created || '')).localeCompare(String(b.date + (b.created || '')))).forEach(x => { const k = xKey(x), p = P[k] = P[k] || { k, xt: x.xt || 'other', xn: x.xn || '', xp: '', bal: 0, list: [], last: '' }; p.bal = r2(p.bal + (x.cat === XADV_CAT ? 1 : -1) * num(x.amt)); p.list.push(Object.assign({}, x, { _bal: p.bal })); p.last = x.date; if (x.xp) p.xp = x.xp; }); return Object.values(P); }
+const xTotal = () => xLedger().reduce((a, p) => a + Math.max(0, p.bal), 0);
+let xForm = null, xOpen = '';
 /* every money movement, with the box it touched (for box balances and the manager hand-over) */
 function moneyMoves(pred) { const M = [], add = (date, amt, box, what) => { if (pred(date)) M.push({ date, amt: r2(amt), box, what }); };
   DB.all('ops').concat(DB.all('sales')).forEach(d => { if (d.cancelled) return; (d.payments || []).forEach(p => add(p.date, num(p.amt), boxOf(p), 'பில் ' + d.no)); });
@@ -2205,7 +2303,7 @@ function boxBals(upto) { const o = DB.settings().boxOpen || (DB.settings().cashO
 function mgrSince() { const last = DB.all('cash').filter(x => x.type === 'xfer' && x.from === 'mgr').sort((a, b) => String(b.date + b.created).localeCompare(String(a.date + a.created)))[0]; return last; }
 const EXP_CATS = EXP.map(e => e.n);
 const expSpec = n => EXP.find(e => e.n === n) || {};
-const CAP_CAT = 'முதலீடு (உரிமையாளர் கொண்டு வந்தது)', LOAN_CAT = 'கடன் வாங்கியது', NON_INC = [CAP_CAT, LOAN_CAT];
+const CAP_CAT = 'முதலீடு (உரிமையாளர் கொண்டு வந்தது)', LOAN_CAT = 'கடன் வாங்கியது', NON_INC = [XRET_CAT, CAP_CAT, LOAN_CAT];
 const INC_CATS = ['இதர வரவு', CAP_CAT, LOAN_CAT];
 const INC_HINT = { [CAP_CAT]: 'மில்லுக்காக வெளியிலிருந்து கொண்டு வந்த உங்கள் பணம். கையிருப்பில் கூடும், ஆனால் மில் வருமானமாகக் கணக்கில் சேராது.', [LOAN_CAT]: 'வங்கி / வெளி ஆட்களிடம் வாங்கிய கடன். கையிருப்பில் கூடும், வருமானமாகச் சேராது. திருப்பிக் கட்டுவதை "கடன் தவணை" செலவாகப் போடுங்கள்.' };
 const MODES = ['ரொக்கம்', 'UPI', 'வங்கி'];
@@ -2242,14 +2340,15 @@ function cashTotals(pred) {
   const cap = man.filter(x => x.type === 'in' && x.cat === CAP_CAT).reduce((a, x) => a + num(x.amt), 0), loan = man.filter(x => x.type === 'in' && x.cat === LOAN_CAT).reduce((a, x) => a + num(x.amt), 0);
   const out = man.filter(x => x.type === 'out'), exp = out.filter(x => !NON_EXP.includes(x.cat)).reduce((a, x) => a + num(x.amt), 0);
   const own = out.filter(x => x.cat === OWN_CAT).reduce((a, x) => a + num(x.amt), 0), adv = out.filter(x => x.cat === ADV_CAT && !x.nocash).reduce((a, x) => a + num(x.amt), 0);
+  const xadv = out.filter(x => x.cat === XADV_CAT && !x.nocash).reduce((a, x) => a + num(x.amt), 0), xret = man.filter(x => x.type === 'in' && x.cat === XRET_CAT).reduce((a, x) => a + num(x.amt), 0);
   const nocash = out.filter(x => x.nocash).reduce((a, x) => a + num(x.amt), 0), cashExp = exp - out.filter(x => x.nocash && !NON_EXP.includes(x.cat)).reduce((a, x) => a + num(x.amt), 0);
   let purPay = 0; DB.all('purch').forEach(p => (p.payments || []).forEach(x => { if (pred(x.date)) purPay += num(x.amt); }));
   const incCats = {}; cols.forEach(x => Object.entries(x.split).forEach(([k, f]) => incCats[k] = (incCats[k] || 0) + x.amt * f));
   man.filter(x => x.type === 'in' && !NON_INC.includes(x.cat)).forEach(x => incCats[x.cat] = (incCats[x.cat] || 0) + num(x.amt));
-  return { col, inc, cap, loan, exp, own, adv, purPay, nocash, net: r2(col + inc + cap + loan - cashExp - own - adv - purPay), man, cols, incCats };
+  return { col, inc, cap, loan, exp, own, adv, xadv, xret, purPay, nocash, net: r2(col + inc + cap + loan + xret - cashExp - own - adv - xadv - purPay), man, cols, incCats };
 }
 const cashDetail = x => { const sp = expSpec(x.cat), bits = [];
-  if (sp.q && num(x.qty)) bits.push(fq(x.qty) + ' ' + (x.unit || sp.q) + ' × ' + money(x.rate));
+  if (sp.q && num(x.qty)) bits.push(fq(x.qty) + ' ' + (x.unit || sp.q) + ' × ' + urate(x.rate));
   if (sp.eb && x.units) bits.push(x.units + ' யூனிட்' + (x.billMonth ? ' · ' + monthName(x.billMonth) : ''));
   if (x.item) bits.push(x.item); if (x.mode) bits.push(x.mode); if (x.note) bits.push(x.note); if (x.photo) bits.push('பில் படம் உண்டு');
   return bits.join(' · '); };
@@ -2281,7 +2380,7 @@ function workerMonth(w, m) {
   const days = P + H * 0.5, st = DB.settings();
   /* monthly staff: paidLeave days a month are free; each leave day beyond that cuts salary / monthDays */
   const leave = A + H * 0.5, extra = Math.max(0, leave - num(st.paidLeave)), perDay = num(w.rate) / (num(st.monthDays) || 30);
-  const earned = w.wage === 'month' ? Math.max(0, r2(num(w.rate) - perDay * extra)) : r2(num(w.rate) * days);
+  const earned = w.wage === 'month' ? Math.max(0, rup(num(w.rate) - perDay * extra)) : rup(num(w.rate) * days);
   const pays = DB.all('wpay').filter(p => p.wid === w.id && p.month === m && isSalPay(p));
   const paid = pays.reduce((a, p) => a + num(p.amt), 0), ot = otOf(w, m), cr = cutRec(w, m), cut = cr ? num(cr.amt) : 0;
   return { P, H, A, days, leave, extra, perDay, earned, paid: r2(paid), ot, cut, cutRec: cr, bal: r2(earned + ot.earned - ot.early - cut - paid), pays };
@@ -2290,29 +2389,20 @@ const dateNav = (val, ax) => `<div class="between card" style="padding:8px;flex-
 
 function viewAcc() {
   setTitle('கணக்கு');
-  const tabs = `<div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${[['cash', 'வரவு-செலவு', 'cash'], ['att', 'வருகை', 'cal'], ['salary', 'சம்பளம்', 'bill'], ['adv', 'முன்பணம்', 'cash'], ['workers', 'ஆட்கள்', 'worker']].filter(t => isOwner() || t[0] !== 'workers').map(t => `<button class="chip ichip ${accTab === t[0] ? 'on' : ''}" data-ax="tab" data-av="${t[0]}">${icon(t[2], 18)} ${t[1]}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${[['cash', 'வரவு-செலவு', 'cash'], ['att', 'வருகை', 'cal'], ['salary', 'சம்பளம்', 'bill'], ['adv', 'முன்பணம்', 'cash'], ['xadv', 'வெளி கடன்', 'users'], ['workers', 'ஆட்கள்', 'worker']].filter(t => isOwner() || t[0] !== 'workers').map(t => `<button class="chip ichip ${accTab === t[0] ? 'on' : ''}" data-ax="tab" data-av="${t[0]}">${icon(t[2], 18)} ${t[1]}</button>`).join('')}</div>`;
   let h = '';
   if (accTab === 'cash') {
-    const d = cashTotals(x => x === accDate), m = cashTotals(x => x && x.startsWith(accDate.slice(0, 7)));
+    const d = cashTotals(x => x === accDate);
     const dl = new Date(accDate + 'T00:00:00').toLocaleDateString('ta-IN', { weekday: 'short', day: 'numeric', month: 'long' }) + (accDate === today() ? ' (இன்று)' : '');
-    h += dateNav(dl, 'day') + `<section class="hero"><div><div class="lbl">இந்த நாள் இருப்பு (வரவு − செலவு)</div><div class="big">${money(d.net)}</div></div>
+    h += `<div class="row"><button class="btn" data-ax="newCash" data-av="in">+ வரவு</button><button class="btn or" data-ax="newCash" data-av="out">+ செலவு</button></div>` + (accForm ? cashFormHTML() : '') + dateNav(dl, 'day') + `<section class="hero"><div><div class="lbl">இந்த நாள் இருப்பு (வரவு − செலவு)</div><div class="big">${money(d.net)}</div></div>
       <div class="split"><div><span>வரவு (பில் ${money(d.col)} + இதர ${money(d.inc)}${d.cap + d.loan ? ' + முதலீடு/கடன் ' + money(d.cap + d.loan) : ''})</span><b>${money(d.col + d.inc + d.cap + d.loan)}</b></div><div><span>செலவு${d.own ? ' + எடுத்தது' : ''}</span><b>${money(d.exp + d.own)}</b></div></div></section>
-      ${boxCardHTML()}
-      <div class="row"><button class="btn" data-ax="newCash" data-av="in">+ வரவு</button><button class="btn or" data-ax="newCash" data-av="out">+ செலவு</button></div>`;
-    if (accForm) h += cashFormHTML();
+      ${boxCardHTML()}`;
     const lines = d.cols.map(x => `<div class="item" style="cursor:default"><span class="ki ${x.kind}">${icon(x.kind === 'sale' ? 'cart' : 'paddy', 22)}</span><span class="mid"><b>${esc(Object.keys(x.split).join(' + ') || 'பில் வசூல்')}</b><small>${esc(x.label)}</small></span><span class="amt" style="color:var(--g)">+ ${money(x.amt)}</span></div>`).join('') +
       d.man.filter(x => x.type === 'xfer').map(x => `<div class="item" style="cursor:default"><span class="ki">${icon('swap', 22)}</span><span class="mid"><b>கை மாற்றம்</b><small>${boxName(x.from)} → ${boxName(x.to)}${x.note ? ' · ' + esc(x.note) : ''}</small></span><span class="amt">${money(x.amt)}</span></div>`).join('') +
       d.man.filter(x => x.type !== 'xfer').map(x => `<button class="item" data-ax="editCash" data-av="${esc(x.id)}"><span class="ki ${x.type === 'out' ? 'sale' : ''}">${icon(x.type === 'out' ? 'out' : 'in', 22)}</span><span class="mid"><b>${esc(x.cat)}</b><small>${esc(cashDetail(x))}</small></span><span class="amt" style="color:${x.type === 'out' ? 'var(--red)' : 'var(--g)'}">${x.type === 'out' ? '− ' : '+ '}${money(x.amt)}</span></button>`).join('');
     h += '<h2>இந்த நாளின் பதிவுகள்</h2>' + (lines || '<div class="card muted">இந்த நாளில் பதிவு இல்லை.</div>');
-    const mk = accDate.slice(0, 7), cats = {}; m.man.filter(x => x.type === 'out' && x.cat !== OWN_CAT).forEach(x => cats[x.cat] = (cats[x.cat] || 0) + num(x.amt));
-    const rowsOf = o => Object.entries(o).filter(e => e[1] > 0.004).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="between"><span>${esc(c)}</span><span class="num">${money(v)}</span></div>`).join('');
-    if (isOwner()) h += `<h2>${monthName(mk)} மொத்தம்</h2><div class="card"><div class="between"><span>வரவு</span><b class="num" style="color:var(--g)">${money(m.col + m.inc)}</b></div>${m.cap ? `<div class="between"><span>முதலீடு கொண்டு வந்தது</span><b class="num" style="color:var(--g)">${money(m.cap)}</b></div>` : ''}${m.loan ? `<div class="between"><span>கடன் வாங்கியது</span><b class="num" style="color:var(--g)">${money(m.loan)}</b></div>` : ''}<div class="between"><span>செலவு</span><b class="num red">${money(m.exp)}</b></div>${m.own ? `<div class="between"><span>உரிமையாளர் எடுத்தது</span><b class="num red">${money(m.own)}</b></div>` : ''}<div class="between" style="font-size:18px;border-top:1px solid var(--line);padding-top:8px"><span>இந்த மாத இருப்பு</span><b class="num">${money(m.net)}</b></div></div>
-      ${Object.keys(m.incCats).length ? `<div class="card"><b>வரவு வகை வாரியாக</b>${rowsOf(m.incCats)}</div>` : ''}
-      ${Object.keys(cats).length ? `<div class="card"><b>செலவு வகை வாரியாக</b>${rowsOf(cats)}</div>` : ''}`;
-    const eb = DB.all('cash').filter(x => x.cat === 'EB பில்').sort((a, b) => String(b.billMonth || b.date).localeCompare(String(a.billMonth || a.date))).slice(0, 12);
-    if (eb.length) h += `<div class="card"><b>EB பில் · மாத யூனிட்</b>${eb.map(x => `<div class="between"><span>${x.billMonth ? monthName(x.billMonth) : dmy(x.date)}</span><span class="num">${x.units ? x.units + ' யூனிட் · ' : ''}${money(x.amt)}</span></div>`).join('')}</div>`;
-    const sp = m.man.filter(x => x.cat === 'ஸ்பேர்');
-    if (sp.length) h += `<div class="card"><b>${monthName(mk)} · வாங்கிய ஸ்பேர்கள்</b>${sp.map(x => `<button class="between" style="border:0;background:none;padding:4px 0;text-align:left;cursor:pointer" data-ax="editCash" data-av="${esc(x.id)}"><span>${dmy(x.date)} · ${esc(x.item || '')}${x.photo ? ' <span class="tag">படம்</span>' : ''}</span><span class="num">${money(x.amt)}</span></button>`).join('')}</div>`;
+    if (isOwner()) h += `<button class="card todayl" data-repgo="money"><span>${icon('chart', 20)} ${monthName(accDate.slice(0, 7))} மொத்தம், வகை வாரியாக, EB, ஸ்பேர்</span><small class="muted">அறிக்கையில் ›</small></button>`;
+  } else if (accTab === 'xadv') { h += xadvTabHTML();
   } else if (accTab === 'adv') { h += advTabHTML();
   } else if (accTab === 'workers' && !isOwner()) { h += '<div class="card muted">ஆட்கள் பட்டியல் மாற்றம் உரிமையாளர் மட்டும்.</div>';
   } else if (accTab === 'workers') {
@@ -2339,7 +2429,7 @@ function viewAcc() {
     const cards = ws.map(w => { const r = workerMonth(w, accMonth); tot.e += r.earned; tot.p += r.paid; const open = payFor === w.id;
       return `<div class="card"><button class="between" style="border:0;background:none;padding:0;text-align:left;cursor:pointer" data-ax="payFor" data-av="${esc(w.id)}"><span><b>${esc(w.name)}</b><small class="muted" style="display:block">${w.wage === 'month' ? 'மாதச் சம்பளம் ' + money(w.rate) : 'நாள் கூலி ' + money(w.rate)} · வந்தது ${r.P} நாள்${r.H ? ' + ' + r.H + ' அரை' : ''}${r.leave ? ' · விடுப்பு ' + r.leave + (w.wage === 'month' ? (r.extra > 0 ? ' (' + r.extra + ' கழிவு)' : ' (சம்பளத்துடன்)') : '') : ''}</small></span>${(() => { const pb = r2(r.bal - (r.cutRec ? 0 : plannedCut(w, r))); return `<span class="amt num ${pb > 0.5 ? 'red' : ''}">${money(pb)}<small>${pb > 0.5 ? 'கொடுக்க வேண்டியது' : pb < -0.5 ? 'கூடுதலாகக் கொடுத்தது' : 'முடிந்தது'}</small></span>`; })()}</button>
         ${open ? salaryOpenHTML(w, r) : ''}</div>`; }).join('');
-    if (ws.length) h += `<div class="grid2"><div class="card stat"><span>இந்த மாதம் சம்பாதித்தது</span><b>${money(tot.e)}</b></div><div class="card stat"><span>கொடுத்தது</span><b>${money(tot.p)}</b></div></div>` + cards;
+    if (ws.length) h += cards + (isOwner() ? `<button class="card todayl" data-repgo="sal"><span>${icon('chart', 20)} ${monthName(accMonth)} சம்பள மொத்தம், முன்பண பாக்கி</span><small class="muted">அறிக்கையில் ›</small></button>` : '');
   }
   app.innerHTML = tabs + h;
   if (wForm) bindTa(wForm, ['name']);
@@ -2349,20 +2439,36 @@ const lastOtAmt = work => { const e = otEntries().filter(x => x.work === work).s
 /* how much of the advance to cut this month: saved choice, else today's pick, else the worker's usual cut (or the whole balance) — never more than is owed or due */
 function plannedCut(w, r) { const a = advOf(w), cr = r.cutRec, room = Math.max(0, r.earned + r.ot.earned - r.ot.early - r.paid + (cr ? num(cr.amt) : 0)), bal = Math.max(0, a.bal + (cr ? num(cr.amt) : 0));
   if (cr) return num(cr.amt); const pick = (view.cutSel || {})[w.id]; const want = pick != null ? num(pick) : (num(w.advPlan) || bal); return r2(Math.max(0, Math.min(want, bal, room))); }
+/* salary worked out up to a chosen day of the month (for paying in the middle of the month) */
+function tillOf(w, m, d, pc) { const st = DB.settings(), md = num(st.monthDays) || 30, dn = Math.min(md, +d.slice(8, 10) || 1);
+  let P = 0, H = 0, A = 0; DB.all('attendance').filter(a => a.id.startsWith(m) && a.id <= d).forEach(a => { const v = a.marks[w.id]; if (v === 'P') P++; else if (v === 'H') H++; else if (v === 'A') A++; });
+  const leave = A + H * 0.5, perDay = num(w.rate) / md, earned = w.wage === 'month' ? rup(Math.max(0, perDay * (dn - Math.max(0, leave - num(st.paidLeave))))) : rup(num(w.rate) * (P + H * 0.5));
+  let ot = 0, early = 0; otEntries().forEach(e => { if (String(e.date).slice(0, 7) !== m || e.date > d) return; (e.lines || []).forEach(l => { if (l.wid === w.id) { ot += num(l.amt); if (e.paidNow) early += num(l.amt); } }); });
+  DB.all('wpay').forEach(p => { if (p.kind === 'otpay' && p.wid === w.id && p.month === m && (p.date || '') <= d) early += num(p.amt); });
+  const paid = DB.all('wpay').filter(p => p.wid === w.id && p.month === m && isSalPay(p) && (p.date || '') <= d).reduce((a, p) => a + num(p.amt), 0);
+  return { P, H, A, leave, earned, ot: r2(ot), early: r2(early), paid: r2(paid), cut: r2(pc), bal: r2(earned + ot - early - paid - pc) }; }
+function tillHTML(w, pc) { const t = today(), m = accMonth, last = m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, '0'); if (m > t.slice(0, 7)) return '';
+  const d = view.tillD && view.tillD.startsWith(m) ? view.tillD : (t.startsWith(m) ? t : last), x = tillOf(w, m, d, pc);
+  return `<div class="gbox"><div class="between" style="flex-wrap:wrap;gap:6px"><b>இந்தத் தேதி வரை கணக்கு</b><input type="date" id="tillD" value="${d}" min="${m}-01" max="${last}" style="flex:0 0 150px;min-width:0"></div>
+    <div class="between"><span>வந்தது ${x.P + x.H * 0.5} நாள் · விடுப்பு ${x.leave} நாள்</span></div>
+    <div class="between"><span>சம்பளம் (இதுவரை)</span><b class="num">${money(x.earned)}</b></div>${x.ot ? `<div class="between"><span>+ ஓவர்டைம்</span><b class="num">${money(x.ot)}</b></div>` : ''}${x.early ? `<div class="between"><span>− முன்பே கொடுத்த ஓவர்டைம்</span><b class="num">${money(x.early)}</b></div>` : ''}${x.cut ? `<div class="between"><span>− முன்பணக் கழிவு</span><b class="num">${money(x.cut)}</b></div>` : ''}${x.paid ? `<div class="between"><span>− கொடுத்தது</span><b class="num">${money(x.paid)}</b></div>` : ''}
+    <div class="between"><span>இதுவரை கொடுக்க வேண்டியது</span><b class="num" style="font-size:17px">${money(Math.max(0, x.bal))}</b></div></div>`; }
 function salaryOpenHTML(w, r) { const a = advOf(w), pc = plannedCut(w, r), advBal = r2(a.bal + (r.cutRec ? num(r.cutRec.amt) : 0)), plan = num(w.advPlan) || advBal, pay = r2(r.bal - (r.cutRec ? 0 : pc)), otLeft = r2(r.ot.earned - r.ot.early);
   const line = (l, v, st) => `<div${st ? ` style="${st}"` : ''}><span>${l}</span><b>${v}</b></div>`;
-  return `<div class="sum">${line('சம்பாதித்தது' + (w.wage === 'month' ? (r.extra > 0 ? ` (${money(w.rate)} − கூடுதல் விடுப்பு ${r.extra} × ${money(r.perDay)})` : ` (விடுப்பு ${r.leave} நாள், அனுமதிக்குள்)`) : ` (${r.days} நாள் × ${money(w.rate)})`), money(r.earned))}
+  return `<div class="sum">${line((w.wage === 'month' ? 'மாதச் சம்பளம்' : 'கூலி') + (w.wage === 'month' ? (r.extra > 0 ? ` (${money(w.rate)} − கூடுதல் விடுப்பு ${r.extra} × ${urate(r.perDay)})` : ` (விடுப்பு ${r.leave} நாள், அனுமதிக்குள்)`) : ` (${r.days} நாள் × ${money(w.rate)})`), money(r.earned))}
      ${r.ot.earned ? line('+ ஓவர்டைம் (' + OT_WORK.filter(([k]) => r.ot.by[k]).map(([k, n]) => n + ' ' + money(r.ot.by[k])).join(' · ') + ')', '+ ' + money(r.ot.earned)) : ''}
      ${r.ot.early ? line('− முன்பே கொடுத்த ஓவர்டைம்', '− ' + money(r.ot.early)) : ''}
      ${advBal > 0.5 || r.cutRec ? line('− முன்பணக் கழிவு' + (r.cutRec ? ' (சேமித்தது)' : ''), '− ' + money(pc)) : ''}
-     ${r.paid ? line('− ஏற்கனவே கொடுத்தது', '− ' + money(r.paid)) : ''}${line('கொடுக்க வேண்டியது', money(pay), 'font-size:18px')}</div>
+     ${r.paid ? line('− ஏற்கனவே கொடுத்தது', '− ' + money(r.paid)) : ''}${line('மாத முடிவில் கொடுக்க வேண்டியது', money(pay), 'font-size:16.5px')}</div>
+    ${tillHTML(w, pc)}
     ${advBal > 0.5 || r.cutRec ? `<div class="gbox"><b>முன்பணம் பாக்கி ${money(advBal)} · இந்த மாதம் கழிப்பது</b><div class="chips">${[[0, '₹0 · இந்த மாதம் வேண்டாம்']].concat([...new Set([3000, 5000, num(w.advPlan)].filter(v => v > 0 && v < advBal))].sort((x, y) => x - y).map(v => [v, money(v) + (v === num(w.advPlan) ? ' (வழக்கம்)' : '')])).concat([[advBal, 'முழுதும்']]).map(([v, n]) => `<button class="chip ${Math.abs(pc - v) < 0.5 ? 'on' : ''}" data-ax="cutPick" data-av="${esc(w.id)}|${v}">${n}</button>`).join('')}</div>
       <div class="row"><input id="cutOther" inputmode="decimal" placeholder="வேறு தொகை"><button class="btn sm o" data-ax="cutOther" data-av="${esc(w.id)}" style="flex:0 0 auto">சரி</button></div>
       ${pc < Math.min(plan, advBal) - 0.5 ? `<label>குறைவாகக் கழிக்கும் காரணம்<input id="cutNote" value="${esc((r.cutRec && r.cutRec.note) || (view.cutNote || {})[w.id] || '')}" placeholder="உ.ம். அவர் கேட்டார் — அடுத்த மாதம்"></label>` : ''}</div>` : ''}
     ${r.pays.map(p => `<div class="between"><span>${dmy(p.date)} · ${esc(p.kind || 'சம்பளம்')}${p.mode ? ' · ' + esc(p.mode) : ''}</span><b class="num">${money(p.amt)}</b></div>`).join('')}
     <div class="chips">${MODES.map(k => `<button class="chip ${(view.payMode || 'ரொக்கம்') === k ? 'on' : ''}" data-ax="payMode" data-av="${k}">${k}</button>`).join('')}</div>
     <div class="row"><input id="payW" inputmode="decimal" placeholder="தொகை" value="${pay > 0 ? pay : ''}"><button class="btn sm" style="flex:0 0 auto" data-ax="payWorker" data-av="${esc(w.id)}">சம்பளம் கொடு</button></div>
-    ${otLeft > 0.5 ? `<div class="row"><input id="otPayAmt" inputmode="decimal" placeholder="ஓவர்டைம் ${money(otLeft)}" value="${otLeft}" style="min-width:96px"><button class="btn sm o" style="flex:0 0 auto" data-ax="otPayNow" data-av="${esc(w.id)}">ஓவர்டைம் பணம் கொடு</button></div>` : `<div class="row"><input id="otPayAmt" inputmode="decimal" placeholder="ஓவர்டைம் / முன்பணம் கேட்டால்"><button class="btn sm o" style="flex:0 0 auto" data-ax="otPayNow" data-av="${esc(w.id)}">இப்போது கொடு</button></div>`}
+    ${otLeft > 0.5 ? `<div class="row"><input id="otPayAmt" inputmode="decimal" placeholder="ஓவர்டைம் ${money(otLeft)}" value="${otLeft}" style="min-width:80px"><button class="btn sm o" style="flex:0 0 auto" data-ax="otPayNow" data-av="${esc(w.id)}">OT பணம் கொடு</button></div>` : `<div class="row"><input id="otPayAmt" inputmode="decimal" placeholder="ஓவர்டைம் / முன்பணம் கேட்டால்"><button class="btn sm o" style="flex:0 0 auto" data-ax="otPayNow" data-av="${esc(w.id)}">இப்போது கொடு</button></div>`}
+    ${w.upi && pay > 0 ? `<a class="btn sm o" style="text-decoration:none" href="upi://pay?pa=${encodeURIComponent(w.upi)}&pn=${encodeURIComponent(w.nameEn || w.name)}&am=${Math.round(pay)}&cu=INR&tn=${encodeURIComponent('Salary ' + accMonth)}">UPI-ல் ${money(pay)} அனுப்பு (PIN நீங்கள் போட வேண்டும்)</a><small class="muted">அனுப்பிய பிறகு மேலே "சம்பளம் கொடு" (UPI) அழுத்திப் பதிவு செய்யுங்கள்.</small>` : ''}
     <div class="row"><button class="btn sm o" data-ax="rcpt" data-av="${esc(w.id)}">சம்பள ரசீது</button><button class="btn sm o" data-ax="advFor" data-av="${esc(w.id)}">+ முன்பணம் கொடு</button></div>`; }
 function otDayHTML(ws) { const day = otEntries().filter(e => e.date === accDate), nm = id => (DB.get('workers', id) || { name: '?' }).name;
   let h = `<h2>ஓவர்டைம் · ${dmy(accDate)}</h2>` + day.map(e => `<div class="card" style="gap:4px"><div class="between"><b>${otWorkName(e.work)}${e.task ? ' · ' + esc(e.task) : ''}${e.hours ? ' · ' + esc(e.hours) + ' மணி' : ''}</b><b>${money((e.lines || []).reduce((a, l) => a + num(l.amt), 0))}</b></div><small class="muted">${(e.lines || []).map(l => esc(nm(l.wid)) + ' ' + money(l.amt)).join(' · ')}${e.paidNow ? ' · அப்போதே கொடுத்தது' : ' · சம்பளத்துடன்'}</small><button class="chip" data-ax="otDel" data-av="${esc(e.id)}" style="align-self:flex-start;min-height:34px;color:#C0392B">நீக்கு</button></div>`).join('');
@@ -2380,6 +2486,28 @@ function otDayHTML(ws) { const day = otEntries().filter(e => e.date === accDate)
 const otTasks = () => { const s = new Set(OT_TASKS); otEntries().forEach(e => { if (e.work === 'other' && e.task) s.add(e.task); }); return [...s]; };
 const keepOt = () => { const f = otForm; if (!f) return; const g = id => $(id); if (g('#otAmt')) f.amt = g('#otAmt').value; if (g('#otHours')) f.hours = g('#otHours').value; if (g('#otTaskIn') && g('#otTaskIn').value.trim()) f.task = g('#otTaskIn').value.trim(); app.querySelectorAll('[data-otw]').forEach(i => { f.sel[i.dataset.otw] = i.value; }); };
 /* advances tab: who owes how much, and each worker's book */
+function xadvTabHTML() { const L = xLedger(), owe = L.filter(p => p.bal > 0.5).sort((a, b) => b.bal - a.bal), done = L.filter(p => p.bal <= 0.5), tot = owe.reduce((a, p) => a + p.bal, 0), byT = t => owe.filter(p => p.xt === t).reduce((a, p) => a + p.bal, 0);
+  let h = `<section class="hero"><div><div class="lbl">வெளியே கொடுத்து வர வேண்டியது · ${owe.length} பேர்</div><div class="big">${money(tot)}</div></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))">${XTYPES.map(([k, n]) => `<div><span>${n.replace('வாடிக்கையாளர்', 'வாடிக்கை­யாளர்')}</span><b>${money(byT(k))}</b></div>`).join('')}</div></section>
+   <div class="row"><button class="btn" data-ax="xNew" data-av="give">+ கொடு</button><button class="btn o" data-ax="xNew" data-av="ret">+ திரும்ப வந்தது</button></div>`;
+  if (xForm) h += xFormHTML(L);
+  const card = p => { const open = xOpen === p.k; return `<div class="card" style="gap:6px"><button class="between" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit" data-ax="xOpen" data-av="${esc(p.k)}"><span><b>${esc(p.xn)}</b><small class="muted" style="display:block">${xTypeName(p.xt)}${p.xp ? ' · ' + esc(p.xp) : ''} · கடைசி ${dmy(p.last)}</small></span><b class="num ${p.bal > 0.5 ? 'red' : ''}" style="font-size:18px">${p.bal > 0.5 ? money(p.bal) : 'சரி ✓'}</b></button>
+    ${open ? p.list.slice().reverse().map(x => `<div class="between" style="font-size:14px;gap:6px"><span>${dmy(x.date)} · ${x.cat === XADV_CAT ? (x.nocash ? 'பழைய பாக்கி' : 'கொடுத்தது') : 'திரும்ப வந்தது'}${x.mode && !x.nocash ? ' · ' + esc(x.mode) : ''}${x.note ? ' · ' + esc(x.note) : ''}</span><span style="display:flex;gap:6px;align-items:center;flex:none"><b class="num" style="white-space:nowrap;color:${x.cat === XADV_CAT ? 'var(--red)' : 'var(--g)'}">${x.cat === XADV_CAT ? '+' : '−'}${money(x.amt)}</b>${isOwner() ? `<button class="chip" style="min-height:30px;padding:0 8px;flex:none;white-space:nowrap" data-ax="xDel" data-av="${esc(x.id)}" aria-label="நீக்கு">✕</button>` : ''}</span></div>`).join('') + `<div class="row"><button class="btn sm o" data-ax="xFor" data-av="ret|${esc(p.k)}">திரும்ப வாங்கு</button><button class="btn sm o" data-ax="xFor" data-av="give|${esc(p.k)}">மேலும் கொடு</button>${p.xp ? `<a class="btn sm o" style="text-decoration:none" href="tel:${esc(p.xp)}">அழை</a>` : ''}</div>` : ''}</div>`; };
+  h += owe.length ? owe.map(card).join('') : '<div class="card muted">வெளியே யாருக்கும் பாக்கி இல்லை ✓</div>';
+  if (done.length) h += `<h2>கணக்கு முடிந்தவர்கள் (${done.length})</h2>` + done.map(card).join('');
+  return h; }
+function xFormHTML(L) { const f = xForm, give = f.mode === 'give', bal = (L.find(p => p.k === xKey(f)) || { bal: 0 }).bal;
+  const names = [...new Set((f.xt === 'driver' ? DB.all('drivers').map(d => d.name) : f.xt === 'cust' ? DB.all('customers').map(c => c.name) : []).concat(L.filter(p => p.xt === f.xt).map(p => p.xn)).filter(Boolean))].slice(0, 300);
+  return `<div class="card" style="border:2px solid ${give ? '#C0392B' : 'var(--g)'}"><b>${give ? 'முன்பணம் / கடன் கொடு' : 'திரும்ப வந்த பணம்'}</b>
+    <div class="tabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${XTYPES.map(([k, n]) => `<button class="chip ${f.xt === k ? 'on' : ''}" data-ax="xType" data-av="${k}">${n}</button>`).join('')}</div>
+    <label>பெயர்<input id="xName" list="xNames" value="${esc(f.xn || '')}" autocomplete="off"></label><datalist id="xNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    ${f.xn && bal ? `<small class="muted">இவரிடம் இப்போது பாக்கி: <b class="${bal > 0.5 ? 'red' : ''}">${money(bal)}</b></small>` : ''}
+    <div class="row"><label>தொகை ₹<input id="xAmt" inputmode="decimal" value="${esc(f.amt || '')}"></label><label>தேதி<input id="xDate" type="date" value="${esc(f.date || today())}"></label></div>
+    <label>போன் (விருப்பம்)<input id="xPhone" inputmode="numeric" value="${esc(f.xp || '')}"></label>
+    ${give ? `<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="xOld" type="checkbox" style="width:24px;height:24px;flex:none" ${f.old ? 'checked' : ''}> பழைய பாக்கி (ஆப்புக்கு முன் கொடுத்தது — இன்று பணம் போகவில்லை)</label>` : ''}
+    ${f.old && give ? '' : `<div class="chips">${MODES.map(m => `<button class="chip ${(f.pm || 'ரொக்கம்') === m ? 'on' : ''}" data-ax="xMode" data-av="${m}">${m}</button>`).join('')}</div>`}
+    <label>குறிப்பு<input id="xNote" value="${esc(f.note || '')}" placeholder="உ.ம். லோடு அட்வான்ஸ்"></label>
+    <div class="row"><button class="btn o" data-ax="xCancel">ரத்து</button><button class="btn" data-ax="xSave">சேமி</button></div></div>`; }
+const keepX = () => { if (!xForm) return; const g = id => $(id) ? $(id).value : undefined; xForm.xn = g('#xName') ?? xForm.xn; xForm.amt = g('#xAmt') ?? xForm.amt; xForm.date = g('#xDate') ?? xForm.date; xForm.xp = g('#xPhone') ?? xForm.xp; xForm.note = g('#xNote') ?? xForm.note; if ($('#xOld')) xForm.old = $('#xOld').checked; };
 function advTabHTML() { const ws = DB.all('workers'), rows = ws.map(w => ({ w, a: advOf(w) })).filter(x => Math.abs(x.a.bal) > 0.5 || (advForm && advForm.wid === x.w.id)).sort((a, b) => b.a.bal - a.a.bal), tot = rows.reduce((a, x) => a + Math.max(0, x.a.bal), 0);
   if (advBook) { const w = DB.get('workers', advBook); if (w) return advBookHTML(w); advBook = null; }
   return `<section class="hero"><div><div class="lbl">ஆட்களிடம் முன்பணம் பாக்கி</div><div class="big">${money(tot)}</div></div><div class="split"><div><span>பேர்</span><b>${rows.filter(x => x.a.bal > 0.5).length}</b></div><div><span>இந்த மாதம் கொடுத்தது</span><b>${money(DB.all('wpay').filter(p => p.kind === 'adv' && String(p.date).slice(0, 7) === today().slice(0, 7)).reduce((a, p) => a + num(p.amt), 0))}</b></div></div></section>
@@ -2404,22 +2532,27 @@ function advBookHTML(w) { const a = advOf(w);
     <div class="card"><div class="rtab"><table><thead><tr><th>தேதி</th><th>விவரம்</th><th>கொடுத்தது</th><th>கழிந்தது</th><th>பாக்கி</th></tr></thead><tbody>${a.list.map(p => `<tr><td>${dmy(p.date)}</td><td style="font-size:13px">${p.kind === 'advopen' ? 'ஆரம்ப பாக்கி' : p.kind === 'adv' ? 'முன்பணம்' : monthName(p.month) + ' சம்பளத்தில்'}${p.note ? ' · ' + esc(p.note) : ''}</td><td class="n">${p.kind !== 'advcut' ? money(p.amt) : ''}</td><td class="n">${p.kind === 'advcut' ? money(p.amt) : ''}</td><td class="n">${money(p._bal)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">பதிவு இல்லை</td></tr>'}</tbody></table></div></div>`; }
 /* salary receipt / advance book as a picture (Tamil, Hindi or both) */
 const RL = { salary: ['மாதச் சம்பளம்', 'मासिक वेतन'], daywage: ['நாள் கூலி', 'दैनिक मज़दूरी'], present: ['வந்த நாள்', 'हाज़िर दिन'], leave: ['விடுப்பு', 'छुट्टी'], leaveCut: ['விடுப்புக் கழிவு', 'छुट्टी कटौती'], ot: ['ஓவர்டைம்', 'ओवरटाइम'], otEarly: ['முன்பே கொடுத்த ஓவர்டைம்', 'पहले दिया ओवरटाइम'], advCut: ['முன்பணக் கழிவு', 'एडवांस कटौती'], paid: ['கொடுத்தது', 'दिया गया'], due: ['இன்னும் கொடுக்க வேண்டியது', 'बाकी देना'], advBal: ['முன்பணம் பாக்கி', 'बाकी एडवांस'], title: ['சம்பள ரசீது', 'वेतन रसीद'], month: ['மாதம்', 'महीना'], name: ['பெயர்', 'नाम'], avial: ['அவியல்', 'उबालना'], arai: ['அரவை', 'पिसाई'], other: ['இதர வேலை', 'अन्य काम'], sign: ['பெற்றவர் கையொப்பம்', 'प्राप्तकर्ता के हस्ताक्षर'], book: ['முன்பணக் கணக்கு', 'एडवांस खाता'], gave: ['கொடுத்தது', 'दिया'], cut: ['கழிந்தது', 'कटा'], bal: ['பாக்கி', 'बाकी'], date: ['தேதி', 'तारीख'] };
+const HI_MONTHS = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+const monthL = (m, lang) => { const hi = HI_MONTHS[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); return lang === 'hi' ? hi : lang === 'both' ? monthName(m) + ' / ' + hi : monthName(m); };
+/* receipt label: in Tamil + Hindi the two words sit one under the other, never broken in the middle */
+const rlh = (k, lang) => { const [t, hi] = RL[k] || [k, k]; return lang === 'both' ? `<span style="white-space:nowrap">${t}</span><br><small style="white-space:nowrap;color:#444">${hi}</small>` : `<span style="white-space:nowrap">${lang === 'hi' ? hi : t}</span>`; };
 const rl = (k, lang) => { const [t, hi] = RL[k] || [k, k]; return lang === 'hi' ? hi : lang === 'both' ? t + ' / ' + hi : t; };
 const wName = (w, lang) => lang === 'hi' ? (w.nameHi || w.nameEn || w.name) : lang === 'both' ? w.name + (w.nameHi ? ' / ' + w.nameHi : w.nameEn ? ' / ' + w.nameEn : '') : w.name;
-function salaryReceiptHTML(w, m) { const lang = w.lang || 'ta', r = workerMonth(w, m); if (!r.cutRec) { const pc = plannedCut(w, r); r.cut = pc; r.bal = r2(r.bal - pc); } const st = DB.settings(), a = advOf(w), row = (k, v, bold) => `<tr${bold ? ' style="font-weight:700;font-size:16px"' : ''}><td>${rl(k, lang)}</td><td style="text-align:right;white-space:nowrap">${v}</td></tr>`;
+function salaryReceiptHTML(w, m) { const lang = w.lang || 'ta', r = workerMonth(w, m); if (!r.cutRec) { const pc = plannedCut(w, r); r.cut = pc; r.bal = r2(r.bal - pc); } const st = DB.settings(), a = advOf(w), row = (k, v, bold) => `<tr${bold ? ' style="font-weight:700;font-size:16px"' : ''}><td style="padding-right:10px">${rlh(k, lang)}</td><td style="text-align:right;vertical-align:top">${v}</td></tr>`, ph = wPhotoSrc(w);
   return `<div class="rcpt"><div style="text-align:center;font-weight:700;font-size:17px">${esc(st.millName || '')}</div><div style="text-align:center;font-weight:700;margin:4px 0 10px">${rl('title', lang)}</div>
-    <table>${row('name', esc(wName(w, lang)))}${row('month', monthName(m))}${row('present', r.P + (r.H ? ' + ' + r.H + '½' : ''))}${r.A ? row('leave', r.A) : ''}
+    ${ph ? `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><img src="${ph}" alt="" style="width:72px;height:72px;border-radius:10px;object-fit:cover"><div><b style="font-size:16px">${esc(wName(w, lang))}</b>${w.phone ? `<div style="font-size:12.5px">📞 ${esc(w.phone)}</div>` : ''}${w.aadhaar ? `<div style="font-size:12.5px">${lang === 'hi' ? 'आधार' : 'ஆதார்'} ${maskAadhaar(w.aadhaar)}</div>` : ''}</div></div>` : ''}
+    <table>${ph ? '' : row('name', esc(wName(w, lang)))}${row('month', lang === 'both' ? monthName(m) + '<br><small>' + HI_MONTHS[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) + '</small>' : monthL(m, lang))}${row('present', r.days + ' ' + (lang === 'hi' ? 'दिन' : 'நாள்'))}${row('leave', r.leave + ' ' + (lang === 'hi' ? 'दिन' : 'நாள்'))}
     ${row(w.wage === 'month' ? 'salary' : 'daywage', money(w.wage === 'month' ? w.rate : r.earned))}${w.wage === 'month' && r.extra > 0 ? row('leaveCut', '− ' + money(num(w.rate) - r.earned)) : ''}
     ${r.ot.earned ? row('ot', '+ ' + money(r.ot.earned)) + r.ot.list.map(o => `<tr style="font-size:12.5px;color:#555"><td>&nbsp;&nbsp;${dmy(o.date)} · ${rl(o.work, lang)}${o.task ? ' (' + esc(o.task) + ')' : ''}</td><td style="text-align:right">${money(o.amt)}</td></tr>`).join('') : ''}
     ${r.ot.early ? row('otEarly', '− ' + money(r.ot.early)) : ''}${r.cut ? row('advCut', '− ' + money(r.cut)) : ''}
     ${row('paid', money(r.paid), true)}${r.bal > 0.5 ? row('due', money(r.bal)) : ''}${a.bal > 0.5 ? row('advBal', money(a.bal)) : ''}</table>
-    <div style="margin-top:28px;display:flex;justify-content:space-between;font-size:12.5px"><span>${dmy(today())}</span><span>${rl('sign', lang)} ____________</span></div></div>`; }
+    <div style="margin-top:28px;display:flex;justify-content:space-between;gap:10px;font-size:12.5px;flex-wrap:wrap"><span>${dmy(today())}</span><span style="text-align:right">${rlh('sign', lang)}<br>____________</span></div></div>`; }
 function advBookPrintHTML(w) { const lang = w.lang || 'ta', a = advOf(w), st = DB.settings();
   return `<div class="rcpt"><div style="text-align:center;font-weight:700;font-size:17px">${esc(st.millName || '')}</div><div style="text-align:center;font-weight:700;margin:4px 0 10px">${rl('book', lang)} · ${esc(wName(w, lang))}</div>
     <table><tr style="font-weight:700"><td>${rl('date', lang)}</td><td style="text-align:right">${rl('gave', lang)}</td><td style="text-align:right">${rl('cut', lang)}</td><td style="text-align:right">${rl('bal', lang)}</td></tr>${a.list.map(p => `<tr><td>${dmy(p.date)}</td><td style="text-align:right">${p.kind !== 'advcut' ? money(p.amt) : ''}</td><td style="text-align:right">${p.kind === 'advcut' ? money(p.amt) : ''}</td><td style="text-align:right">${money(p._bal)}</td></tr>`).join('')}</table>
     <div style="margin-top:10px;font-weight:700">${rl('advBal', lang)}: ${money(a.bal)}</div><div style="margin-top:28px;text-align:right;font-size:12.5px">${rl('sign', lang)} ____________</div></div>`; }
 async function htmlImageShare(html, title, phone) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="card"><b>தயாராகிறது…</b></div>`; document.body.appendChild(m);
-  let blob; try { await loadH2C(); if (document.fonts && document.fonts.ready) await document.fonts.ready; const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;width:380px;padding:18px;font-family:inherit;color:#111'; wrap.innerHTML = html; document.body.appendChild(wrap);
+  let blob; try { await loadH2C(); if (document.fonts && document.fonts.ready) await document.fonts.ready; const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;width:380px;padding:18px;box-sizing:border-box;font-family:inherit;color:#111;overflow-wrap:anywhere'; wrap.innerHTML = html; document.body.appendChild(wrap);
     try { const c = await html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', logging: false }); blob = await new Promise(r => c.toBlob(r, 'image/png')); } finally { wrap.remove(); } } catch (e) { }
   const url = blob ? URL.createObjectURL(blob) : '', file = blob ? new File([blob], title.replace(/[^\w\u0B80-\u0BFF\u0900-\u097F-]+/g, '_') + '.png', { type: 'image/png' }) : null, canShare = file && navigator.canShare && navigator.canShare({ files: [file] });
   m.innerHTML = `<div class="card">${blob ? `<img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px;max-height:50vh;object-fit:contain;background:#fff">` : `<div style="background:#fff;padding:12px;border-radius:10px;border:1px solid var(--line)">${html}</div>`}
@@ -2446,7 +2579,7 @@ function hoHistHTML(n) { const L = DB.all('cash').filter(x => x.type === 'xfer')
   return L.length ? `<small class="muted" style="margin-top:6px">கை மாற்ற வரலாறு</small>${L.map(x => `<div class="between" style="font-size:13.5px"><span>${dmy(x.date)} · ${boxName(x.from)} → ${boxName(x.to)}${x.expected != null && Math.abs(num(x.expected) - num(x.amt)) > 0.5 ? ` · <span class="red">இருக்க வேண்டியது ${money(x.expected)} (${num(x.amt) < num(x.expected) ? 'குறைவு ' : 'அதிகம் '}${money(Math.abs(num(x.expected) - num(x.amt)))})</span>` : ' ✓'}${x.note ? ' · ' + esc(x.note) : ''}</span><b class="num">${money(x.amt)}</b></div>`).join('')}` : ''; }
 function cashFormHTML() {
   const f = accForm, cats = (f.type === 'out' ? EXP_CATS : INC_CATS).filter(c => isOwner() || ![CAP_CAT, LOAN_CAT, OWN_CAT, 'கடன் தவணை'].includes(c)), sp = f.type === 'out' ? expSpec(f.cat) : INC_HINT[f.cat] ? { hint: INC_HINT[f.cat] } : {};
-  const calc = sp.q ? r2(num(f.qty) * num(f.rate)) : null;
+  const calc = sp.q ? rup(num(f.qty) * num(f.rate)) : null;
   const photo = f.photoData || (f.photo && f.id ? store.get('rm_photo_' + f.id, '') : '');
   return `<div class="card"><b>${f.id ? 'திருத்து' : f.type === 'out' ? 'புதிய செலவு' : 'புதிய வரவு'} · ${dmy(f.date)}</b>
     ${cats.length > 1 ? `<span class="muted">வகை</span><button class="catpick ${f.catOpen ? 'open' : ''}" data-ax="catOpen"><span>${f.cat ? esc(f.cat) : 'வகையைத் தேர்ந்தெடுங்கள்'}</span><b>${f.catOpen ? '▲' : '▼'}</b></button>
@@ -2461,12 +2594,14 @@ function cashFormHTML() {
     <label>தேதி<input id="cDate" type="date" value="${esc(f.date)}"></label>
     <div class="chips">${MODES.map(m => `<button class="chip ${f.mode === m ? 'on' : ''}" data-ax="mode" data-av="${m}">${m}</button>`).join('')}</div>
     <label>குறிப்பு<input id="cNote" value="${esc(f.note)}" placeholder="${esc(sp.ph || 'விருப்பம்')}"></label>
-    ${sp.photo ? `<label>பில் புகைப்படம் (விருப்பம்)<input id="cPhoto" type="file" accept="image/*" style="height:auto;padding:10px"></label>${photo ? `<button data-ax="viewPhoto" style="border:0;background:none;padding:0;cursor:pointer;align-self:flex-start"><img src="${esc(photo)}" alt="பில் படம்" style="max-width:160px;max-height:160px;border-radius:10px;border:1px solid var(--line)"></button><button class="btn sm red" data-ax="rmPhoto">படத்தை நீக்கு</button>` : f.photo ? '<button class="btn sm o" data-ax="viewPhoto">பில் படத்தைப் பார் (Drive)</button>' : ''}` : ''}
+    ${sp.photo || f.type === 'out' ? `<label>பில் / invoice புகைப்படம் (விருப்பம்)<input id="cPhoto" type="file" accept="image/*" style="height:auto;padding:10px"></label>${photo ? `<button data-ax="viewPhoto" style="border:0;background:none;padding:0;cursor:pointer;align-self:flex-start"><img src="${esc(photo)}" alt="பில் படம்" style="max-width:160px;max-height:160px;border-radius:10px;border:1px solid var(--line)"></button><button class="btn sm red" data-ax="rmPhoto">படத்தை நீக்கு</button>` : f.photo ? '<button class="btn sm o" data-ax="viewPhoto">பில் படத்தைப் பார் (Drive)</button>' : ''}` : ''}
     <div class="row">${f.id ? '<button class="btn red" data-ax="delCash">நீக்கு</button>' : ''}<button class="btn o" data-ax="cancelCash">ரத்து</button><button class="btn" data-ax="saveCash">சேமி</button></div></div>`;
 }
 function workerFormHTML() {
   const w = wForm;
   return `<div class="card">${taField('name', 'பெயர்', w.name, w.nameTa)}<div class="row"><label>போன்<input id="wPhone" value="${esc(w.phone)}" inputmode="numeric"></label><label>வேலை<input id="wRole" value="${esc(w.role)}" placeholder="உ.ம். ஆப்பரேட்டர்"></label></div>
+    <div class="row"><label>ஆதார் எண்<input id="wAadhaar" value="${esc(w.aadhaar || '')}" inputmode="numeric" maxlength="14" placeholder="12 இலக்கம்"></label><label>UPI ID (விருப்பம்)<input id="wUpi" value="${esc(w.upi || '')}" autocapitalize="off" placeholder="உ.ம். 98xxxxxx@ybl"></label></div>
+    <div class="between" style="gap:10px">${wPhotoSrc(w) ? `<img src="${esc(wPhotoSrc(w))}" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover">` : ''}<label style="flex:1">போட்டோ (விருப்பம் · ரசீதில் வரும்)<input id="wPhoto" type="file" accept="image/*" style="height:auto;padding:10px"></label></div>
     <span class="muted">சம்பள முறை</span><div class="tabs"><button class="chip ${w.wage !== 'month' ? 'on' : ''}" data-ax="wage" data-av="day">நாள் கூலி</button><button class="chip ${w.wage === 'month' ? 'on' : ''}" data-ax="wage" data-av="month">மாதச் சம்பளம்</button></div>
     <label>${w.wage === 'month' ? 'மாதச் சம்பளம் ₹' : 'ஒரு நாள் கூலி ₹'}<input id="wRate" value="${esc(w.rate)}" inputmode="decimal"></label>
     <label>மாதம் முன்பணக் கழிவு ₹ (வழக்கமாக)<input id="wAdvPlan" inputmode="decimal" value="${esc(w.advPlan ?? '')}" placeholder="உ.ம். 5000"></label>
@@ -2480,23 +2615,42 @@ const keepCash = () => { if (!accForm) return; const g = (id, k) => { const el =
 app.addEventListener('input', e => { if (view.name === 'acc' && e.target.id === 'hoAmt') { const exp = boxBals(today()).mgr, d = r2(exp - num(e.target.value)), el = $('#hoDiff'), op = $('#hoOpt'); if (el) { el.innerHTML = Math.abs(d) > 0.5 ? `<b class="red">${d > 0 ? 'குறைவு' : 'அதிகம்'} ${money(Math.abs(d))}</b>` : '<b style="color:var(--g)">சரியாக உள்ளது ✓</b>'; } if (op) op.style.display = Math.abs(d) > 0.5 ? 'block' : 'none'; return; }
   if (view.name === 'acc' && accForm && (e.target.id === 'cQty' || e.target.id === 'cRate')) { const c = $('#cCalc'); if (c) c.textContent = money(num($('#cQty').value) * num($('#cRate').value)); } });
 app.addEventListener('change', e => {
+  if (e.target.id === 'wPhoto' && wForm) { const file = e.target.files && e.target.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const sc = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); keepWorker(); wForm.photoData = cv.toDataURL('image/jpeg', 0.7); render(); toast('போட்டோ சேர்க்கப்பட்டது'); }; im.src = rd.result; }; rd.readAsDataURL(file); return; }
   if (e.target.id !== 'cPhoto' || !accForm) return;
   const file = e.target.files && e.target.files[0]; if (!file) return;
   const rd = new FileReader();
   rd.onload = () => { const im = new Image(); im.onload = () => { const sc = Math.min(1, 1000 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); keepCash(); accForm.photoData = cv.toDataURL('image/jpeg', 0.6); render(); toast('படம் சேர்க்கப்பட்டது'); }; im.src = rd.result; };
   rd.readAsDataURL(file);
 });
-const keepWorker = () => { if (!wForm) return; const g = id => $(id) ? $(id).value : undefined; wForm.nameHi = g('#wNameHi') ?? wForm.nameHi; wForm.advPlan = g('#wAdvPlan') ?? wForm.advPlan; wForm.phone = g('#wPhone') ?? wForm.phone; wForm.role = g('#wRole') ?? wForm.role; wForm.rate = g('#wRate') ?? wForm.rate; if ($('#wAct')) wForm.active = $('#wAct').checked; };
+const wPhotoSrc = w => (w && (w.photoData || store.get('rm_photo_w_' + w.id, ''))) || '';
+const maskAadhaar = a => { a = String(a || '').replace(/\D/g, ''); return a.length >= 4 ? 'XXXX XXXX ' + a.slice(-4) : ''; };
+const keepWorker = () => { if (!wForm) return; const g = id => $(id) ? $(id).value : undefined; wForm.nameHi = g('#wNameHi') ?? wForm.nameHi; wForm.advPlan = g('#wAdvPlan') ?? wForm.advPlan; wForm.phone = g('#wPhone') ?? wForm.phone; wForm.role = g('#wRole') ?? wForm.role; wForm.rate = g('#wRate') ?? wForm.rate; wForm.aadhaar = g('#wAadhaar') ?? wForm.aadhaar; wForm.upi = g('#wUpi') ?? wForm.upi; if ($('#wAct')) wForm.active = $('#wAct').checked; };
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-ax]'); if (!el || view.name !== 'acc') return;
   const ax = el.dataset.ax, av = el.dataset.av;
-  if (ax === 'tab') { accTab = av; accForm = null; wForm = null; payFor = null; }
+  if (ax === 'tab') { accTab = av; accForm = null; wForm = null; payFor = null; xForm = null; }
+  else if (ax === 'xNew') { xForm = { mode: av, xt: 'driver', xn: '', amt: '', date: today(), xp: '', note: '', pm: 'ரொக்கம்' }; }
+  else if (ax === 'xFor') { const [m, k] = av.split('|'), p = xLedger().find(q => q.k === k); if (p) xForm = { mode: m, xt: p.xt, xn: p.xn, xp: p.xp, amt: m === 'ret' && p.bal > 0 ? p.bal : '', date: today(), note: '', pm: 'ரொக்கம்' }; window.scrollTo(0, 0); }
+  else if (ax === 'xType') { keepX(); xForm.xt = av; }
+  else if (ax === 'xMode') { keepX(); xForm.pm = av; }
+  else if (ax === 'xCancel') xForm = null;
+  else if (ax === 'xOpen') { xOpen = xOpen === av ? '' : av; }
+  else if (ax === 'xDel') { const x = DB.get('cash', av); if (!x) return; return ask((x.xn || '') + ' · ' + money(x.amt) + ' பதிவை நீக்கவா?', 'ஆம், நீக்கு', () => { DB.del('cash', x.id); audit('xdel', 'வெளி கடன் பதிவு நீக்கம் · ' + (x.xn || '') + ' · ' + money(x.amt), x.id, 1); render(); toast('நீக்கப்பட்டது'); }); }
+  else if (ax === 'xSave') { keepX(); const f = xForm, give = f.mode === 'give', nm = String(f.xn || '').trim(), amt = num(f.amt); if ($('#xOld')) f.old = $('#xOld').checked;
+    if (!nm) return toast('பெயர் கொடுங்கள்'); if (amt <= 0) return toast('தொகை கொடுங்கள்');
+    const bal = (xLedger().find(p => p.k === xKey({ xt: f.xt, xn: nm })) || { bal: 0 }).bal, old = give && !!f.old, mode = f.pm || 'ரொக்கம்';
+    if (!give && amt > bal + 0.5) return blockBox(`${nm} இடம் பாக்கி ${money(Math.max(0, bal))} தான்.\n${money(amt)} திரும்ப வந்ததாகப் போட முடியாது.\n\nபெயர், வகை (டிரைவர் / வாடிக்கையாளர் / மற்றவர்) சரியா என்று பாருங்கள்.`, 'பாக்கியை விட அதிகம்');
+    if (give && !old && !boxOk(mode, amt)) return;
+    const id = uid(), rec = { id, ref: 'xadv', type: give ? 'out' : 'in', cat: give ? XADV_CAT : XRET_CAT, xt: f.xt, xn: nm, xp: String(f.xp || '').replace(/\D/g, ''), item: nm, amt: r2(amt), note: String(f.note || '').trim(), date: f.date || today(), by: curRole(), created: Date.now() };
+    if (old) rec.nocash = 1; else { rec.mode = mode; rec.box = boxFor(mode); }
+    DB.put('cash', rec); audit(give ? 'xadv' : 'xret', (give ? (old ? 'வெளி பழைய பாக்கி · ' : 'வெளி முன்பணம் கொடுத்தது · ') : 'வெளி முன்பணம் திரும்ப வந்தது · ') + xTypeName(f.xt) + ' ' + nm + ' · ' + money(amt), id, !isOwner() && give && amt > num(DB.settings().advLimit || 2000) ? 1 : 0);
+    xOpen = xKey(rec); xForm = null; toast(nm + ' · ' + money(amt) + (give ? ' கொடுத்தது பதிவானது' : ' திரும்ப வந்தது பதிவானது')); }
   else if (ax === 'day') { keepCash(); accDate = addDays(accDate, +av); }
   else if (ax === 'month') { accMonth = addMonths(accMonth, +av); payFor = null; }
   else if (ax === 'hoNew') { hoForm = {}; }
   else if (ax === 'hoCancel') hoForm = null;
   else if (ax === 'hoSave') { const exp = boxBals(today()).mgr, amt = num($('#hoAmt').value), diff = r2(exp - amt), close = $('#hoClose') && $('#hoClose').checked, note = ($('#hoNote') || {}).value || '';
-    if (amt <= 0) return toast('பெற்ற தொகை கொடுங்கள்'); const id = uid();
+    if (amt <= 0) return toast('பெற்ற தொகை கொடுங்கள்'); if (amt > exp + 0.5) return blockBox(`மேலாளரிடம் இப்போது ${money(Math.max(0, exp))} தான் இருக்க வேண்டும்.\n${money(amt)} பெற்றதாகப் போட முடியாது.\n\nமேலாளர் போனில் போட்ட பில், வசூல் எல்லாம் sync ஆகிவிட்டதா என்று பாருங்கள்.`, 'கணக்கு பொருந்தவில்லை'); const id = uid();
     DB.put('cash', { id, type: 'xfer', from: 'mgr', to: 'own', amt: r2(amt), expected: r2(exp), note: note.trim(), date: today(), created: Date.now(), by: curRole() });
     if (close && Math.abs(diff) > 0.5) DB.put('cash', { id: 'd' + id, type: diff > 0 ? 'out' : 'in', cat: diff > 0 ? 'கணக்கு வித்தியாசம்' : 'இதர வரவு', item: 'மேலாளர் கை மாற்ற வித்தியாசம்', amt: Math.abs(diff), box: 'mgr', mode: 'ரொக்கம்', note: note.trim(), date: today(), created: Date.now(), by: curRole() });
     audit('handover', 'மேலாளரிடமிருந்து ' + money(amt) + ' பெற்றது' + (Math.abs(diff) > 0.5 ? ' · இருக்க வேண்டியது ' + money(exp) : ''), id, 0); hoForm = null; toast(money(amt) + ' பெறப்பட்டது'); }
@@ -2505,7 +2659,7 @@ app.addEventListener('click', e => {
   else if (ax === 'coSave') { const dt = $('#coDate').value; if (!dt) return toast('தேதி கொடுங்கள்'); const st = DB.settings(); st.boxOpen = { date: dt, mgr: r2(num($('#coMgr').value)), own: r2(num($('#coOwn').value)), bank: r2(num($('#coBank').value)) }; DB.saveSettings(st); cashOpenEdit = false; audit('cashOpen', 'ஆரம்ப இருப்பு மாற்றம்', '', 1); toast('ஆரம்ப இருப்பு சேமிக்கப்பட்டது'); }
   else if (ax === 'catOpen') { keepCash(); accForm.catOpen = !accForm.catOpen; }
   else if (ax === 'newCash') accForm = { type: av, catOpen: true, cat: '', amt: '', qty: '', rate: '', units: '', item: '', unit: '', mode: 'ரொக்கம்', note: '', date: accDate };
-  else if (ax === 'editCash') { const x = DB.get('cash', av); if (x && x.ref) return toast('இது சம்பளப் பதிவு. "சம்பளம்" பகுதியில் பாருங்கள்.'); accForm = Object.assign({}, x); window.scrollTo(0, 0); }
+  else if (ax === 'editCash') { const x = DB.get('cash', av); if (x && x.ref === 'xadv') return toast('இது வெளி கடன் பதிவு. "வெளி கடன்" பகுதியில் பாருங்கள்.'); if (x && x.ref) return toast('இது சம்பளப் பதிவு. "சம்பளம்" பகுதியில் பாருங்கள்.'); accForm = Object.assign({}, x); window.scrollTo(0, 0); }
   else if (ax === 'cat') { keepCash(); accForm.cat = av; accForm.unit = ''; accForm.catOpen = false; }
   else if (ax === 'unit') { keepCash(); accForm.unit = av; }
   else if (ax === 'viewPhoto') { const src = accForm.photoData || store.get('rm_photo_' + accForm.id, ''); if (!src && accForm.photo) { toast('படம் Drive-லிருந்து வருகிறது…'); fetchPhoto(accForm.id).then(d => { if (d) render(); else toast('படம் கிடைக்கவில்லை'); }); return; } const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<img src="${esc(src)}" alt="பில் படம்" style="max-width:100%;max-height:85vh;border-radius:10px">`; m.onclick = () => m.remove(); document.body.appendChild(m); return; }
@@ -2524,6 +2678,7 @@ app.addEventListener('click', e => {
     if ([CAP_CAT, LOAN_CAT, OWN_CAT, 'கடன் தவணை'].includes(rec.cat) && !can('capital')) return;
     if (!isOwner() && rec.type === 'out' && num(rec.amt) > num(DB.settings().expLimit || 5000)) audit('bigExp', 'பெரிய செலவு · ' + rec.cat + ' · ' + money(rec.amt), rec.id, 1);
     else audit(accForm.id ? 'cashEdit' : 'cash', (rec.type === 'out' ? 'செலவு · ' : 'வரவு · ') + rec.cat + ' · ' + money(rec.amt), rec.id, accForm.id && !isOwner() ? 1 : 0);
+    if (rec.type === 'out' && !rec.nocash && true) { const old = accForm.id ? DB.get('cash', accForm.id) : null; if (!boxOk(rec.mode || 'ரொக்கம்', rec.amt, old && old.type === 'out' && old.box === boxFor(rec.mode || 'ரொக்கம்') ? old.amt : 0)) return; }
     if (!rec.box || !accForm.id) rec.box = boxFor(rec.mode || 'ரொக்கம்'); else if (isBankMode(rec.mode)) rec.box = 'bank'; rec.by = rec.by || curRole();
     DB.put('cash', rec); accDate = rec.date; accForm = null; toast((rec.type === 'out' ? 'செலவு' : 'வரவு') + ' சேமிக்கப்பட்டது');
   }
@@ -2533,7 +2688,7 @@ app.addEventListener('click', e => {
   else if (ax === 'editWorker') { const w = DB.get('workers', av); wForm = Object.assign({}, w, { name: w.nameEn || w.name, nameTa: w.name, nameFix: true }); window.scrollTo(0, 0); }
   else if (ax === 'wage') { keepWorker(); wForm.wage = av; }
   else if (ax === 'cancelWorker') wForm = null;
-  else if (ax === 'saveWorker') { keepWorker(); const nm = (wForm.nameTa || wForm.name).trim(); if (!nm) return toast('பெயர் கொடுங்கள்'); if (num(wForm.rate) <= 0) return toast('சம்பளம் / கூலி தொகை கொடுங்கள்'); if (wForm.nameFix) learnTa(wForm.name, wForm.nameTa); DB.put('workers', { id: wForm.id, name: nm, nameEn: wForm.name.trim(), phone: wForm.phone.trim(), role: wForm.role.trim(), wage: wForm.wage, rate: r2(num(wForm.rate)), active: wForm.active !== false, lang: wForm.lang || 'ta', nameHi: (wForm.nameHi || '').trim(), advPlan: wForm.advPlan === '' || wForm.advPlan == null ? '' : r2(num(wForm.advPlan)) });
+  else if (ax === 'saveWorker') { keepWorker(); const nm = (wForm.nameTa || wForm.name).trim(); if (!nm) return toast('பெயர் கொடுங்கள்'); if (num(wForm.rate) <= 0) return toast('சம்பளம் / கூலி தொகை கொடுங்கள்'); if (wForm.nameFix) learnTa(wForm.name, wForm.nameTa); DB.put('workers', { id: wForm.id, name: nm, nameEn: wForm.name.trim(), phone: wForm.phone.trim(), role: wForm.role.trim(), wage: wForm.wage, rate: r2(num(wForm.rate)), active: wForm.active !== false, lang: wForm.lang || 'ta', nameHi: (wForm.nameHi || '').trim(), aadhaar: String(wForm.aadhaar || '').replace(/\D/g, ''), upi: String(wForm.upi || '').trim(), photo: !!(wForm.photoData || (wForm.photo && !wForm.rmPhoto)), advPlan: wForm.advPlan === '' || wForm.advPlan == null ? '' : r2(num(wForm.advPlan)) }); if (wForm.photoData) { store.set('rm_photo_w_' + wForm.id, wForm.photoData); queue({ photo: wForm.photoData, id: 'w_' + wForm.id }); }
     if (wForm.active === false) { const a = advOf({ id: wForm.id }); if (a.bal > 0.5) blockBox(nm + ' இடம் ' + money(a.bal) + ' முன்பணம் பாக்கி உள்ளது — கடைசிச் சம்பளத்தில் கழிக்கவும்.', 'கவனிக்க'); }
     wForm = null; toast('சேமிக்கப்பட்டது'); }
   else if (ax === 'mark' || ax === 'allPresent') {
@@ -2546,7 +2701,7 @@ app.addEventListener('click', e => {
   else if (ax === 'payKind') { const v = $('#payW') && $('#payW').value; view.payKind = av; render(); if (v !== undefined && $('#payW')) $('#payW').value = v; return; }
   else if (ax === 'payMode') { const v = $('#payW') && $('#payW').value; view.payMode = av; render(); if (v !== undefined && $('#payW')) $('#payW').value = v; return; }
   else if (ax === 'payWorker') {
-    const amt = num($('#payW').value); if (amt <= 0) return toast('தொகை கொடுங்கள்');
+    const amt = num($('#payW').value); if (amt <= 0) return toast('தொகை கொடுங்கள்'); if (!boxOk(view.payMode || 'ரொக்கம்', amt)) return;
     const w = DB.get('workers', av), mode = view.payMode || 'ரொக்கம்', id = uid(), r = workerMonth(w, accMonth), a = advOf(w);
     if (!r.cutRec && (a.bal > 0.5)) { const pc = plannedCut(w, r), plan = Math.min(num(w.advPlan) || a.bal, a.bal), note = (($('#cutNote') || {}).value || '').trim();
       if (pc < plan - 0.5 && !note) return blockBox('முன்பணம் வழக்கத்தைவிடக் குறைவாக (' + money(pc) + ') கழிக்கிறீர்கள். காரணத்தை எழுதுங்கள் (உ.ம். "அவர் கேட்டார் — அடுத்த மாதம்").', 'காரணம் தேவை');
@@ -2558,12 +2713,12 @@ app.addEventListener('click', e => {
   }
   else if (ax === 'cutPick') { const [wid, v] = av.split('|'), w = DB.get('workers', wid), r = workerMonth(w, accMonth); if (r.cutRec) saveCut(w, accMonth, num(v), (($('#cutNote') || {}).value || r.cutRec.note || '').trim()); else { view.cutSel = Object.assign({}, view.cutSel, { [wid]: num(v) }); } }
   else if (ax === 'cutOther') { const v = num($('#cutOther').value), w = DB.get('workers', av), r = workerMonth(w, accMonth); if (v < 0) return; if (r.cutRec) saveCut(w, accMonth, v, (($('#cutNote') || {}).value || '').trim()); else view.cutSel = Object.assign({}, view.cutSel, { [av]: v }); }
-  else if (ax === 'otPayNow') { const w = DB.get('workers', av), r = workerMonth(w, accMonth), left = Math.max(0, r2(r.ot.earned - r.ot.early)), amt = num($('#otPayAmt').value), mode = view.payMode || 'ரொக்கம்';
+  else if (ax === 'otPayNow') { const w = DB.get('workers', av), r = workerMonth(w, accMonth), left = Math.max(0, r2(r.ot.earned - r.ot.early)), amt = num($('#otPayAmt').value), mode = view.payMode || 'ரொக்கம்'; if (amt > 0 && !boxOk(mode, amt)) return;
     if (amt <= 0) return toast('தொகை கொடுங்கள்');
     const payOt = (x) => { if (x <= 0) return; const id = uid(); DB.put('wpay', { id, kind: 'otpay', wid: w.id, month: accMonth, date: today(), amt: r2(x), mode, box: boxFor(mode), by: curRole(), created: Date.now() }); DB.put('cash', { id: 'c' + id, ref: id, type: 'out', cat: 'ஓவர்டைம்', item: w.name, amt: r2(x), mode, box: boxFor(mode), by: curRole(), note: w.name + ' · ' + monthName(accMonth), date: today(), created: Date.now() }); };
     if (amt > left + 0.5) return ask(`இந்த மாதம் ஓவர்டைம் ${money(left)} தான்.\nமீதி ${money(amt - left)} முன்பணமாகப் பதியவா?`, 'ஆம், பதி', () => { payOt(left); giveAdv(w, amt - left, mode, 'ஓவர்டைம் கேட்டதில் கூடுதல்', null, false); render(); toast('ஓவர்டைம் ' + money(left) + ' + முன்பணம் ' + money(amt - left)); });
     payOt(amt); toast('ஓவர்டைம் ' + money(amt) + ' கொடுக்கப்பட்டது'); }
-  else if (ax === 'rcpt') { const w = DB.get('workers', av); return htmlImageShare(salaryReceiptHTML(w, accMonth), 'சம்பளம்-' + (w.nameEn || w.name) + '-' + accMonth); }
+  else if (ax === 'rcpt') { const w = DB.get('workers', av); if (w.photo && !wPhotoSrc(w)) return fetchPhoto('w_' + w.id).finally(() => htmlImageShare(salaryReceiptHTML(w, accMonth), 'சம்பளம்-' + (w.nameEn || w.name) + '-' + accMonth)); return htmlImageShare(salaryReceiptHTML(w, accMonth), 'சம்பளம்-' + (w.nameEn || w.name) + '-' + accMonth); }
   else if (ax === 'advFor') { accTab = 'adv'; advBook = null; advForm = { wid: av, date: today(), mode: 'ரொக்கம்' }; }
   /* overtime */
   else if (ax === 'otNew') { otForm = { work: 'avial', task: '', hours: '', amt: lastOtAmt('avial'), sel: {}, paidNow: false, mode: 'ரொக்கம்' }; }
@@ -2585,7 +2740,7 @@ app.addEventListener('click', e => {
   else if (ax === 'advWho') { keepAdv(); advForm.wid = av; advForm.plan = undefined; }
   else if (ax === 'advMode') { keepAdv(); advForm.mode = av; }
   else if (ax === 'advCancel') advForm = null;
-  else if (ax === 'advSave') { keepAdv(); const f = advForm, w = f.wid ? DB.get('workers', f.wid) : null; if (!w) return toast('யாருக்கு என்று தேர்ந்தெடுங்கள்'); const amt = num(f.amt); if (amt <= 0) return toast('தொகை கொடுங்கள்');
+  else if (ax === 'advSave') { keepAdv(); const f = advForm, w = f.wid ? DB.get('workers', f.wid) : null; if (!w) return toast('யாருக்கு என்று தேர்ந்தெடுங்கள்'); const amt = num(f.amt); if (amt <= 0) return toast('தொகை கொடுங்கள்'); if (!f.open && !boxOk(f.mode || 'ரொக்கம்', amt)) return;
     const go = () => { if (f.plan !== undefined && f.plan !== null && String(f.plan).trim() !== '') { w.advPlan = r2(num(f.plan)); DB.put('workers', w); } giveAdv(w, amt, f.mode || 'ரொக்கம்', (f.note || '').trim(), f.date, !!f.open); advForm = null; render(); toast((f.open ? 'ஆரம்ப பாக்கி ' : 'முன்பணம் ') + money(amt) + ' · ' + w.name); };
     const a = advOf(w); if (!f.open && a.bal > 0.5) return ask(`${w.name}-க்கு ஏற்கனவே ${money(a.bal)} முன்பணம் பாக்கி உள்ளது.\nமேலும் ${money(amt)} கொடுக்கவா?`, 'ஆம், கொடு', go); go(); return; }
   else if (ax === 'advBook') { advBook = av; advForm = null; }
@@ -2600,10 +2755,9 @@ let syncTimer = null, syncing = false;
 function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 800); }
 function setSyncDot() {
   const L = link(), q = store.get('rm_queue', []).length, el = $('#syncDot'); if (!el) return;
-  if (!L.key) { el.textContent = ''; return; }
   const off = !navigator.onLine || (!L.ok && L.err);
-  el.textContent = off ? '● இணைப்பு இல்லை' + (q ? ' · ' + q + ' காத்திருக்கிறது' : '') : q ? '● ' + q + ' அனுப்புகிறது' : '● Sheet-உடன் சரி';
-  el.style.color = off ? '#F0A060' : q ? '#E9D49A' : '#8FE0B0';
+  if (!L.key) { el.style.display = 'none'; return; } el.style.display = '';
+  el.style.background = off ? '#E5533D' : q ? '#F2C14E' : '#3FC37A'; el.title = off ? 'இணைப்பு இல்லை' + (q ? ' · ' + q + ' காத்திருக்கிறது' : '') : q ? q + ' அனுப்புகிறது' : 'Sheet-உடன் சரி';
 }
 const calmView = () => ['home', 'ops', 'sales', 'doc'].includes(view.name) || (view.name === 'acc' && !accForm && !wForm) || (view.name === 'more' && !editing && !millEdit && moreTab !== 'settings');
 window.skmT = () => ({ DB, mergeIn, store, queue, fy, seasonOf, today, ownRiceBal, custPaddy });
@@ -2623,7 +2777,7 @@ function mergeIn(tables) {
     store.set('rm_' + t, a);
   });
   (tables.meta || []).forEach(m => {
-    if (m.id === 'settings' && (m._u || 0) > store.get('rm_settings_u', 0)) { store.set('rm_settings', m.data); store.set('rm_settings_u', m._u); changed = true; }
+    if (m.id === 'settings' && mergeSettings(m)) changed = true;
     if (m.id === 'tdict' && m.data) store.set('rm_tdict', Object.assign({}, store.get('rm_tdict', {}), m.data));
     if (/^audit_/.test(m.id) && Array.isArray(m.data) && !m.id.startsWith('audit_' + devId() + '_')) { const R = store.get('rm_auditR', {}); R[m.id] = m.data; store.set('rm_auditR', R); }
     if (m.id === 'auditack' && m.data) store.set('rm_auditAck', Object.assign({}, store.get('rm_auditAck', {}), m.data));
@@ -2631,28 +2785,29 @@ function mergeIn(tables) {
   requeue.forEach(op => queue(op));
   return changed;
 }
-async function getAll(key, since) { const r = await fetch(LINK_URL + '?key=' + encodeURIComponent(key) + '&since=' + since).then(x => x.json()); if (!r.ok) throw new Error(r.error === 'key' ? 'ரகசிய எண் தவறு' : r.error); return r; }
+async function getAll(key, since) { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 90000); const r = await fetch(LINK_URL + '?key=' + encodeURIComponent(key) + '&since=' + since, { signal: ac.signal }).then(x => x.json()).finally(() => clearTimeout(tm)); if (!r.ok) throw new Error(r.error === 'key' ? 'ரகசிய எண் தவறு' : r.error); return r; }
 async function syncNow() {
   if (!dbReady) return;
   const L = link(); if (!L.key || syncing) return setSyncDot();
   syncing = true;
   try {
-    let q = store.get('rm_queue', []);
+    let q = compactQ(store.get('rm_queue', [])); const big = q.filter(o => !o.photo && o.rec && JSON.stringify(o.rec).length > 49000); if (big.length) { /* a Sheet cell holds at most 50,000 letters; such a record would block everything behind it */ store.set('rm_qbad', store.get('rm_qbad', []).concat(big).slice(-50)); q = q.filter(o => !big.includes(o)); } store.set('rm_queue', q);
     while (q.length) {
       const batch = []; let size = 0;
       const sv = link().v || 1;
-      for (const op of q) { if (sv < 2 && NEW_TABLES.includes(op.t)) continue; const n = JSON.stringify(op).length; if (batch.length && (size + n > 300000 || batch.length >= 40)) break; batch.push(op); size += n; }
-      const r = await fetch(LINK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: L.key, ops: batch }) }).then(x => x.json());
+      for (const op of q) { if (sv < 2 && NEW_TABLES.includes(op.t)) continue; const n = JSON.stringify(op).length; if (batch.length && (size + n > 300000 || batch.length >= 20)) break; batch.push(op); size += n; }
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 100000);
+      const r = await fetch(LINK_URL, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: L.key, ops: batch }) }).then(x => x.json()).finally(() => clearTimeout(tm));
       if (!r.ok) throw new Error(r.error || 'post');
-      const done = new Set(r.done || []); q = store.get('rm_queue', []).filter(o => !done.has(o.qid)); store.set('rm_queue', q);
+      const done = new Set(r.done || []); batch.forEach(o => { if (o.photo && o.photo !== 'delete' && done.has(o.qid) && !String(o.id).startsWith('w_')) store.set('rm_photo_' + o.id, ''); }); q = store.get('rm_queue', []).filter(o => !done.has(o.qid)); store.set('rm_queue', q);
       if (!done.size || !batch.length) break;
     }
     const r = await getAll(L.key, Math.max(0, (L.last || 0) - 600000));
     const changed = mergeIn(r.tables);
     store.set('rm_link', Object.assign(link(), { last: r.now, ok: true, err: '', v: r.v || 1 }));
     if (changed && calmView()) render();
-    fixTempNumbers();
-  } catch (e) { store.set('rm_link', Object.assign(link(), { ok: false, err: String(e.message || e) })); }
+    fixTempNumbers(); reopenOwed();
+  } catch (e) { store.set('rm_link', Object.assign(link(), { ok: false, err: e && e.name === 'AbortError' ? 'நேரம் கடந்தது — மீண்டும் முயலும்' : String(e.message || e) })); }
   syncing = false; setSyncDot();
 }
 function choose(msg, a, b, onA, onB) {
@@ -2664,13 +2819,16 @@ function choose(msg, a, b, onA, onB) {
 async function linkSetup(key) {
   key = key.trim().toUpperCase(); if (!key) return toast('ரகசிய எண்ணைக் கொடுங்கள்');
   let r; try { toast('இணைக்கிறது…'); r = await getAll(key, 0); } catch (e) { return toast('இணைக்க முடியவில்லை: ' + (e.message || e)); }
+  if (store.get('rm_link', {}).key === key) { /* same key again: never wipe anything, just pull everything and send what is waiting */
+    mergeIn(r.tables); store.set('rm_link', Object.assign(link(), { key, last: r.now, ok: true, err: '' })); render(); toast('மீண்டும் இணைந்தது — பதிவுகள் எதுவும் அழிக்கப்படவில்லை'); syncNow(); return; }
+  const pend = store.get('rm_queue', []).length;
   const serverHasData = SYNC_TABLES.some(t => (r.tables[t] || []).length);
-  const pushLocalSetup = () => { ['products', 'traders'].forEach(t => DB.raw(t).forEach(x => DB.put(t, x))); queue({ t: 'meta', rec: { id: 'settings', data: DB.settings(), _u: Date.now() } }); queue({ t: 'meta', rec: { id: 'tdict', data: store.get('rm_tdict', {}), _u: Date.now() } }); };
+  const pushLocalSetup = () => { ['products', 'traders'].forEach(t => DB.raw(t).forEach(x => DB.put(t, x))); pushSettings(); queue({ t: 'meta', rec: { id: 'tdict', data: store.get('rm_tdict', {}), _u: Date.now() } }); };
   const finish = () => { store.set('rm_link', { key, last: 0, ok: true, err: '' }); mergeIn(r.tables); store.set('rm_link', { key, last: r.now, ok: true, err: '' }); syncNow(); render(); toast('Google Sheet-உடன் இணைந்தது'); };
   choose(serverHasData ? 'Sheet-ல் ஏற்கனவே data இருக்கிறது. இந்த phone-ல் உள்ள சோதனைப் பதிவுகளை அழித்துவிட்டு Sheet data-வுடன் தொடங்கவா?' : 'இந்த phone-ல் உள்ள சோதனைப் பதிவுகளை (பில், செலவு, வருகை…) அழித்துவிட்டு புதிதாகத் தொடங்கவா? பொருட்கள், விலைகள், வியாபாரிகள், அமைப்புகள் அப்படியே Sheet-க்குப் போகும்.',
     'ஆம், சோதனைப் பதிவுகளை அழித்துத் தொடங்கு', 'வேண்டாம், இவற்றையும் Sheet-க்கு அனுப்பு',
-    () => { ['ops', 'sales', 'customers', 'drivers', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].concat(NEW_TABLES).forEach(t => store.set('rm_' + t, [])); store.set('rm_queue', []); if (!serverHasData) pushLocalSetup(); finish(); },
-    () => { SYNC_TABLES.forEach(t => DB.raw(t).forEach(x => DB.put(t, x))); queue({ t: 'meta', rec: { id: 'settings', data: DB.settings(), _u: Date.now() } }); finish(); });
+    () => { if (pend && store.get('rm_link', {}).key) return toast('அனுப்பக் காத்திருக்கும் ' + pend + ' பதிவுகள் உள்ளன — அழிக்க முடியாது. பழைய இணைப்பிலேயே முதலில் sync செய்யுங்கள்.'); ['ops', 'sales', 'customers', 'drivers', 'tpay', 'cash', 'workers', 'attendance', 'wpay'].concat(NEW_TABLES).forEach(t => store.set('rm_' + t, [])); store.set('rm_queue', []); if (!serverHasData) pushLocalSetup(); finish(); },
+    () => { SYNC_TABLES.forEach(t => DB.raw(t).forEach(x => DB.put(t, x))); finish(); });
 }
 async function fetchPhoto(id) {
   const L = link(); if (!L.key) return '';
@@ -2688,13 +2846,16 @@ function askDevCode(force) {
   m.onclick = e => { const b = e.target.closest('[data-dc]'); if (!b || b.disabled) return; const c = b.dataset.dc; m.remove(); if (!c) return; store.set('rm_devcode', c); toast('இந்த போனின் பில் எழுத்து: ' + c); if (view.name === 'more') render(); };
   document.body.appendChild(m);
 }
-const linkCardHTML = () => { const L = link(), q = store.get('rm_queue', []).length;
-  return `<div class="card"><b>இந்த போனின் பில் எழுத்து</b><div class="between"><span class="muted">இணையம் இல்லாத நேரத்தில் போடும் பில்லுக்கு தற்காலிக எண் PB-T${esc(devCode() || '?')}0001/26 போல வரும்</span><b class="num" style="font-size:22px">${esc(devCode() || '—')}</b></div><button class="btn sm o" data-act="devCode">எழுத்தை மாற்று</button></div>
+function askPhoneOf() { if (document.querySelector('.modal')) return setTimeout(askPhoneOf, 1500); if (pinsSet() || store.get('rm_phoneOf', '')) return;
+  choose('இந்த போன் யாருடையது? (பணம் எந்தப் பெட்டியில் சேர வேண்டும் என்பதற்காக மட்டும் — எல்லாருக்கும் முழு அனுமதி உண்டு)', 'உரிமையாளர் போன்', 'மேலாளர் போன்', () => { store.set('rm_phoneOf', 'owner'); render(); }, () => { store.set('rm_phoneOf', 'manager'); render(); }); }
+const linkCardHTML = () => { const L = link(), q = store.get('rm_queue', []).length, po = phoneOf();
+  return `<div class="card"><b>இந்த போன் யாருடையது?</b><span class="muted">இந்த போனில் வாங்கும் / கொடுக்கும் ரொக்கம் "${boxName(po === 'manager' ? 'mgr' : 'own')}" பெட்டியில் சேரும்.</span><div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${[['owner', 'உரிமையாளர்'], ['manager', 'மேலாளர்']].map(([k, n]) => `<button class="chip ${po === k ? 'on' : ''}" data-act="phoneOf" data-v="${k}">${n}</button>`).join('')}</div></div><div class="card"><b>இந்த போனின் பில் எழுத்து</b><div class="between"><span class="muted">இணையம் இல்லாத நேரத்தில் போடும் பில்லுக்கு தற்காலிக எண் PB-T${esc(devCode() || '?')}0001/26 போல வரும்</span><b class="num" style="font-size:22px">${esc(devCode() || '—')}</b></div><button class="btn sm o" data-act="devCode">எழுத்தை மாற்று</button></div>
   <div class="card"><b>Online இணைப்பு (மில் Google Sheet)</b>
     ${L.key ? `<div class="sum"><div><span>நிலை</span><b style="color:${L.ok ? 'var(--g)' : 'var(--red)'}">${L.ok ? 'இணைந்துள்ளது' : 'இணைப்பு இல்லை'}</b></div><div><span>கடைசி sync</span><b>${L.last ? new Date(L.last).toLocaleString('ta-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div><div><span>அனுப்பக் காத்திருப்பவை</span><b>${q}</b></div>${L.err ? `<small class="red">${esc(L.err)}</small>` : ''}</div><button class="btn sm" data-act="syncNow">இப்போது sync செய்</button>`
       : '<span class="muted">இணைத்தால், இந்த phone-ல் போடும் பில், செலவு, வருகை எல்லாம் மில் Google Sheet-ல் சேமிக்கப்படும். மற்ற phone-களிலும் தெரியும்.</span>'}
     <label>ரகசிய எண் (Key)<input id="linkKey" value="${esc(L.key)}" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px"></label>
     <button class="btn ${L.key ? 'o' : ''}" data-act="linkSave">${L.key ? 'மீண்டும் இணை' : 'இணை'}</button></div>`; };
+document.addEventListener('change', e => { if (e.target && e.target.id === 'tillD') { view.tillD = e.target.value; const y = window.scrollY; render(); window.scrollTo(0, y); } });
 window.addEventListener('online', () => syncNow());
 window.addEventListener('offline', setSyncDot);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
@@ -2711,10 +2872,12 @@ function render() {
   const tab = { opForm: 'ops', doc: view.t === 'sales' ? 'sales' : 'ops', saleForm: 'sales' }[v] || v;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
   $('#millName').textContent = DB.settings().millName;
+  try { setSyncDot(); } catch (e) { }
+  { const v2 = view.name; document.body.classList.toggle('cb', v2 === 'doc' || v2 === 'opForm' || v2 === 'saleForm' || (v2 === 'more' && !!moreTab) || (v2 === 'acc' && !!(accForm || wForm))); }
   if (v === 'home') { const L = store.get('rm_link', {}), q = store.get('rm_queue', []);
     let note = '';
     if (!L.key) note = `<div class="card" style="border:2px solid #C0392B;background:#FDECEA"><b style="color:#C0392B">இந்த போன் Online-ல் இணைக்கப்படவில்லை</b><span>இதில் போடும் பில்கள் மற்ற போன்களில் தெரியாது, Google Sheet-லும் சேராது.</span><button class="btn" data-act="goLink">இப்போதே இணை</button></div>`;
-    else if (q.length) note = `<div class="card" style="border:3px solid #B9770E;background:#FFE9A8;box-shadow:0 3px 10px rgba(150,100,0,.25)"><div style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:40px;height:40px;border-radius:50%;background:#B9770E;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800">!</span><div><b style="font-size:17px;color:#5C3A00">${q.length} பதிவுகள் இன்னும் Sheet-க்குப் போகவில்லை</b><div style="color:#3D2800;font-size:15px;font-weight:600;margin-top:2px">${navigator.onLine ? 'அனுப்பிக்கொண்டிருக்கிறது…' : 'இணையம் இல்லை. இணையம் வந்ததும் தானாகப் போகும்.'}${L.err ? ' (பிழை: ' + esc(L.err) + ')' : ''}</div></div></div></div>`;
+    else if (q.length && (!L.ok || !navigator.onLine)) note = `<div class="syncbar">${!navigator.onLine ? 'இணையம் இல்லை' : 'இணைப்பு இல்லை'} · ${q.length} பதிவுகள் போனில் பத்திரமாக உள்ளன, இணைப்பு வந்ததும் போகும்<button class="btn sm o" data-act="syncNow">sync</button></div>`;
     if (note) app.insertAdjacentHTML('afterbegin', note); const al = alertsHTML(); if (al) app.insertAdjacentHTML('afterbegin', al); }
 }
 function fromHash() { const h = location.hash.slice(1); view = { name: ['home', 'ops', 'sales', 'acc', 'more'].includes(h) ? h : 'home' }; editing = null; render(); window.scrollTo(0, 0); }
@@ -2806,12 +2969,13 @@ app.addEventListener('click', e => {
   if (ds.tcat) { editing.town = $('#t_town').value; editing.phone = $('#t_phone').value; editing.cats = (editing.cats || []).includes(ds.tcat) ? editing.cats.filter(c => c !== ds.tcat) : (editing.cats || []).concat([ds.tcat]); return render(); }
   if (ds.scat) { cart.cat = ds.scat; cart.wrate = ''; cart.wqty = ''; return render(); }
   if (ds.pty) { cart.pty = ds.pty; return render(); }
+  if (ds.psrc) { cart.psrc = ds.psrc; return render(); }
   if (ds.di) { view.dItem = ds.di; return render(); }
   if (ds.bg) { const st = DB.settings(); st.billBg = ds.bg; DB.saveSettings(st); render(); return toast('பில் பின்னணி மாற்றப்பட்டது'); }
   if (ds.qual) { draft.quality = ds.qual; return render(); }
   if (ds.rp) { draft.ricePer = ds.rp; $('#f_rp').value = ds.rp; app.querySelectorAll('[data-rp]').forEach(b => b.classList.toggle('on', b === el)); $('#sumBox').innerHTML = sumHTML(draft, calcOp(draft, DB.settings()), DB.settings()); return; }
   if (ds.dq) { const g = $('#dGive'); if (g) { g.value = ds.dq; g.oninput && g.oninput(); } else $('#dKg').value = ds.dq; $('#dNote').focus(); return; }
-  if (ds.mt) { moreTab = ds.mt === 'menu' ? '' : ds.mt; editing = null; render(); return window.scrollTo(0, 0); }
+  if (ds.mt) { moreTab = ds.mt === 'menu' ? '' : ds.mt; editing = null; if (view.name !== 'more') { goTab('more'); return window.scrollTo(0, 0); } render(); return window.scrollTo(0, 0); }
   if (ds.ep) { editing = Object.assign({}, DB.get('products', ds.ep)); render(); return window.scrollTo(0, 0); }
   if (ds.pc) { editing.name = $('#e_name').value; editing.price = $('#e_price').value; editing.active = $('#e_active').checked; editing.cat = ds.pc; return render(); }
   if (ds.pu) { editing.name = $('#e_name').value; editing.price = $('#e_price').value; editing.active = $('#e_active').checked; editing.unit = ds.pu; return render(); }
@@ -2840,11 +3004,15 @@ app.addEventListener('click', e => {
   if (ds.fr !== undefined) { const [k, v] = ds.fr.split(':'); FS[k]().range = v; PAGE[k] = 1; return render(); }
   if (ds.ft !== undefined) { const [k, f] = ds.ft.split(':'); const F = FS[k](); F[f] = !F[f]; PAGE[k] = 1; return render(); }
   if (ds.rep !== undefined) { repMode = ds.rep; return render(); }
+  if (ds.rcat) { repCat = ds.rcat; return render(); }
+  if (ds.goxadv !== undefined) { accTab = 'xadv'; xOpen = ds.goxadv; goTab('acc'); return; }
+  if (ds.repgo) { repCat = ds.repgo; repMode = 'month'; repMonth = (accTab === 'salary' ? accMonth : accDate).slice(0, 7); moreTab = 'report'; goTab('more'); return; }
+  if (ds.today !== undefined) { repMode = 'day'; repDay = today(); repCat = 'bill'; moreTab = 'report'; goTab('more'); return; }
   if (ds.pm2) { const v = $('#payAmt') && $('#payAmt').value; view.payMode2 = ds.pm2; render(); if (v && $('#payAmt')) $('#payAmt').value = v; return; }
   if (ds.spm) { cart.payMode = ds.spm; return render(); }
   if (ds.rbm) { RB.mode = ds.rbm; PAGE.rbp = 1; return render(); }
   if (ds.rbl) { const y = window.scrollY; RB.led = !RB.led; render(); window.scrollTo(0, y); return; }
-  if (ds.rop) { const y = window.scrollY; repOpen[ds.rop] = !(repOpen[ds.rop] ?? ['in', 'paddy', 'cust', 'pl'].includes(ds.rop)); render(); window.scrollTo(0, y); return; }
+  if (ds.rop) { const y = window.scrollY; repOpen[ds.rop] = !document.querySelector(`[data-rop="${ds.rop}"] + .rtab`); render(); window.scrollTo(0, y); return; }
   if (ds.dash !== undefined) { opsFilter = ds.dash; goTab('ops'); return; }
   if (ds.wtab) { wishTab = ds.wtab; const y = scrollY; render(); scrollTo(0, y); return; }
   if (ds.wid) { const st = DB.settings(), off = new Set(st.wishOff || []); if (off.has(ds.wid)) off.delete(ds.wid); else { const l = wishList(wishTab); if (l.filter(w => !off.has(w.id)).length <= 1) return toast('குறைந்தது ஒரு செய்தி தேர்வில் இருக்க வேண்டும்'); off.add(ds.wid); } st.wishOff = [...off]; DB.saveSettings(st); const y = scrollY; render(); scrollTo(0, y); return; }
@@ -2869,7 +3037,10 @@ app.addEventListener('click', e => {
   else if (act === 'saveOp') saveOp();
   else if (act === 'custClear') { const o = draft || cart; if (o) { o.custId = ''; o.name = ''; o.nameTa = ''; o.phone = ''; if ($('#in_town') && draft) { o.town = ''; o.townTa = ''; } render(); } }
   else if (act === 'saveSale') saveSale();
-  else if (act === 'addPaddy') { if (num(cart.pmoo) <= 0 || num(cart.prate) <= 0) return toast('மூட்டையும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: 'paddy', name: 'நெல் · ' + cart.pty, unit: 'மூட்டை', price: r2(num(cart.prate)), qty: r2(num(cart.pmoo)) }); cart.pmoo = ''; cart.prate = ''; render(); }
+  else if (act === 'addPaddy') { if (num(cart.pmoo) <= 0 || num(cart.prate) <= 0) return toast('மூட்டையும் விலையும் கொடுங்கள்'); const src = cart.psrc || 'own', mk = mkg();
+    const have = ((src === 'own' ? ownPaddy() : custPaddy())[cart.pty] || 0) + ((cart.editId ? (paddySold(src)[cart.pty] || 0) - (paddySold(src, cart.editId)[cart.pty] || 0) : 0)) - cart.lines.filter(l => l.cat === 'paddy' && (l.src || 'own') === src && l.ptype === cart.pty).reduce((a, l) => a + num(l.qty) * mk, 0);
+    if (num(cart.pmoo) * mk > have + 0.5) return blockBox(`${src === 'own' ? 'சொந்த' : 'வாடிக்கையாளர்'} ${cart.pty} நெல் குடோனில் ${fmtM(Math.max(0, have) / mk)} மூட்டை தான் உள்ளது.\n${fmtM(num(cart.pmoo))} மூட்டை விற்க முடியாது.`, 'நெல் இருப்பு போதாது');
+    cart.lines.push({ key: uid(), cat: 'paddy', name: 'நெல் · ' + cart.pty + (src === 'cust' ? ' (வாடிக்கையாளர்)' : ''), ptype: cart.pty, src, mkg: mk, riceKg: src === 'cust' ? num(DB.settings().riceKg) || 31 : 0, unit: 'மூட்டை', price: r2(num(cart.prate)), qty: r2(num(cart.pmoo)) }); cart.pmoo = ''; cart.prate = ''; render(); }
   else if (act === 'addWs') { const rate = num($('#w_rate').value), q = num($('#w_qty').value); if (q <= 0 || rate <= 0) return toast('கிலோவும் விலையும் கொடுங்கள்'); cart.lines.push({ key: uid(), cat: cart.cat, name: catName(cart.cat), unit: 'கிலோ', price: r2(rate), qty: r2(q) }); cart.wqty = ''; cart.wrate = ''; render(); }
   else if (act === 'back') { draft = null; cart = null; view = { name: view.t === 'sales' || view.name === 'saleForm' ? 'sales' : view.name === 'doc' || view.name === 'opForm' ? 'ops' : 'home' }; render(); }
   else if (act === 'print') printBill(d);
@@ -2879,6 +3050,7 @@ app.addEventListener('click', e => {
   else if (act === 'mgrRiceSave') { const v = num($('#mgrRice').value); if (v <= 0) return toast('கிலோ கொடுங்கள்'); const st = DB.settings(), o = st.riceKg; st.riceKg = v; DB.saveSettings(st); audit('riceKg', 'மூட்டைக்கு அரிசி ' + o + ' → ' + v + ' கி', '', 1); toast('சேமிக்கப்பட்டது'); }
   else if (act === 'lockNow') showLock();
   else if (act === 'pinSave') savePins();
+  else if (act === 'phoneOf') { store.set('rm_phoneOf', el.dataset.v); render(); toast('இந்த போன்: ' + whoName(el.dataset.v)); }
   else if (act === 'devRole') { store.set('rm_devrole', el.dataset.v); render(); toast('இந்த போன்: ' + whoName(el.dataset.v)); }
   else if (act === 'ackAll') { ackAudit(auditAll().filter(e => e.alert).map(e => e.id)); render(); }
   else if (act === 'wAdd') { const t = ($('#wNew').value || '').trim(); if (t.length < 8) return toast('செய்தியை எழுதுங்கள்'); const st = DB.settings(); st.wishOwn = (st.wishOwn || []).concat([{ id: 'o' + uid(), g: wishTab, t: /\{n\}/.test(t) ? t : '{n}, ' + t }]); DB.saveSettings(st); const y = scrollY; render(); scrollTo(0, y); toast('சேர்க்கப்பட்டது'); }
@@ -2910,7 +3082,9 @@ app.addEventListener('click', e => {
     if (k <= 0) return toast('கிலோ கொடுங்கள்');
     if (k > bal + 0.001) return toast('மீதம் ' + kg(bal) + ' கி தான் இருக்கிறது');
     const g = $('#dGive'), dt = $('#dType'), extra = {};
-    if (item === 'rice' && dt && d.paddy && dt.value !== d.paddy) { if (num(g && g.value) <= 0) return toast('கொடுக்கும் ' + dt.value + ' கிலோ கொடுங்கள்'); extra.riceType = dt.value; extra.given = r2(num(g.value)); }
+    const bt = baseRice(d);
+    if (item === 'rice' && dt && bt && dt.value !== bt) { if (num(g && g.value) <= 0) return toast('கொடுக்கும் ' + dt.value + ' கிலோ கொடுங்கள்'); extra.riceType = dt.value; extra.given = r2(num(g.value)); }
+    else if (item === 'rice' && d.conv && d.conv.on && d.conv.type) { extra.riceType = d.conv.type; extra.given = r2(k); }
     else if (item === 'rice' && dt) extra.riceType = '';
     { const nd = Object.assign({ item, kg: k }, extra.riceType ? extra : {}), why = stockShort({ [delKey(d, nd)]: delQty(nd) }); if (why) return blockBox(why); }
     d.deliveries = (d.deliveries || []).concat([Object.assign({ date: today(), kg: r2(k), note: $('#dNote').value.trim(), item }, extra.riceType ? extra : {})]);
@@ -2924,6 +3098,7 @@ app.addEventListener('click', e => {
     const c = calcOp(src, s1), nm = k => k === 'parboil' ? 'அவியல்' : 'மாற்று';
     const msg = `${d.no}: ${nm(d.kind)} → ${nm(to)} ஆக மாற்றவா?\nகூலி: ${money(d.charge || 0)} → ${money(c.charge)}\nஅரிசி: ${kg(d.rice)} → ${kg(c.rice)} கி` + (to === 'parboil' ? `\nகுருணை: ${kg(c.kurunai)} கி` : '') + (to === 'exchange' && paid > 0 ? `\nகவனிக்க: ஏற்கனவே ${money(paid)} கூலி பெறப்பட்டுள்ளது — தேவையெனில் திருப்பிக் கொடுங்கள்.` : '') + '\nபில் எண் மாறாது.';
     ask(msg, 'ஆம், மாற்று', () => { audit('conv', d.no + ' · ' + nm(d.kind) + ' → ' + nm(to), d.id, 1); const r = DB.get('ops', d.id); Object.assign(r, c, { kind: to, rate: s1.rate, kurPer: c.kurPer, convNote: (to === 'exchange' ? 'அவியலிலிருந்து மாற்றுக்கு' : 'மாற்றிலிருந்து அவியலுக்கு') + ' மாற்றப்பட்டது · ' + dmy(today()), kindFrom: d.kind }); DB.put('ops', r); render(); toast(nm(to) + ' ஆக மாற்றப்பட்டது'); }); }
+  else if (act === 'complete' && (riceBal(d) > 0.5 || kurBal(d) > 0.5)) blockBox(`இந்த பில்லுக்கு இன்னும் ${riceBal(d) > 0.5 ? 'அரிசி ' + kg(riceBal(d)) + ' கி' : ''}${riceBal(d) > 0.5 && kurBal(d) > 0.5 ? ', ' : ''}${kurBal(d) > 0.5 ? 'குருணை ' + kg(kurBal(d)) + ' கி' : ''} கொடுக்க வேண்டும்.\nமுழுதும் கொடுத்த பிறகுதான் 'முடிந்தது' ஆக்க முடியும்.`, 'பாக்கி உள்ளது');
   else if (act === 'complete') ask(d.no + ' டெலிவரி முடிந்ததாகக் குறிக்கவா? பிறகு திருத்த முடியாது.', 'ஆம், முடிந்தது', () => { d.status = 'completed'; d.doneDate = today(); DB.put('ops', d); render(); toast('முடிந்ததாகக் குறிக்கப்பட்டது'); });
   else if (act === 'linkSave') { linkSetup($('#linkKey').value); }
   else if (act === 'repXlsx') reportXlsx();
@@ -2946,7 +3121,7 @@ app.addEventListener('click', e => {
   else if (act === 'gAdd') { const G = pgroups().map(g => Object.assign({}, g)); G.push({ id: uid(), name: 'குழு ' + (G.length + 1), price: '' }); saveTypes(null, G); render(); }
   else if (act === 'saveSettings') {
     const s = DB.settings();
-    app.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set; s[k] = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim(); });
+    app.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set; s[k] = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'expOut', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim(); });
     if (s.mootaiKg <= 0) return toast('மூட்டை கிலோ 0 ஆக இருக்கக் கூடாது');
     DB.saveSettings(s); render(); toast('அமைப்புகள் சேமிக்கப்பட்டன');
   }
@@ -2977,7 +3152,7 @@ app.addEventListener('click', e => {
   else if (act === 'cancelEdit') { editing = null; render(); }
   else if (act === 'saveProd') {
     const n = $('#e_name').value.trim(), pr = r2(num($('#e_price').value)); if (!n) return toast('பெயர் கொடுங்கள்'); if (pr <= 0) return toast('விலை கொடுங்கள்');
-    { const old = DB.get('products', editing.id); if ((!old || num(old.price) !== pr) && !can('price')) return; if (old && num(old.price) !== pr) audit('price', n + ' விலை ' + money(old.price) + ' → ' + money(pr), editing.id, 0); }
+    { const old = DB.get('products', editing.id); if ((!old || num(old.price) !== pr) && !can('price')) return; if (old && num(old.price) !== pr) audit('price', n + ' விலை ' + urate(old.price) + ' → ' + money(pr), editing.id, 0); }
     const hist = (editing.hist || []).slice(), last = hist[hist.length - 1];
     if (!last || last.price !== pr) { if (last && last.date === today()) last.price = pr; else hist.push({ date: today(), price: pr }); }
     DB.put('products', Object.assign(editing, { name: n, price: pr, active: $('#e_active').checked, hist }, $('#e_kgu') ? { kgu: num($('#e_kgu').value) } : {}, $('#e_var') ? { variety: $('#e_var').value } : {})); editing = null; render(); toast('சேமிக்கப்பட்டது');
@@ -2998,7 +3173,7 @@ document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e =
 /* staff phones: open the app with  …/skm-app/#link=KEY  once and it links itself (the key is never stored in the public code) */
 storeInit().then(() => {
   const sp = document.getElementById('splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 300); }
-  devId(); try { migrateTypes(); } catch (e) { } try { updRole(); const rb = document.getElementById('roleBtn'); if (rb) rb.onclick = () => showLock(); if (pinsSet() && !/^#pb=/.test(location.hash)) showLock(); } catch (e) { } if (!/^#pb=/.test(location.hash) && (!navigator.webdriver || window.__forceDev)) setTimeout(() => askDevCode(false), 900);
+  devId(); try { migrateTypes(); } catch (e) { } reopenOwed(); try { const hb = document.getElementById('hdBack'); if (hb) hb.onclick = () => { if (backStep()) ensureGuard(); }; const sd = document.getElementById('syncDot'); if (sd) sd.onclick = () => { moreTab = 'settings'; goTab('more'); }; updRole(); const rb = document.getElementById('roleBtn'); if (rb) rb.onclick = () => showLock(); if (pinsSet() && !/^#pb=/.test(location.hash)) showLock(); } catch (e) { } if (!/^#pb=/.test(location.hash) && (!navigator.webdriver || window.__forceDev)) setTimeout(() => askDevCode(false), 900); if (!/^#pb=/.test(location.hash) && (!navigator.webdriver || window.__forceDev)) setTimeout(askPhoneOf, 1800);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
 (() => { const m = location.hash.match(/^#link=([A-Za-z0-9]+)/); if (m) { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { if (!store.get('rm_link', {}).key) linkSetup(m[1]); }, 300); } })();
 (() => { const m = location.hash.match(/^#pb=(.+)$/); if (!m) { fromHash(); return; }
