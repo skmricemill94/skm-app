@@ -215,8 +215,8 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-
 #hdDate{white-space:nowrap;line-height:1.3}header .dt{flex:none!important}#syncDot{width:14px;height:14px;margin-top:3px}
 /* bill on a phone-width screen: nothing squeezed, no word broken letter by letter */
 .b-mini th,.b-t th{white-space:nowrap}.b-t td.r,.b-t th.r{white-space:nowrap}
-@media (max-width:460px){.b-top{flex-wrap:wrap;row-gap:8px}.b-logo{width:58px!important;height:58px!important;border-radius:10px}.b-mill b,.b-mill .ln{font-size:15.5px!important}.b-mill span{font-size:11.5px}
- .b-doc{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;text-align:left;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}.b-sum{grid-template-columns:1fr}.b-t th,.b-t td{padding:6px 6px}}
+@media (max-width:460px){#app .b-top{flex-wrap:wrap;row-gap:8px}#app .b-logo{width:58px!important;height:58px!important;border-radius:10px}#app .b-mill b,#app .b-mill .ln{font-size:15.5px!important}#app .b-mill span{font-size:11.5px}
+ #app .b-doc{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;text-align:left;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}#app .b-sum{grid-template-columns:1fr}#app .b-t th,#app .b-t td{padding:6px 6px}}
 .cline{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .acctabs .chip{font-size:13.5px;padding:0 4px;min-height:42px;gap:4px;white-space:nowrap}.acctabs .chip svg{display:none}
 /* header: medium size — logo and mill name readable, still far smaller than before */
@@ -298,7 +298,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '41';
+const APP_VER = '44';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -994,14 +994,15 @@ async function printIOS(d, send) {
   const name = String(d.no || 'bill').replace(/[^\w-]+/g, '_') + '.png', file = new File([blob], name, { type: 'image/png' }), url = URL.createObjectURL(blob);
   const canShare = navigator.canShare && navigator.canShare({ files: [file] });
   m.innerHTML = `<div class="card"><b>பில் தயார்</b><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px;max-height:46vh;object-fit:contain;background:#fff">
-    ${canShare ? `<button class="btn" data-pi="share">${send ? 'WhatsApp / பகிர்' : 'அச்சிடு / பகிர்'}</button><span class="muted">${send ? 'அடுத்த திரையில் WhatsApp-ஐத் தேர்ந்தெடுத்து வாடிக்கையாளருக்கு அனுப்புங்கள்.' : 'அடுத்த திரையில் "Print" அழுத்தினால் அச்சாகும். WhatsApp-க்கும் அனுப்பலாம்.'}</span>` : `<a class="btn" href="${url}" download="${esc(name)}" style="text-align:center;text-decoration:none">படத்தைச் சேமி</a><span class="muted">படம் சேமிக்கப்படும். WhatsApp Web-ல் அதை இணைத்து அனுப்பலாம்.</span>`}
+    ${canShare ? `<button class="btn" data-pi="share">${send ? 'WhatsApp / பகிர்' : 'அச்சிடு (அடுத்த திரையில் Print)'}</button><span class="muted">${send ? 'அடுத்த திரையில் WhatsApp-ஐத் தேர்ந்தெடுத்து வாடிக்கையாளருக்கு அனுப்புங்கள்.' : 'அடுத்த திரையில் "Print" அழுத்தினால் அச்சாகும். WhatsApp-க்கும் அனுப்பலாம்.'}</span>` : `<a class="btn" href="${url}" download="${esc(name)}" style="text-align:center;text-decoration:none">படத்தைச் சேமி</a><span class="muted">படம் சேமிக்கப்படும். WhatsApp Web-ல் அதை இணைத்து அனுப்பலாம்.</span>`}
     <button class="btn o" data-pi="close">மூடு</button></div>`;
   m.onclick = async e => { const b = e.target.closest('[data-pi]'); if (e.target === m || (b && b.dataset.pi === 'close')) { m.remove(); URL.revokeObjectURL(url); return; }
     if (b && b.dataset.pi === 'share') { try { await navigator.share({ files: [file], title: d.no || 'பில்' }); } catch (er) { if (er && er.name !== 'AbortError') toast('பகிர முடியவில்லை'); } } };
 }
 function printBill(d) {
-  if (isIOSApp()) return printIOS(d);
   $('#print').innerHTML = billHTML(d);
+  /* iPhone home-screen app: try the printer directly first; only if iOS does not open the print screen, fall back to the bill picture */
+  if (isIOSApp()) { let opened = false; const on = () => { opened = true; }; window.addEventListener('beforeprint', on); try { window.print(); } catch (e) { } setTimeout(() => { window.removeEventListener('beforeprint', on); if (!opened) printIOS(d); }, 1500); return; }
   try { window.print(); } catch (e) { toast('இந்த preview-ல் print வேலை செய்யாது. உண்மையான app-ல் வேலை செய்யும்.'); }
 }
 
@@ -2441,7 +2442,8 @@ function viewAcc() {
     if (!ws.length) h += '<div class="card muted">முதலில் "ஆட்கள்" பகுதியில் ஆட்களைச் சேருங்கள்.</div>';
     let tot = { e: 0, p: 0 };
     const cards = ws.map(w => { const r = workerMonth(w, accMonth); tot.e += r.earned; tot.p += r.paid; const open = payFor === w.id;
-      return `<div class="card"><button class="between" style="border:0;background:none;padding:0;text-align:left;cursor:pointer" data-ax="payFor" data-av="${esc(w.id)}"><span><b>${esc(w.name)}</b><small class="muted" style="display:block">${w.wage === 'month' ? 'மாதச் சம்பளம் ' + money(w.rate) : 'நாள் கூலி ' + money(w.rate)} · வந்தது ${r.P} நாள்${r.H ? ' + ' + r.H + ' அரை' : ''}${r.leave ? ' · விடுப்பு ' + r.leave + (w.wage === 'month' ? (r.extra > 0 ? ' (' + r.extra + ' கழிவு)' : ' (சம்பளத்துடன்)') : '') : ''}</small></span>${(() => { const pb = r2(r.bal - (r.cutRec ? 0 : plannedCut(w, r))); return `<span class="amt num ${pb > 0.5 ? 'red' : ''}">${money(pb)}<small>${pb > 0.5 ? 'கொடுக்க வேண்டியது' : pb < -0.5 ? 'கூடுதலாகக் கொடுத்தது' : 'முடிந்தது'}</small></span>`; })()}</button>
+      return `<div class="card"><button class="between" style="border:0;background:none;padding:0;text-align:left;cursor:pointer" data-ax="payFor" data-av="${esc(w.id)}"><span><b>${esc(w.name)}</b><small class="muted" style="display:block">${w.wage === 'month' ? 'மாதச் சம்பளம் ' + money(w.rate) : 'நாள் கூலி ' + money(w.rate)} · வந்தது ${r.P} நாள்${r.H ? ' + ' + r.H + ' அரை' : ''}${r.leave ? ' · விடுப்பு ' + r.leave + (w.wage === 'month' ? (r.extra > 0 ? ' (' + r.extra + ' கழிவு)' : ' (சம்பளத்துடன்)') : '') : ''}</small></span>${(() => { const pb = r2(r.bal - (r.cutRec ? 0 : plannedCut(w, r))); const t = today(), cur = accMonth === t.slice(0, 7), tl = cur ? tillOf(w, accMonth, t, r.cutRec ? num(r.cutRec.amt) : plannedCut(w, r)) : null;
+        return cur ? `<span class="amt num" style="text-align:right"><span class="${tl.bal > 0.5 ? 'red' : ''}">${money(Math.max(0, tl.bal))}</span><small>இன்று வரை</small><small class="muted" style="display:block">மாத முடிவில் ${money(Math.max(0, pb))}</small></span>` : `<span class="amt num ${pb > 0.5 ? 'red' : ''}">${money(pb)}<small>${pb > 0.5 ? 'கொடுக்க வேண்டியது' : pb < -0.5 ? 'கூடுதலாகக் கொடுத்தது' : 'முடிந்தது'}</small></span>`; })()}</button>
         ${open ? salaryOpenHTML(w, r) : ''}</div>`; }).join('');
     if (ws.length) h += cards + (isOwner() ? `<button class="card todayl" data-repgo="sal"><span>${icon('chart', 20)} ${monthName(accMonth)} சம்பள மொத்தம், முன்பண பாக்கி</span><small class="muted">அறிக்கையில் ›</small></button>` : '');
   }
@@ -2473,17 +2475,17 @@ function salaryOpenHTML(w, r) { const a = advOf(w), pc = plannedCut(w, r), advBa
      ${r.ot.earned ? line('+ ஓவர்டைம் (' + OT_WORK.filter(([k]) => r.ot.by[k]).map(([k, n]) => n + ' ' + money(r.ot.by[k])).join(' · ') + ')', '+ ' + money(r.ot.earned)) : ''}
      ${r.ot.early ? line('− முன்பே கொடுத்த ஓவர்டைம்', '− ' + money(r.ot.early)) : ''}
      ${advBal > 0.5 || r.cutRec ? line('− முன்பணக் கழிவு' + (r.cutRec ? ' (சேமித்தது)' : ''), '− ' + money(pc)) : ''}
-     ${r.paid ? line('− ஏற்கனவே கொடுத்தது', '− ' + money(r.paid)) : ''}${line('மாத முடிவில் கொடுக்க வேண்டியது', money(pay), 'font-size:16.5px')}</div>
+     ${r.paid ? line('− ஏற்கனவே கொடுத்தது', '− ' + money(r.paid)) : ''}${line('மாத முடிவில் கொடுக்க வேண்டியது', money(pay), 'font-size:15.5px')}</div>
     ${tillHTML(w, pc)}
     ${advBal > 0.5 || r.cutRec ? `<div class="gbox"><b>முன்பணம் பாக்கி ${money(advBal)} · இந்த மாதம் கழிப்பது</b><div class="chips">${[[0, '₹0 · இந்த மாதம் வேண்டாம்']].concat([...new Set([3000, 5000, num(w.advPlan)].filter(v => v > 0 && v < advBal))].sort((x, y) => x - y).map(v => [v, money(v) + (v === num(w.advPlan) ? ' (வழக்கம்)' : '')])).concat([[advBal, 'முழுதும்']]).map(([v, n]) => `<button class="chip ${Math.abs(pc - v) < 0.5 ? 'on' : ''}" data-ax="cutPick" data-av="${esc(w.id)}|${v}">${n}</button>`).join('')}</div>
       <div class="row"><input id="cutOther" inputmode="decimal" placeholder="வேறு தொகை"><button class="btn sm o" data-ax="cutOther" data-av="${esc(w.id)}" style="flex:0 0 auto">சரி</button></div>
       ${pc < Math.min(plan, advBal) - 0.5 ? `<label>குறைவாகக் கழிக்கும் காரணம்<input id="cutNote" value="${esc((r.cutRec && r.cutRec.note) || (view.cutNote || {})[w.id] || '')}" placeholder="உ.ம். அவர் கேட்டார் — அடுத்த மாதம்"></label>` : ''}</div>` : ''}
     ${r.pays.map(p => `<div class="between"><span>${dmy(p.date)} · ${esc(p.kind || 'சம்பளம்')}${p.mode ? ' · ' + esc(p.mode) : ''}</span><b class="num">${money(p.amt)}</b></div>`).join('')}
     <div class="chips">${MODES.map(k => `<button class="chip ${(view.payMode || 'ரொக்கம்') === k ? 'on' : ''}" data-ax="payMode" data-av="${k}">${k}</button>`).join('')}</div>
-    <div class="row"><input id="payW" inputmode="decimal" placeholder="தொகை" value="${pay > 0 ? pay : ''}"><button class="btn sm" style="flex:0 0 auto" data-ax="payWorker" data-av="${esc(w.id)}">சம்பளம் கொடு</button></div>
+    <div class="row"><input id="payW" inputmode="decimal" placeholder="தொகை" value="${(() => { const t = today(); if (accMonth === t.slice(0, 7)) { const x = tillOf(w, accMonth, t, pc); return x.bal > 0.5 ? rup(x.bal) : ''; } return pay > 0 ? rup(pay) : ''; })()}"><button class="btn sm" style="flex:0 0 auto" data-ax="payWorker" data-av="${esc(w.id)}">சம்பளம் கொடு</button></div><small class="muted">மாத நடுவில் கொடுத்தாலும் "சம்பளம் கொடு" — இந்த மாதச் சம்பளத்திலேயே கழியும். பல மாதம் தவணையாகப் பிடிக்கும் கடன் மட்டும் "கடன் / முன்பணம்".</small><div style="display:none"></div>
     ${otLeft > 0.5 ? `<div class="row"><input id="otPayAmt" inputmode="decimal" placeholder="ஓவர்டைம் ${money(otLeft)}" value="${otLeft}" style="min-width:80px"><button class="btn sm o" style="flex:0 0 auto" data-ax="otPayNow" data-av="${esc(w.id)}">OT பணம் கொடு</button></div>` : `<div class="row"><input id="otPayAmt" inputmode="decimal" placeholder="ஓவர்டைம் / முன்பணம் கேட்டால்"><button class="btn sm o" style="flex:0 0 auto" data-ax="otPayNow" data-av="${esc(w.id)}">இப்போது கொடு</button></div>`}
     ${w.upi && pay > 0 ? `<a class="btn sm o" style="text-decoration:none" href="upi://pay?pa=${encodeURIComponent(w.upi)}&pn=${encodeURIComponent(w.nameEn || w.name)}&am=${Math.round(pay)}&cu=INR&tn=${encodeURIComponent('Salary ' + accMonth)}">UPI-ல் ${money(pay)} அனுப்பு (PIN நீங்கள் போட வேண்டும்)</a><small class="muted">அனுப்பிய பிறகு மேலே "சம்பளம் கொடு" (UPI) அழுத்திப் பதிவு செய்யுங்கள்.</small>` : ''}
-    <div class="row"><button class="btn sm o" data-ax="rcpt" data-av="${esc(w.id)}">சம்பள ரசீது</button><button class="btn sm o" data-ax="advFor" data-av="${esc(w.id)}">+ முன்பணம் கொடு</button></div>`; }
+    <div class="row"><button class="btn sm o" data-ax="rcpt" data-av="${esc(w.id)}">சம்பள ரசீது</button><button class="btn sm o" data-ax="advFor" data-av="${esc(w.id)}">+ கடன் / முன்பணம்</button></div>`; }
 function otDayHTML(ws) { const day = otEntries().filter(e => e.date === accDate), nm = id => (DB.get('workers', id) || { name: '?' }).name;
   let h = `<h2>ஓவர்டைம் · ${dmy(accDate)}</h2>` + day.map(e => `<div class="card" style="gap:4px"><div class="between"><b>${otWorkName(e.work)}${e.task ? ' · ' + esc(e.task) : ''}${e.hours ? ' · ' + esc(e.hours) + ' மணி' : ''}</b><b>${money((e.lines || []).reduce((a, l) => a + num(l.amt), 0))}</b></div><small class="muted">${(e.lines || []).map(l => esc(nm(l.wid)) + ' ' + money(l.amt)).join(' · ')}${e.paidNow ? ' · அப்போதே கொடுத்தது' : ' · சம்பளத்துடன்'}</small><button class="chip" data-ax="otDel" data-av="${esc(e.id)}" style="align-self:flex-start;min-height:34px;color:#C0392B">நீக்கு</button></div>`).join('');
   if (!otForm) return h + `<button class="btn o" data-ax="otNew">+ ஓவர்டைம் பதிவு</button>`;
@@ -2822,10 +2824,11 @@ async function syncNow() {
     }
     const r = await getAll(L.key, Math.max(0, (L.last || 0) - 600000));
     const changed = mergeIn(r.tables);
-    store.set('rm_link', Object.assign(link(), { last: r.now, ok: true, err: '', v: r.v || 1 }));
+    store.set('rm_link', Object.assign(link(), { last: r.now, ok: true, err: '', fails: 0, v: r.v || 1 }));
     if (changed && calmView()) render();
     fixTempNumbers(); reopenOwed();
-  } catch (e) { store.set('rm_link', Object.assign(link(), { ok: false, err: e && e.name === 'AbortError' ? 'நேரம் கடந்தது — மீண்டும் முயலும்' : String(e.message || e) })); }
+  } catch (e) { const L0 = link(), fails = (L0.fails || 0) + 1, em = String((e && e.message) || e), msg = e && e.name === 'AbortError' ? 'நேரம் கடந்தது — மீண்டும் முயலும்' : /busy|Unexpected token|JSON|<!DOCTYPE/i.test(em) ? 'Sheet பிஸியாக இருந்தது — மீண்டும் முயலும்' : /Load failed|Failed to fetch|NetworkError|network/i.test(em) ? 'Sheet பதில் தரவில்லை (இணையம் / Sheet) — மீண்டும் முயலும் (' + em + ')' : em;
+    store.set('rm_link', Object.assign(L0, { ok: fails < 3 && navigator.onLine ? L0.ok !== false || fails === 1 : false, fails, err: msg })); if (fails < 3) setTimeout(syncNow, 15000 * fails); }
   syncing = false; setSyncDot();
 }
 function choose(msg, a, b, onA, onB) {
@@ -2869,7 +2872,7 @@ function askPhoneOf() { if (document.querySelector('.modal')) return setTimeout(
 const linkCardHTML = () => { const L = link(), q = store.get('rm_queue', []).length, po = phoneOf();
   return `<div class="card"><b>இந்த போன் யாருடையது?</b><span class="muted">இந்த போனில் வாங்கும் / கொடுக்கும் ரொக்கம் "${boxName(po === 'manager' ? 'mgr' : 'own')}" பெட்டியில் சேரும்.</span><div class="tabs" style="display:grid;grid-template-columns:1fr 1fr">${[['owner', 'உரிமையாளர்'], ['manager', 'மேலாளர்']].map(([k, n]) => `<button class="chip ${po === k ? 'on' : ''}" data-act="phoneOf" data-v="${k}">${n}</button>`).join('')}</div></div><div class="card"><b>இந்த போனின் பில் எழுத்து</b><div class="between"><span class="muted">இணையம் இல்லாத நேரத்தில் போடும் பில்லுக்கு தற்காலிக எண் PB-T${esc(devCode() || '?')}0001/26 போல வரும்</span><b class="num" style="font-size:22px">${esc(devCode() || '—')}</b></div><button class="btn sm o" data-act="devCode">எழுத்தை மாற்று</button></div>
   <div class="card"><b>Online இணைப்பு (மில் Google Sheet)</b>
-    ${L.key ? `<div class="sum"><div><span>நிலை</span><b style="color:${L.ok ? 'var(--g)' : 'var(--red)'}">${L.ok ? 'இணைந்துள்ளது' : 'இணைப்பு இல்லை'}</b></div><div><span>கடைசி sync</span><b>${L.last ? new Date(L.last).toLocaleString('ta-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div><div><span>அனுப்பக் காத்திருப்பவை</span><b>${q}</b></div>${L.err ? `<small class="red">${esc(L.err)}</small>` : ''}</div><button class="btn sm" data-act="syncNow">இப்போது sync செய்</button>`
+    ${L.key ? `<div class="sum"><div><span>நிலை</span><b style="color:${L.ok ? 'var(--g)' : 'var(--red)'}">${L.ok ? 'இணைந்துள்ளது' : 'இணைப்பு இல்லை'}</b></div><div><span>கடைசி sync</span><b>${L.last ? new Date(L.last).toLocaleString('ta-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</b></div><div><span>அனுப்பக் காத்திருப்பவை</span><b>${q}</b></div>${q ? `<small class="muted">${(() => { const c = {}; store.get('rm_queue', []).forEach(o => { const k = o.photo ? 'படம்' : o.t || '?'; c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n).join(' · '); })()}</small>` : ''}${L.err ? `<small class="red">${esc(L.err)}</small>` : ''}</div><button class="btn sm" data-act="syncNow">இப்போது sync செய்</button>`
       : '<span class="muted">இணைத்தால், இந்த phone-ல் போடும் பில், செலவு, வருகை எல்லாம் மில் Google Sheet-ல் சேமிக்கப்படும். மற்ற phone-களிலும் தெரியும்.</span>'}
     <label>ரகசிய எண் (Key)<input id="linkKey" value="${esc(L.key)}" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px"></label>
     <button class="btn ${L.key ? 'o' : ''}" data-act="linkSave">${L.key ? 'மீண்டும் இணை' : 'இணை'}</button></div>`; };
@@ -3119,6 +3122,7 @@ app.addEventListener('click', e => {
     const msg = `${d.no}: ${nm(d.kind)} → ${nm(to)} ஆக மாற்றவா?\nகூலி: ${money(d.charge || 0)} → ${money(c.charge)}\nஅரிசி: ${kg(d.rice)} → ${kg(c.rice)} கி` + (to === 'parboil' ? `\nகுருணை: ${kg(c.kurunai)} கி` : '') + (to === 'exchange' && paid > 0 ? `\nகவனிக்க: ஏற்கனவே ${money(paid)} கூலி பெறப்பட்டுள்ளது — தேவையெனில் திருப்பிக் கொடுங்கள்.` : '') + '\nபில் எண் மாறாது.';
     ask(msg, 'ஆம், மாற்று', () => { audit('conv', d.no + ' · ' + nm(d.kind) + ' → ' + nm(to), d.id, 1); const r = DB.get('ops', d.id); Object.assign(r, c, { kind: to, rate: s1.rate, kurPer: c.kurPer, convNote: (to === 'exchange' ? 'அவியலிலிருந்து மாற்றுக்கு' : 'மாற்றிலிருந்து அவியலுக்கு') + ' மாற்றப்பட்டது · ' + dmy(today()), kindFrom: d.kind }); DB.put('ops', r); render(); toast(nm(to) + ' ஆக மாற்றப்பட்டது'); }); }
   else if (act === 'complete' && (riceBal(d) > 0.5 || kurBal(d) > 0.5)) blockBox(`இந்த பில்லுக்கு இன்னும் ${riceBal(d) > 0.5 ? 'அரிசி ' + kg(riceBal(d)) + ' கி' : ''}${riceBal(d) > 0.5 && kurBal(d) > 0.5 ? ', ' : ''}${kurBal(d) > 0.5 ? 'குருணை ' + kg(kurBal(d)) + ' கி' : ''} கொடுக்க வேண்டும்.\nமுழுதும் கொடுத்த பிறகுதான் 'முடிந்தது' ஆக்க முடியும்.`, 'பாக்கி உள்ளது');
+  else if (act === 'complete' && balOf(d) > 0.5) choose(`${d.no} · ${d.name || ''}\nஅவியல் கூலி ${money(balOf(d))} இன்னும் வர வேண்டும்.\nபணம் வாங்கிவிட்டீர்களா?`, 'பணம் பெறு (இப்போ பதிவு செய்)', 'பிறகு வாங்குவேன் — பில்லை முடி', () => { setTimeout(() => { const p = $('#payAmt'); if (p) { p.value = rup(balOf(d)); p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.focus(); } }, 50); }, () => { d.status = 'completed'; d.doneDate = today(); DB.put('ops', d); render(); toast('முடிந்தது · நிலுவை ' + money(balOf(d)) + ' நிலுவை பட்டியலில் இருக்கும்'); });
   else if (act === 'complete') ask(d.no + ' டெலிவரி முடிந்ததாகக் குறிக்கவா? பிறகு திருத்த முடியாது.', 'ஆம், முடிந்தது', () => { d.status = 'completed'; d.doneDate = today(); DB.put('ops', d); render(); toast('முடிந்ததாகக் குறிக்கப்பட்டது'); });
   else if (act === 'linkSave') { linkSetup($('#linkKey').value); }
   else if (act === 'repXlsx') reportXlsx();
