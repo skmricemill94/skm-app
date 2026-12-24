@@ -38,7 +38,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'SKM Tamil','N
 button,input,select,textarea{font:inherit;color:inherit}
 .num,.stat b,.amt,.sum b,.prod span{font-family:Manrope,'SKM Tamil','Noto Sans Tamil',sans-serif;font-variant-numeric:tabular-nums}
 header{background:linear-gradient(90deg,#0E3B2B 30%,rgba(14,59,43,.15) 75%),url(header-bg.svg) right center/cover no-repeat,#0E3B2B;color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;border-bottom:2px solid #B8913A}
-#roleBtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;font:inherit;font-size:11px;padding:2px 8px;margin-top:3px;cursor:pointer;display:none}
+#roleBtn{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;font:inherit;font-size:11px;padding:2px 8px;margin-top:3px;cursor:pointer;display:none}
 #lock{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#0E3B2B,#155a40);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
 #lock .dots{display:flex;gap:14px}#lock .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}#lock .dots i.f{background:#fff}
 #lock .kp{display:grid;grid-template-columns:repeat(3,76px);gap:12px}#lock .kp button{height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:600;cursor:pointer}
@@ -308,7 +308,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '47';
+const APP_VER = '48';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -474,7 +474,7 @@ function showLock(msg) { if (!usersOn() || document.getElementById('lock')) retu
     store.set('rm_lockout', { n: 0, until: 0 }); store.set('rm_lastUser', un);
     session = { uid: u.id, role: u.role, name: u.name, pin: u.pin, at: Date.now() }; store.set('rm_sess', session); L.remove(); updRole(); audit('login', u.name + ' உள்நுழைந்தார்', '', 0); render(); }; }
 function logout() { if (!session) return; audit('logout', session.name + ' வெளியேறினார்', '', 0); session = null; store.set('rm_sess', null); updRole(); showLock(); }
-function updRole() { const b = document.getElementById('roleBtn'); if (!b) return; if (!usersOn() || !session) { b.style.display = 'none'; return; } b.style.display = 'inline-block'; b.textContent = session.name + ' · ' + whoName(session.role); }
+function updRole() { const b = document.getElementById('roleBtn'); if (!b) return; if (!usersOn() || !session) { b.style.display = 'none'; return; } b.style.display = 'inline-block'; b.textContent = String(session.name || '').trim().split(/\s+/)[0] + ' ▾'; b.title = session.name + ' · ' + whoName(session.role); try { fitHdr(); } catch (e) { } }
 function roleMenu() { if (!session) return; const m = document.createElement('div'); m.className = 'modal qsheet';
   m.innerHTML = `<div class="card"><b>${esc(session.name)}</b><small class="muted">${whoName(session.role)} · இந்த போனில் உள்நுழைந்திருக்கிறார்</small>${isOwner() ? '<button class="item" data-x="users"><span class="mid"><b>பயனர்கள் & அனுமதிகள்</b></span></button>' : ''}<button class="item" data-x="out"><span class="mid"><b style="color:#B5462E">வெளியேறு</b><small>அடுத்தவர் தன் பெயரில் உள்நுழையலாம்</small></span></button><button class="btn o" data-x="no">மூடு</button></div>`;
   m.onclick = e => { const x = (e.target.closest('[data-x]') || {}).dataset; if (!x && e.target !== m) return; m.remove(); if (x && x.x === 'out') logout(); if (x && x.x === 'users') { moreTab = 'settings'; setOpen = 'secu'; goTab('more'); } }; document.body.appendChild(m); }
@@ -3065,8 +3065,8 @@ function freshCardHTML() { if (!isOwner()) return '';
   return `<div class="card" style="border:2px solid #E3B5A8"><b style="color:#B5462E">புதிதாகத் தொடங்கு (பதிவுகளை அழி)</b>
     <span class="muted">பில்கள், விற்பனை, டெலிவரி, வரவு-செலவு, வருகை, சம்பளம், கொள்முதல், பேட்ச், இருப்பு — எல்லாம் இந்த போன், மற்ற போன்கள், Google Sheet மூன்றிலும் அழியும். பில் எண் மீண்டும் 1-ல் இருந்து. ஆப்பில் சேர்த்த வாடிக்கையாளர்கள் அழியும்; முன்பே ஏற்றிய பழைய வாடிக்கையாளர்கள் இருப்பார்கள். அமைப்புகள், நெல் வகைகள், பொருட்கள், பயனர்கள் அழியாது.</span>
     ${[['fkW', 'ஆட்கள் பட்டியலை வைத்துக்கொள்'], ['fkD', 'டிரைவர் பட்டியலை வைத்துக்கொள்'], ['fkT', 'வியாபாரிகள் பட்டியலை வைத்துக்கொள்']].map(([id, n]) => `<label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input id="${id}" type="checkbox" checked style="width:22px;height:22px;flex:none"> ${n}</label>`).join('')}
-    <label>உறுதி செய்ய <b>அழி</b> என்று எழுதுங்கள்<input id="fkOk" autocomplete="off"></label><button class="btn" data-act="startFresh" style="background:#B5462E">எல்லாப் பதிவுகளையும் அழித்துப் புதிதாகத் தொடங்கு</button></div>`; }
-async function startFresh() { if (!can('golive')) return; if ((($('#fkOk') || {}).value || '').trim() !== 'அழி') return toast('"அழி" என்று எழுதுங்கள்');
+    <label>உறுதி செய்ய <b>அழி</b> (அல்லது ஆங்கிலத்தில் <b>azhi</b>) என்று எழுதுங்கள்<input id="fkOk" autocomplete="off" autocapitalize="none"></label><button class="btn" data-act="startFresh" style="background:#B5462E">எல்லாப் பதிவுகளையும் அழித்துப் புதிதாகத் தொடங்கு</button></div>`; }
+async function startFresh() { if (!can('golive')) return; if (!['அழி', 'azhi', 'azi', 'ali', 'alli'].includes((($('#fkOk') || {}).value || '').trim().toLowerCase())) return toast('"அழி" (அல்லது ஆங்கிலத்தில் azhi) என்று எழுதுங்கள்');
   const tables = WIPE_T.concat(['customers']).concat($('#fkW').checked ? [] : ['workers']).concat($('#fkD').checked ? [] : ['drivers']).concat($('#fkT').checked ? [] : ['traders', 'tpay']);
   ask('உறுதியா? எல்லாப் பதிவுகளும் எல்லா போன்களிலும் Sheet-லும் அழியும். திரும்பப் பெற முடியாது.\n\n(முன்னெச்சரிக்கையாக இப்போது ஒரு Backup பைல் எடுக்கும்.)', 'ஆம், அழி', async () => {
     try { doBackup(); } catch (e) { }
