@@ -272,6 +272,7 @@ a.qi{text-decoration:none}.row>label{min-width:0}
 .av{border-radius:var(--ava,50%)}.item .ki{border-radius:var(--ish,12px)}
 .stkg>button.stc{background:#F6F1E6;border:0;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.stkg>button.stc:active{filter:brightness(.95)}
 .todayout .stkg>button.stc{background:#EEF4EA}
+.hero .hsub{display:block;opacity:.85;font-size:13px;margin-top:4px}.hero .split small{display:block;opacity:.8;font-size:12px;margin-top:2px}
 .pptl{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:6px}.pptl .between{font-size:14px}
 .bzrow{display:flex;flex-direction:column;gap:4px}.bzrow .chips{gap:6px}.bzrow .chip{min-height:38px;padding:0 10px;font-size:13.5px}
 .todayout{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}.todayout .stkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.todayout .stkg>div{display:flex;flex-direction:column;min-width:0}.todayout .stkg span{font-size:12.5px;color:var(--mut)}.todayout .stkg b{font-size:18px}
@@ -380,7 +381,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '57';
+const APP_VER = '58';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -884,7 +885,8 @@ function bindCustPicker(obj, phoneSel) {
     badge.innerHTML = c ? `<div class="between" style="background:var(--gbg);border-radius:10px;padding:8px 10px"><span>✓ பழைய வாடிக்கையாளர்: ${custLine(c)}</span><button class="btn sm o" data-act="custClear" style="flex:none">மாற்று</button></div>` : ''; };
   const show = list => { box.innerHTML = list.length ? '<small class="muted">இவர்களில் ஒருவரா? தொடுங்கள் (இல்லையென்றால் புதியவராக எழுதுங்கள்)</small>' + list.map(c => `<button class="sugi" data-pickc="${esc(c.id)}">${custLine(c)}</button>`).join('') : ''; };
   const pick = c => {
-    obj.custId = c.id; obj.name = c.nameEn || ''; obj.nameTa = c.name; obj.nameFix = false; obj.phone = c.phone || '';
+    const typed = String((ph && ph.value) || obj.phone || '').trim();
+    obj.custId = c.id; obj.name = c.nameEn || ''; obj.nameTa = c.name; obj.nameFix = false; obj.phone = digits(typed).length >= 10 ? typed : (c.phone || typed || ''); /* a full phone typed before the pick is kept (old customers often have none) */
     const set = (id, v) => { const el = $(id); if (el) el.value = v; };
     taSet('name', obj.name, obj.nameTa); if (ph) ph.value = obj.phone;
     if ($('#in_town')) { obj.town = c.townEn || ''; obj.townTa = c.town || ''; obj.townFix = false; taSet('town', obj.town, obj.townTa); }
@@ -1245,8 +1247,11 @@ function viewHome() {
   const inMoo = st.mootaiKg ? inKg / st.mootaiKg : 0;
   const billsToday = all.filter(x => x.date === t).length;
   const stat = (lab, val, sub, go, cls) => `<button class="card stat tstat" ${go ? `data-dash="${go}"` : 'disabled'}><span>${lab}</span><b class="${cls || ''}">${val}</b>${sub ? `<small class="muted">${sub}</small>` : ''}</button>`;
-  app.innerHTML = `<section class="hero"><div><div class="lbl">இன்றைய மொத்த வருமானம்</div><div class="big">${money(salesToday + svcToday)}</div></div>
-   <div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>விற்பனை</span><b>${money(salesToday)}</b></div><div><span>அவியல் கட்டணம்</span><b>${money(svcToday)}</b></div><div><span>இன்றைய செலவு</span><b>${money(cashTotals(x => x === t).exp)}</b></div></div></section>
+  /* v58: the big number is money actually received today; what was billed today is shown under it with how much of it came in */
+  const CT = cashTotals(x => x === t), gotSvc = CT.cols.filter(x => x.kind === 'parboil').reduce((a, x) => a + x.amt, 0), gotSale = CT.cols.filter(x => x.kind === 'sale').reduce((a, x) => a + x.amt, 0);
+  const billedToday = salesToday + svcToday;
+  app.innerHTML = `<section class="hero"><div><div class="lbl">இன்று வந்த பணம்</div><div class="big">${money(CT.col + CT.inc)}</div>${billedToday ? `<small class="hsub">இன்று பில் போட்டது ${money(billedToday)}</small>` : ''}</div>
+   <div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>அவியல் கூலி</span><b>${money(svcToday)}</b><small>வாங்கியது ${money(gotSvc)}</small></div><div><span>விற்பனை</span><b>${money(salesToday)}</b><small>வாங்கியது ${money(gotSale)}</small></div><div><span>இன்றைய செலவு</span><b>${money(CT.exp)}</b></div></div></section>
   <div class="tiles">
    <button class="tile" data-go="newParboil"><span class="ic">${icon('paddy', 26)}</span>புதிய அவியல்</button>
    <button class="tile ex" data-go="newExchange"><span class="ic">${icon('swap', 26)}</span>புதிய மாற்று</button>
@@ -1943,13 +1948,12 @@ function viewOpForm() {
     else if (i === d.rows.length - 1) addRowFocus(); else { const nb = app.querySelector(`[data-rb="${i + 1}"]`); if (nb) nb.focus(); } });
   app.querySelectorAll('[data-rb],[data-rk]').forEach(el => el.oninput = () => {
     const i = +(el.dataset.rb ?? el.dataset.rk); d.rows[i][el.dataset.rb !== undefined ? 'bags' : 'kg'] = el.value;
-    if (el.dataset.rk !== undefined && num(el.value) > 0) preNum(d);
     $('#sumBox').innerHTML = sumHTML(d, calcOp(d, s), s);
   });
   const upd = () => { const c2 = calcOp(d, s); $('#sumBox').innerHTML = sumHTML(d, c2, s); const cn = $('#cvNote'); if (cn) cn.textContent = c2.conv ? convLine(c2, s.mootaiKg) : 'இரண்டு நெல் விலையும் கொடுங்கள்'; $('#qualNote').textContent = d.quality === 'bad' ? (c2.defList.length ? 'இறுதியாக: மூட்டைக்கு ' + kg(c2.ricePer) + ' கி அரிசி' : '') : ''; };
   const dset = (k, v) => { d.defects = d.defects || {}; d.defects[k] = Object.assign({ on: false, kg: '' }, d.defects[k], v); };
   app.querySelectorAll('[data-dc]').forEach(cb => cb.onchange = () => { const k = cb.dataset.dc; dset(k, { on: cb.checked }); const row = cb.closest('.row'); row.querySelectorAll('[data-dk],[data-dl],[data-dpct]').forEach(i => i.disabled = !cb.checked); const inp = row.querySelector(k.startsWith('c:') ? '[data-dl]' : '[data-dk]'); if (cb.checked) inp.focus(); upd(); });
-  app.querySelectorAll('[data-dk]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dk, { kg: inp.value }); upd(); });
+  app.querySelectorAll('[data-dk]').forEach(inp => inp.oninput = () => { inp.style.borderColor = ''; inp.style.boxShadow = ''; dset(inp.dataset.dk, { kg: inp.value }); upd(); });
   app.querySelectorAll('[data-dpct]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dpct, { pct: inp.value }); upd(); });
   app.querySelectorAll('[data-dl]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dl, { label: inp.value }); upd(); });
   upd();
@@ -2020,9 +2024,9 @@ function saveOp() {
   if (c.totalKg <= 0) return toast('எடை (கிலோ) கொடுங்கள்');
   { const ph = digits(d.phone || ''); if (ph && ph.length !== 10) return toast('போன் எண் 10 இலக்கமாக இருக்க வேண்டும் (இப்போது ' + ph.length + ')'); }
   if (d.quality === 'bad') {
-    if (!c.defKeys.length) return toast('நெல்லின் நிலை என்ன என்று தேர்வு செய்க');
-    if (c.defKeys.some(k => k.startsWith('c:') && !String(d.defects[k].label || '').trim())) return toast('எழுதிய நிலையின் பெயரைக் கொடுங்கள்');
-    const miss = c.defKeys.find(k => num(d.defects[k].kg) <= 0); if (miss) return toast((d.defects[miss].label || miss) + ': மூட்டைக்கு அரிசி கிலோ போடுங்கள்');
+    if (!c.defKeys.length) return blockBox('"⚠ நெல்லின் நிலை" தேர்வு செய்துள்ளீர்கள்.\nஈரப்பதம், கருக்காய் போன்ற எதையாவது டிக் செய்யுங்கள். அல்லது "✓ தரமானது" அழுத்துங்கள்.\n\nபில் இன்னும் சேமிக்கப்படவில்லை.', 'நெல்லின் நிலை தேர்வு செய்யவில்லை');
+    if (c.defKeys.some(k => k.startsWith('c:') && !String(d.defects[k].label || '').trim())) return blockBox('"வேறு நிலை" என்று டிக் செய்தீர்கள், ஆனால் அதன் பெயர் எழுதவில்லை.\n\nபில் இன்னும் சேமிக்கப்படவில்லை.', 'நிலையின் பெயர் இல்லை');
+    const miss = c.defKeys.find(k => num(d.defects[k].kg) <= 0); if (miss) { const nm = d.defects[miss].label || miss; setTimeout(() => { const el = [...document.querySelectorAll('[data-dk]')].find(x => x.dataset.dk === miss); if (el) { el.style.borderColor = 'var(--red)'; el.style.boxShadow = '0 0 0 3px rgba(181,70,46,.25)'; el.scrollIntoView({ block: 'center' }); } }, 50); return blockBox(nm + ' டிக் செய்துள்ளீர்கள். அதற்கு ஒரு மூட்டைக்கு எத்தனை கிலோ அரிசி கொடுப்பது என்று பக்கத்தில் உள்ள "கி / மூட்டை" பெட்டியில் போடுங்கள் (சிவப்புப் பெட்டி).\n\nபில் இன்னும் சேமிக்கப்படவில்லை.', 'மூட்டைக்கு அரிசி கிலோ போடவில்லை'); }
   }
   if (!String(d.paddy || '').trim()) return toast('நெல் வகையைக் கொடுங்கள்');
   const MORE = !d.id ? (d.more || []).filter(m => m.paddy || num(m.kg) > 0) : [];
