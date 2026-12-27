@@ -380,7 +380,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '56';
+const APP_VER = '57';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -753,7 +753,7 @@ function calcOp(d, s) {
   const charge = type === 'parboil' ? rup(mf * s.rate) : 0;
   /* paddy quality: 'ok' = standard rice per moottai; 'bad' = lowest kg entered against the ticked defects */
   const defKeys = d.quality === 'bad' ? Object.keys(d.defects || {}).filter(k => d.defects[k].on) : [];
-  const defList = defKeys.map(k => (d.defects[k].label || (k.startsWith('c:') ? '' : k)).trim()).filter(Boolean);
+  const defList = defKeys.map(k => { const n = (d.defects[k].label || (k.startsWith('c:') ? '' : k)).trim(), p = String(d.defects[k].pct || '').trim(); return n && p && isMoist(k) ? n + ' ' + p + '%' : n; }).filter(Boolean);
   const vals = defKeys.map(k => num(d.defects[k].kg)).filter(v => v > 0);
   const ricePer = d.quality === 'bad' ? (vals.length ? Math.min(...vals) : s.riceKg) : d.quality === 'ok' ? (d.okPer === '' || d.okPer == null || !(num(d.okPer) > 0) ? s.riceKg : num(d.okPer)) : (d.ricePer === '' || d.ricePer == null ? s.riceKg : num(d.ricePer));
   const kurPer = type === 'parboil' ? (d.kurPer === '' || d.kurPer == null ? s.kurunaiKg : num(d.kurPer)) : 0;
@@ -1015,7 +1015,7 @@ const bgKind = s => s.billBg === false ? 'none' : s.billBg === true || !s.billBg
 const billBgSVG = s => ({ plough: ploughSet('plough'), plough1: ploughSet('plough1'), gopuram: ploughSet('gopuram'), transplant: ploughSet('transplant'), badge: ploughSet('badge'), valley: ploughSet('valley'), farmer: farmerWM, village: villageWM, wreath: wreathWM, pattern: patternWM }[bgKind(s)] || (() => ''))();
 function visitBillHTML(V) { const s = DB.settings(), d = V[0], P = d.kind === 'parboil', R = (l, v, cls) => `<div class="b-r ${cls || ''}"><span>${l}</span><b>${v}</b></div>`;
   const sum = f => V.reduce((a, o) => a + num(f(o)), 0), hasK = V.some(o => num(o.kurunai) > 0);
-  const table = `<table class="b-t b-t5"><thead><tr><th>பில் எண்</th><th>நெல்</th><th class="r">சாக்கு</th><th class="r">கிலோ</th><th class="r">மூ</th></tr></thead><tbody>${V.map(o => `<tr><td>${esc(o.no)}</td><td>${esc(o.paddy)}${o.quality === 'bad' ? ' <small>(குறைபாடு' + ((o.defList || []).length ? ': ' + esc(o.defList.join(', ')) : '') + ')</small>' : ''}</td><td class="r">${num(o.bags)}</td><td class="r">${kg(num(o.totalKg))}</td><td class="r">${fmtM(num(o.totalKg) / (num(o.mootaiKg) || mkg()))}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>மொத்தம்</td><td class="r">${sum(o => o.bags)}</td><td class="r">${kg(sum(o => o.totalKg))}</td><td class="r">${fmtM(sum(o => num(o.totalKg) / (num(o.mootaiKg) || mkg())))}</td></tr></tfoot></table>`;
+  const table = `<table class="b-t b-t5"><thead><tr><th>பில் எண்</th><th>நெல்</th><th class="r">சாக்கு</th><th class="r">கிலோ</th><th class="r">மூ</th></tr></thead><tbody>${V.map(o => `<tr><td>${esc(o.no)}</td><td>${esc(o.paddy)}${o.quality === 'bad' ? ' <small>(நெல்லின் நிலை' + ((o.defList || []).length ? ': ' + esc(o.defList.join(', ')) : '') + ')</small>' : ''}</td><td class="r">${num(o.bags)}</td><td class="r">${kg(num(o.totalKg))}</td><td class="r">${fmtM(num(o.totalKg) / (num(o.mootaiKg) || mkg()))}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>மொத்தம்</td><td class="r">${sum(o => o.bags)}</td><td class="r">${kg(sum(o => o.totalKg))}</td><td class="r">${fmtM(sum(o => num(o.totalKg) / (num(o.mootaiKg) || mkg())))}</td></tr></tfoot></table>`;
   const side = `<div class="b-box"><div class="b-h">அரிசி கணக்கு (வகை வாரியாக)</div><table class="b-mini"><tr><th></th><th class="r">அரிசி</th><th class="r">மீதம்</th>${hasK ? '<th class="r">குருணை</th>' : ''}</tr>${V.map(o => `<tr><td>${esc(baseRice(o))} <small>(${kg(o.ricePer)} கி/மூ)</small></td><td class="r">${kg(o.rice)}</td><td class="r">${kg(riceBal(o))}</td>${hasK ? `<td class="r">${kg(kurBal(o))}</td>` : ''}</tr>`).join('')}</table></div>`;
   const tots = P ? R(`கட்டணம்<small style="display:block">${fmtM(sum(o => num(o.totalKg) / o.mootaiKg))} மூட்டை × ₹${d.rate}</small>`, money(sum(o => o.charge)), 'b-strong') + R('பெற்றது', money(sum(paidOf))) + R('நிலுவை', money(sum(balOf)), 'b-due') : R('சேவை', 'மாற்று · கட்டணம் இல்லை', 'b-nw') + R('கொடுக்க வேண்டிய அரிசி', kg(sum(o => o.rice)) + ' கி', 'b-due');
   return `<div class="bill">${billBgSVG(s)}
@@ -1048,7 +1048,7 @@ function billHTML(d) {
       <tr class="b-left"><td>மீதம்</td><td class="r">${kg(riceBal(d))}</td>${hasK ? `<td class="r">${kg(kurBal(d))}</td>` : ''}</tr></table>
       ${(d.deliveries || []).length ? `<div class="b-dl">${d.deliveries.map(x => dmy(x.date) + ' · ' + (x.ret ? esc(retLine(x)) : (x.item || 'rice') === 'kur' ? 'குருணை ' + kg(x.kg) + ' கி' : x.riceType && x.given != null && x.riceType !== baseRice(d) ? esc(x.riceType) + ' ' + kg(x.given) + ' கி (= ' + esc(baseRice(d)) + ' ' + kg(x.kg) + ' கி கணக்கில்)' : 'அரிசி' + (d.conv && d.conv.type ? ' ' + esc(d.conv.type) : '') + ' ' + kg(x.kg) + ' கி')).join(' &nbsp;|&nbsp; ')}</div>` : ''}</div>`;
   }
-  const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div>${d.conv && d.conv.type ? `<div><small>கேட்ட அரிசி</small><b>${esc(d.conv.type)}</b></div>` : ''}<div><small>நெல் தரம்</small><b>${d.quality === 'bad' ? 'குறைபாடு · ' + esc((d.defList || []).join(', ')) : 'தரமானது'}</b></div>` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
+  const q = isOp ? `<div><small>நெல் வகை</small><b>${esc(d.paddy)}</b></div>${d.conv && d.conv.type ? `<div><small>கேட்ட அரிசி</small><b>${esc(d.conv.type)}</b></div>` : ''}<div><small>${d.quality === 'bad' ? 'நெல்லின் நிலை' : 'நெல் தரம்'}</small><b>${d.quality === 'bad' ? (esc((d.defList || []).join(', ')) || '—') : 'தரமானது'}</b></div>` : (d.gst && s.gstin ? `<div><small>GSTIN</small><b>${esc(s.gstin)}</b></div>` : '');
   return `<div class="bill">${billBgSVG(s)}
   ${billTopHTML(s, title, d.no + (d.tmpNo ? ' (தற்காலிக)' : ''), dmy(d.date))}
   <div class="b-party"><div><small>வாடிக்கையாளர்</small><b class="b-name">${esc(d.name || 'நேரடி வாடிக்கையாளர்')}</b><span>${esc([d.town, d.phone].filter(Boolean).join(' · '))}</span></div><div class="b-q">${q}</div></div>
@@ -1917,11 +1917,11 @@ function viewOpForm() {
    ${d.rows.map((r, i) => `<div class="row" style="align-items:flex-end;gap:6px"><span class="muted" style="flex:0 0 22px;padding-bottom:14px;text-align:right">${i + 1}</span><label>${i === 0 ? 'சாக்கு' : ''}<input aria-label="சாக்கு" data-rb="${i}" value="${esc(r.bags)}" type="tel" inputmode="numeric" enterkeyhint="next"></label><label style="flex:1.4">${i === 0 ? 'கிலோ' : ''}<input aria-label="கிலோ" data-rk="${i}" value="${esc(r.kg)}" inputmode="decimal" enterkeyhint="${i === d.rows.length - 1 ? 'next' : 'next'}"></label>${d.rows.length > 1 ? `<button class="btn sm red" style="flex:0 0 44px;padding:0" data-del="${i}" aria-label="வரியை நீக்கு">×</button>` : ''}${i === d.rows.length - 1 ? '<button class="btn sm" style="flex:0 0 48px;padding:0;font-size:24px" data-act="addRow" aria-label="புதிய வரி">+</button>' : ''}</div>`).join('')}</div>
   ${d.id ? '' : moreTypesHTML(d, s)}
   <div class="card"><b>நெல்லின் தரம்</b>
-   <div class="tabs"><button class="chip ${d.quality !== 'bad' ? 'on' : ''}" data-qual="ok">✓ தரமானது</button><button class="chip ${d.quality === 'bad' ? 'on' : ''}" data-qual="bad">குறைபாடு உள்ளது</button></div>
-   ${d.quality !== 'bad' ? `<label>மூட்டைக்கு அரிசி (கிலோ)<input id="f_okp" value="${esc(d.okPer ?? s.riceKg)}" inputmode="decimal"></label><small class="muted">வழக்கமாக ${kg(s.riceKg)} கி. இந்த பில்லுக்கு மட்டும் மாற்றலாம்.</small>` : `<span class="muted">என்ன குறைபாடு? தேர்ந்தெடுத்து, பக்கத்தில் மூட்டைக்கு எத்தனை கிலோ அரிசி கொடுப்பது என்று போடுங்கள்.</span>
+   <div class="tabs"><button class="chip ${d.quality !== 'bad' ? 'on' : ''}" data-qual="ok">✓ தரமானது</button><button class="chip ${d.quality === 'bad' ? 'on' : ''}" data-qual="bad">⚠ நெல்லின் நிலை</button></div>
+   ${d.quality !== 'bad' ? `<label>மூட்டைக்கு அரிசி (கிலோ)<input id="f_okp" value="${esc(d.okPer ?? s.riceKg)}" inputmode="decimal"></label><small class="muted">வழக்கமாக ${kg(s.riceKg)} கி. இந்த பில்லுக்கு மட்டும் மாற்றலாம்.</small>` : `<span class="muted">நெல்லின் நிலை என்ன? தேர்ந்தெடுத்து, பக்கத்தில் மூட்டைக்கு எத்தனை கிலோ அரிசி கொடுப்பது என்று போடுங்கள்.</span>
    ${defectNames(s).map(n => defRow(d, n)).join('')}
    <button class="chip ${otherOpen(d, s) ? 'on' : ''}" data-act="toggleOther" style="align-self:flex-start">மற்றவை ${otherOpen(d, s) ? '▲' : '▼'}</button>
-   ${otherOpen(d, s) ? defectNames(s, 'defectsOther').map(n => defRow(d, n)).join('') + Object.keys(d.defects || {}).filter(k => k.startsWith('c:')).map(k => defRow(d, k, true)).join('') + '<button class="btn sm o" data-act="addDef">+ வேறு குறைபாடு (எழுதவும்)</button>' : ''}`}
+   ${otherOpen(d, s) ? defectNames(s, 'defectsOther').map(n => defRow(d, n)).join('') + Object.keys(d.defects || {}).filter(k => k.startsWith('c:')).map(k => defRow(d, k, true)).join('') + '<button class="btn sm o" data-act="addDef">+ வேறு நிலை (எழுதவும்)</button>' : ''}`}
    <div id="qualNote" style="font-weight:600"></div></div>
   ${convCardHTML(d)}
   ${d.kind === 'parboil' ? `<div class="card"><b>குருணை</b><label>மூட்டைக்கு குருணை (கிலோ)<input id="f_kp" value="${esc(d.kurPer)}" inputmode="decimal"></label>
@@ -1948,8 +1948,9 @@ function viewOpForm() {
   });
   const upd = () => { const c2 = calcOp(d, s); $('#sumBox').innerHTML = sumHTML(d, c2, s); const cn = $('#cvNote'); if (cn) cn.textContent = c2.conv ? convLine(c2, s.mootaiKg) : 'இரண்டு நெல் விலையும் கொடுங்கள்'; $('#qualNote').textContent = d.quality === 'bad' ? (c2.defList.length ? 'இறுதியாக: மூட்டைக்கு ' + kg(c2.ricePer) + ' கி அரிசி' : '') : ''; };
   const dset = (k, v) => { d.defects = d.defects || {}; d.defects[k] = Object.assign({ on: false, kg: '' }, d.defects[k], v); };
-  app.querySelectorAll('[data-dc]').forEach(cb => cb.onchange = () => { const k = cb.dataset.dc; dset(k, { on: cb.checked }); const row = cb.closest('.row'); row.querySelectorAll('[data-dk],[data-dl]').forEach(i => i.disabled = !cb.checked); const inp = row.querySelector(k.startsWith('c:') ? '[data-dl]' : '[data-dk]'); if (cb.checked) inp.focus(); upd(); });
+  app.querySelectorAll('[data-dc]').forEach(cb => cb.onchange = () => { const k = cb.dataset.dc; dset(k, { on: cb.checked }); const row = cb.closest('.row'); row.querySelectorAll('[data-dk],[data-dl],[data-dpct]').forEach(i => i.disabled = !cb.checked); const inp = row.querySelector(k.startsWith('c:') ? '[data-dl]' : '[data-dk]'); if (cb.checked) inp.focus(); upd(); });
   app.querySelectorAll('[data-dk]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dk, { kg: inp.value }); upd(); });
+  app.querySelectorAll('[data-dpct]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dpct, { pct: inp.value }); upd(); });
   app.querySelectorAll('[data-dl]').forEach(inp => inp.oninput = () => { dset(inp.dataset.dl, { label: inp.value }); upd(); });
   upd();
   const okp = $('#f_okp'); if (okp) okp.oninput = () => { d.okPer = okp.value; upd(); };
@@ -1971,11 +1972,12 @@ function fillDriver() {
 }
 const defectNames = (s, key) => String(s[key || 'defects'] || '').split(',').map(x => x.trim()).filter(Boolean);
 const otherOpen = (d, s) => !!d.otherOpen || Object.keys(d.defects || {}).some(k => d.defects[k].on && (k.startsWith('c:') || defectNames(s, 'defectsOther').includes(k)));
+const isMoist = k => /ஈர/.test(String(k));
 function defRow(d, k, custom) {
   const x = (d.defects || {})[k] || {}, cb = `<input type="checkbox" data-dc="${esc(k)}" style="width:24px;height:24px;flex:none" ${x.on ? 'checked' : ''}>`;
   const kgIn = `<input data-dk="${esc(k)}" value="${esc(x.kg || '')}" inputmode="decimal" placeholder="கி / மூட்டை" style="flex:0 0 110px" ${x.on ? '' : 'disabled'}>`;
-  return custom ? `<div class="row">${cb}<input data-dl="${esc(k)}" value="${esc(x.label || '')}" placeholder="குறைபாட்டின் பெயர்" ${x.on ? '' : 'disabled'}>${kgIn}</div>`
-    : `<div class="row"><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit;min-height:48px">${cb} ${esc(k)}</label>${kgIn}</div>`;
+  return custom ? `<div class="row">${cb}<input data-dl="${esc(k)}" value="${esc(x.label || '')}" placeholder="நிலையின் பெயர்" ${x.on ? '' : 'disabled'}>${kgIn}</div>`
+    : `<div class="row"><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit;min-height:48px${isMoist(k) ? ';flex:1 0 7em' : ''}">${cb} ${esc(k)}</label>${isMoist(k) ? `<span style="display:flex;gap:6px;align-items:center;margin-left:auto;flex:none"><input data-dpct="${esc(k)}" value="${esc(x.pct || '')}" inputmode="decimal" placeholder="%" aria-label="ஈரப்பதம் சதவீதம்" style="width:56px;text-align:center;padding:0 4px" ${x.on ? '' : 'disabled'}><b>%</b>${kgIn}</span>` : kgIn}</div>`;
 }
 const baseRice = d => (d.conv && d.conv.on && d.conv.type) || d.paddy;
 const lastPaddyRate = t => { const lp = DB.all('purch').filter(p => p.paddy === t && num(p.rate) > 0).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]; return lp ? num(lp.rate) : ''; };
@@ -2007,7 +2009,7 @@ function moreTypesHTML(d, s) { const M = d.more || [], names = pnames().filter(n
     ${M.map((m, i) => `<div class="gbox" style="display:flex;flex-direction:column;gap:6px"><div class="between"><b>வகை ${i + 2}</b><button class="chip" data-act="mxDel" data-i="${i}" style="min-height:32px">நீக்கு ✕</button></div>
       <label>நெல் வகை<select data-mx="${i}:paddy"><option value="">— தேர்வு செய்க —</option>${names.map(n => `<option ${m.paddy === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <div class="row"><label>சாக்கு<input data-mx="${i}:bags" value="${esc(m.bags || '')}" type="tel" inputmode="numeric"></label><label style="flex:1.4">மொத்தக் கிலோ<input data-mx="${i}:kg" value="${esc(m.kg || '')}" inputmode="decimal"></label><label>மூட்டைக்கு அரிசி<input data-mx="${i}:okPer" value="${esc(m.okPer ?? s.riceKg)}" inputmode="decimal"></label></div>
-      <div class="row"><label>தரம்<select data-mx="${i}:q"><option value="ok" ${m.q !== 'bad' ? 'selected' : ''}>நல்ல நெல்</option><option value="bad" ${m.q === 'bad' ? 'selected' : ''}>குறைபாடு உள்ளது</option></select></label>${m.q === 'bad' ? `<label style="flex:1.4">என்ன குறைபாடு<select data-mx="${i}:why"><option value="">— தேர்வு செய்க —</option>${defectNames(s, 'defects').concat(defectNames(s, 'defectsOther')).map(n => `<option ${m.why === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>${m.q === 'bad' ? '<small class="muted">குறைபாடு என்றால் "மூட்டைக்கு அரிசி" கிலோவை அதற்கேற்ப குறைத்துப் போடுங்கள்.</small>' : ''}
+      <div class="row"><label>தரம்<select data-mx="${i}:q"><option value="ok" ${m.q !== 'bad' ? 'selected' : ''}>நல்ல நெல்</option><option value="bad" ${m.q === 'bad' ? 'selected' : ''}>நெல்லின் நிலை சரியில்லை</option></select></label>${m.q === 'bad' ? `<label style="flex:1.4">என்ன நிலை<select data-mx="${i}:why"><option value="">— தேர்வு செய்க —</option>${defectNames(s, 'defects').concat(defectNames(s, 'defectsOther')).map(n => `<option ${m.why === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>${m.q === 'bad' ? '<small class="muted">நிலை சரியில்லை என்றால் "மூட்டைக்கு அரிசி" கிலோவை அதற்கேற்ப குறைத்துப் போடுங்கள்.</small>' : ''}
       <small class="muted" id="mxN${i}">${moreLine(d, s, m)}</small></div>`).join('')}
     <button class="btn sm o" data-act="mxAdd">+ வேறு நெல் வகை</button></div>`; }
 const visitBills = d => d && d.visit ? DB.all('ops').filter(o => o.visit === d.visit && !o.cancelled).sort((a, b) => String(a.no).localeCompare(String(b.no))) : [];
@@ -2018,13 +2020,13 @@ function saveOp() {
   if (c.totalKg <= 0) return toast('எடை (கிலோ) கொடுங்கள்');
   { const ph = digits(d.phone || ''); if (ph && ph.length !== 10) return toast('போன் எண் 10 இலக்கமாக இருக்க வேண்டும் (இப்போது ' + ph.length + ')'); }
   if (d.quality === 'bad') {
-    if (!c.defKeys.length) return toast('என்ன குறைபாடு என்று தேர்வு செய்க');
-    if (c.defKeys.some(k => k.startsWith('c:') && !String(d.defects[k].label || '').trim())) return toast('எழுதிய குறைபாட்டின் பெயரைக் கொடுங்கள்');
+    if (!c.defKeys.length) return toast('நெல்லின் நிலை என்ன என்று தேர்வு செய்க');
+    if (c.defKeys.some(k => k.startsWith('c:') && !String(d.defects[k].label || '').trim())) return toast('எழுதிய நிலையின் பெயரைக் கொடுங்கள்');
     const miss = c.defKeys.find(k => num(d.defects[k].kg) <= 0); if (miss) return toast((d.defects[miss].label || miss) + ': மூட்டைக்கு அரிசி கிலோ போடுங்கள்');
   }
   if (!String(d.paddy || '').trim()) return toast('நெல் வகையைக் கொடுங்கள்');
   const MORE = !d.id ? (d.more || []).filter(m => m.paddy || num(m.kg) > 0) : [];
-  for (const m of MORE) { if (m.q === 'bad' && !m.why) return toast((m.paddy || 'வேறு வகை') + ': என்ன குறைபாடு என்று தேர்வு செய்க'); if (!m.paddy) return toast('வேறு நெல் வகையைத் தேர்வு செய்க'); if (!(num(m.kg) > 0)) return toast(m.paddy + ': கிலோ கொடுங்கள்'); if (m.paddy === d.paddy || MORE.filter(x => x.paddy === m.paddy).length > 1) return toast(m.paddy + ' இரண்டு முறை வந்துள்ளது — ஒரு வகைக்கு ஒரு வரி'); }
+  for (const m of MORE) { if (m.q === 'bad' && !m.why) return toast((m.paddy || 'வேறு வகை') + ': நெல்லின் நிலை என்ன என்று தேர்வு செய்க'); if (!m.paddy) return toast('வேறு நெல் வகையைத் தேர்வு செய்க'); if (!(num(m.kg) > 0)) return toast(m.paddy + ': கிலோ கொடுங்கள்'); if (m.paddy === d.paddy || MORE.filter(x => x.paddy === m.paddy).length > 1) return toast(m.paddy + ' இரண்டு முறை வந்துள்ளது — ஒரு வகைக்கு ஒரு வரி'); }
   d.paddy = addPaddyType(d.paddy);
   const old = d.id ? DB.get('ops', d.id) : null;
   if (old) { const gR = givenOf(old, 'rice'), gK = givenOf(old, 'kur'), pd = paidOf(old);
@@ -2932,9 +2934,9 @@ function viewMore() {
        <div class="card"><b>பில் பின்னணிப் படம்</b><div class="chips">${BG_OPTS.map(o => `<button class="chip ${bgKind(s) === o[0] ? 'on' : ''}" data-bg="${o[0]}">${o[1]}</button>`).join('')}</div></div>
        <div class="card"><b>GST (விருப்பம்)</b><label style="flex-direction:row;align-items:center;gap:10px;font-size:15px;color:inherit"><input data-set="gstOn" type="checkbox" style="width:24px;height:24px" ${s.gstOn ? 'checked' : ''}> விற்பனையில் GST option காட்டு</label>${f('gstPct', 'GST %', 1)}${f('gstin', 'GSTIN எண்')}${save}</div>`) +
      sec('types', icon('grain', 20), 'நெல் / அரிசி வகைகள்', 'நெல் வகைகள், அரிசிக் குழு & கிலோ விலை (வேறு அரிசி கொடுக்க)', typesCardHTML()) +
-     sec('rate', icon('cash', 20), 'கட்டணம் & கணக்கு', 'அவியல் கட்டணம், மூட்டை எடை, மூட்டைக்கு அரிசி / குருணை, நெல் குறைபாடுகள்', `<div class="card">${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('expOut', 'அரவையில் ஒரு மூட்டைக்கு வரும் அரிசி (கிலோ, எதிர்பார்ப்பு)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${save}</div>
+     sec('rate', icon('cash', 20), 'கட்டணம் & கணக்கு', 'அவியல் கட்டணம், மூட்டை எடை, மூட்டைக்கு அரிசி / குருணை, நெல்லின் நிலைகள்', `<div class="card">${f('rate', 'அவியல் கட்டணம் (ஒரு மூட்டைக்கு ₹)', 1)}${f('mootaiKg', 'ஒரு மூட்டை = எத்தனை கிலோ', 1)}${f('riceKg', 'ஒரு மூட்டைக்கு அரிசி (கிலோ, வழக்கமாக)', 1)}${f('expOut', 'அரவையில் ஒரு மூட்டைக்கு வரும் அரிசி (கிலோ, எதிர்பார்ப்பு)', 1)}${f('kurunaiKg', 'அவியல்: ஒரு மூட்டைக்கு குருணை (கிலோ)', 1)}${f('kurunaiRatio', 'குருணை வேண்டாம் என்றால்: எத்தனை கி குருணைக்கு 1 கி அரிசி', 1)}${save}</div>
        <div class="card"><b>உபபொருள் விலை (ஒரு கிலோ ₹)</b><span class="muted">சொந்த நெல் பேட்சின் அரிசி நிகர அடக்க விலைக் கணக்கில் கழிக்கப் பயன்படும்.</span><div class="row">${f('bpKur', 'குருணை', 1)}${f('bpBran', 'தவிடு', 1)}</div><div class="row">${f('bpBlack', 'கருப்பு அரிசி', 1)}${f('bpKaru', 'கருக்காய்', 1)}</div>${save}</div>
-       <div class="card"><b>நெல் குறைபாடுகள்</b>${f('defects', 'நெல் குறைபாடுகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" குறைபாடுகள் (comma போட்டுப் பிரிக்கவும்)')}${save}</div>`) +
+       <div class="card"><b>நெல்லின் நிலைகள்</b>${f('defects', 'நெல்லின் நிலைகள் பட்டியல் (comma போட்டுப் பிரிக்கவும்)')}${f('defectsOther', '"மற்றவை" நிலைகள் (comma போட்டுப் பிரிக்கவும்)')}${save}</div>`) +
      sec('salary', icon('worker', 20), 'சம்பள விதி', 'சம்பளத்துடன் விடுப்பு, நாள் கழிவு, ரசீது மொழி', `<div class="card">${f('paidLeave', 'மாதம் சம்பளத்துடன் விடுப்பு (நாள்)', 1)}${f('monthDays', 'ஒரு நாள் கழிவு = மாதச் சம்பளம் ÷', 1)}${save}</div>`) +
      sec('secu', icon('gear', 20), 'பயனர்கள் & அனுமதிகள்', 'பயனர் பெயர் + 4 இலக்க எண், மேலாளர் அனுமதிகள், முன்பண வரம்பு', secuCardHTML()) +
      sec('season', icon('cal', 20), 'பருவ ஆண்டு', 'புதிய பருவம், பில் எண் 1 முதல்', seasonCardHTML()) +
