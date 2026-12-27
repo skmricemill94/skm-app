@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0E3B2B">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="SKM Rice Mill">
+<link rel="apple-touch-icon" href="icon-apple.png"><meta name="apple-mobile-web-app-title" content="SKM Rice Mill">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('rm_theme');if(_t)document.documentElement.dataset.theme=JSON.parse(_t);var _z=localStorage.getItem('rm_size');if(_z)document.documentElement.dataset.size=JSON.parse(_z);var _s=localStorage.getItem('rm_ishape');if(_s&&JSON.parse(_s))document.documentElement.dataset.ishape=JSON.parse(_s);}catch(e){}</script>
@@ -380,7 +380,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '54';
+const APP_VER = '55';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
