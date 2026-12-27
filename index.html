@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
-<script>try{var _t=localStorage.getItem('rm_theme');if(_t)document.documentElement.dataset.theme=JSON.parse(_t);var _z=localStorage.getItem('rm_size');if(_z)document.documentElement.dataset.size=JSON.parse(_z);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('rm_theme');if(_t)document.documentElement.dataset.theme=JSON.parse(_t);var _z=localStorage.getItem('rm_size');if(_z)document.documentElement.dataset.size=JSON.parse(_z);var _s=localStorage.getItem('rm_ishape');if(_s&&JSON.parse(_s))document.documentElement.dataset.ishape=JSON.parse(_s);}catch(e){}</script>
 <style>@font-face{font-family:'SKM Tamil';src:url(tamil.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* VOICE: a premium counter tool for a family rice mill — calm, confident, quick
    IDEA: a well-kept ledger: deep paddy green cover, thin gold rule, crisp white pages
@@ -243,7 +243,7 @@ b,span,small,label,.chip,.item,.btn,td,th,p,h1,h2,h3,.hdc b{overflow-wrap:break-
 .row{flex-wrap:wrap}.row>.btn,.row>.chip{min-width:min-content}
 .between>span:first-child{min-width:min(40%,9em);flex:1 1 auto}
 .between>b{flex:0 1 auto;white-space:normal;text-align:right;min-width:0}.between>b.num,.between b.num{white-space:nowrap}
-.between>b>small{display:block;white-space:normal;font-weight:500}
+.between>b>small{display:block;white-space:normal;font-weight:500}.between>b:first-child:not(:last-child){text-align:left;flex:1 1 auto}.between>.lnk{flex:none}
 .chev{flex:none}
 .modal .card>*{flex-shrink:0}
 .stk .between>b:first-child,.millw .stk .between>b:first-child{white-space:normal;min-width:0;flex:1 1 auto;text-align:left}.stk .between>b:last-child{flex:none}
@@ -263,6 +263,15 @@ a.qi{text-decoration:none}.row>label{min-width:0}
 .rc .top{flex-wrap:wrap}.rc .top .amt{margin-left:auto}.stk small{display:block}#custList>.rc,#custList>.item{margin-bottom:10px}
 .rc .bmain{align-items:center}.rc .mid small br{display:block}
 .lpi .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.lpi .top .amt{margin-left:auto}
+.mg3{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 4px}
+.mg-t{background:none;border:0;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-width:0;padding:2px}.mg-t:active .mic{transform:scale(.94)}
+@media(max-width:360px){.mg-l{font-size:11px!important}.mg3{gap:12px 0}}@media(max-width:340px){.mg-l{font-size:10.3px!important}}.mg-l{font-size:12.5px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:break-word}
+.mic{width:50px;height:50px;border-radius:var(--ish,14px);display:grid;place-items:center;flex:none;transition:transform .12s}.mic svg{width:30px;height:30px}
+.ml{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.ml-r{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.ml-r:last-child{border-bottom:0}.ml-r .mic{width:40px;height:40px}.ml-r .mic svg{width:24px;height:24px}.ml-r .mid{flex:1;min-width:0}.ml-r small{display:block;color:var(--mut);font-size:12px}
+:root[data-ishape=round]{--ish:50%;--ava:50%}:root[data-ishape=sq]{--ish:6px;--ava:6px}
+.av{border-radius:var(--ava,50%)}.item .ki{border-radius:var(--ish,12px)}
+.stkg>button.stc{background:#F6F1E6;border:0;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.stkg>button.stc:active{filter:brightness(.95)}
+.todayout .stkg>button.stc{background:#EEF4EA}
 .pptl{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:6px}.pptl .between{font-size:14px}
 .bzrow{display:flex;flex-direction:column;gap:4px}.bzrow .chips{gap:6px}.bzrow .chip{min-height:38px;padding:0 10px;font-size:13.5px}
 .todayout{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}.todayout .stkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.todayout .stkg>div{display:flex;flex-direction:column;min-width:0}.todayout .stkg span{font-size:12.5px;color:var(--mut)}.todayout .stkg b{font-size:18px}
@@ -274,7 +283,10 @@ button.lnk{background:none;border:0;color:var(--g);font:inherit;font-weight:700;
 .qi{background:none;border:0;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 2px;border-radius:10px;cursor:pointer;min-width:0}
 .qi svg{width:30px;height:30px;flex:none}.qi span{font-size:11.5px;font-weight:700;line-height:1.2;overflow-wrap:normal;word-break:normal}
 .qi:active{background:var(--gbg)}.qi[disabled]{opacity:.38;filter:grayscale(1);cursor:default}
-.pill.pt{background:light-dark(#E8F0FA,#1C2C40);color:light-dark(#1F4E8C,#A9C8EE)}.pill.pt small{font-size:inherit;opacity:.8}
+.pill.pt{background:light-dark(#EFEFEF,#2C2C2C);color:light-dark(#444444,#D1D1D1)}
+.pill.pt1{background:light-dark(#E1F5EE,#04342C);color:light-dark(#085041,#9FE1CB)}.pill.pt2{background:light-dark(#E6F1FB,#042C53);color:light-dark(#0C447C,#B5D4F4)}.pill.pt3{background:light-dark(#FAEEDA,#412402);color:light-dark(#633806,#FAC775)}
+.pill.pt4{background:light-dark(#EEEDFE,#26215C);color:light-dark(#3C3489,#CECBF6)}.pill.pt5{background:light-dark(#FBEAF0,#4B1528);color:light-dark(#72243E,#F4C0D1)}.pill.pt6{background:light-dark(#FAECE7,#4A1B0C);color:light-dark(#712B13,#F5C4B3)}
+.pill.pt{white-space:nowrap}.pill.mi{display:inline-flex;align-items:center;gap:4px}.pill.mi svg{width:15px;height:15px;flex:none}.pill.pt small{font-size:inherit;opacity:.8}
 .cxl{display:block;color:#B5462E!important;font-weight:600}
 .sttabs .chip{font-size:clamp(11.5px,3.5vw,14.5px)!important}
 .item.billi .top .nmt{white-space:normal;overflow-wrap:break-word;word-break:normal;flex:1 1 auto;min-width:0}
@@ -309,7 +321,7 @@ button.lnk{background:none;border:0;color:var(--g);font:inherit;font-weight:700;
 const memStr = {};
 let custVer = 0, custCacheV = -1, custCacheL = [];
 let dbReady = false, idb = null, storeErr = '', storeMode = 'idb';
-const LS_KEEP = new Set(['rm_theme', 'rm_size']);
+const LS_KEEP = new Set(['rm_theme', 'rm_size', 'rm_ishape', 'rm_mlay']);
 const pend = new Map(); let flushT = 0;
 function idbFlush() { flushT = 0; if (!idb || !pend.size) return; const items = [...pend]; pend.clear();
   let tx; try { tx = idb.transaction('kv', 'readwrite'); const os = tx.objectStore('kv'); items.forEach(([k, v]) => os.put(v, k)); }
@@ -368,7 +380,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '52';
+const APP_VER = '53';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -1295,6 +1307,8 @@ const opKind = x => x.kind === 'exchange' ? 'exchange' : 'parboil';
 /* newest bill number on top, whatever order the phones synced in (temporary numbers first, by time) */
 const noKey = d => { if (d.tmpNo) return null; const m = String(d.no || '').match(/(\d+)\/(\d+)\s*$/); return m ? [+m[2], +m[1]] : null; };
 const byNoDesc = (a, b) => { const x = noKey(a), y = noKey(b); if (!x || !y) return !x && y ? -1 : x && !y ? 1 : (num(b.created) - num(a.created)); return y[0] - x[0] || y[1] - x[1] || num(b.created) - num(a.created); };
+const ptc = t => 'pt pt' + (({ RNR: 1, DLX: 2, NLR: 3, KNM: 4, SONA: 5, JOTHI: 6, JODHI: 6 })[String(t || '').toUpperCase()] || 0);
+const MINI = { cash: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="5" width="17" height="10" rx="2" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>', sack: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3.5Q10 1.5 13 3.5L12 5.5H8Z" fill="currentColor" opacity=".55"/><path d="M6.2 6.5Q4.2 12 5.5 16.5Q10 18.5 14.5 16.5Q15.8 12 13.8 6.5Z" fill="currentColor" opacity=".22" stroke="currentColor" stroke-width="1.3"/></svg>' };
 const paddyLine = d => { const sib = d.visit ? DB.all('ops').filter(o => o.visit === d.visit && o.id !== d.id && !o.cancelled).map(o => o.paddy) : [];
   return esc(d.paddy || '') + (d.conv && d.conv.on && d.conv.type && d.conv.type !== d.paddy ? ' → ' + esc(d.conv.type) : '') + (sib.length ? ' <small>+ ' + sib.map(esc).join(' + ') + '</small>' : ''); };
 function billIcons(d) { const key = (d.kind === 'sale' ? 'sale' : 'op') + ':' + d.id, cx = !!d.cancelled, own = isOwner(), done = d.status === 'completed';
@@ -1307,13 +1321,13 @@ function itemHTML(d) {
   const kindT = d.ws ? 'மொத்த விற்பனை' : d.old ? 'பழைய பாக்கி' : { parboil: 'அவியல்', exchange: 'மாற்று', sale: 'விற்பனை' }[d.kind];
   const amt = d.kind === 'exchange' ? kg(d.rice) + ' கி' : money(d.kind === 'sale' ? d.total : d.charge);
   const P = [];
-  if (d.kind !== 'sale' && d.paddy) P.push(`<span class="pill pt">${paddyLine(d)}</span>`);
+  if (d.kind !== 'sale' && d.paddy) P.push(`<span class="pill ${ptc(d.paddy)}">${paddyLine(d)}</span>`);
   if (d.cancelled) P.push('<span class="pill red">ரத்து</span>');
   else {
     if (d.kind !== 'sale' && d.status === 'completed') P.push('<span class="pill done">முடிந்தது</span>');
     if (d.ws) P.push('<span class="pill">மொத்த வியாபாரி</span>');
-    else if (d.kind !== 'exchange') P.push(balOf(d) > 0 ? `<span class="pill red">கூலி ${d.kind === 'sale' ? 'பாக்கி' : 'நிலுவை'} ${money(balOf(d))}</span>` : '<span class="pill done">✓ வசூல்</span>');
-    if (d.kind !== 'sale' && d.status === 'active') { const rb = riceBal(d), kb = kurBal(d); if (rb > 0) P.push(`<span class="pill gold">அரிசி மீதம் ${kg(rb)} கி</span>`); if (kb > 0) P.push(`<span class="pill gold">குருணை மீதம் ${kg(kb)} கி</span>`); }
+    else if (d.kind !== 'exchange' || (d.old && num(d.charge) > 0)) P.push(balOf(d) > 0 ? `<span class="pill red mi" title="${d.kind === 'sale' ? 'பாக்கி' : 'கூலி நிலுவை'}">${MINI.cash}${money(balOf(d))}</span>` : '<span class="pill done">✓ வசூல்</span>');
+    if (d.kind !== 'sale' && d.status === 'active') { const rb = riceBal(d), kb = kurBal(d); if (rb > 0 || kb > 0) P.push(`<span class="pill gold mi" title="மீதம்: அரிசி / குருணை">${MINI.sack}${kg(rb)}${num(d.kurunai) > 0 ? ' / ' + kg(kb) : ''} கி</span>`); }
   }
   const key = (d.kind === 'sale' ? 'sale' : 'op') + ':' + d.id, cxl = d.cancelled ? `<small class="cxl">ரத்து${d.cancelledAt ? ' · ' + dmy(d.cancelledAt) : ''}${d.cancelBy ? ' · ' + esc(d.cancelBy) : ''}${d.cancelWhy ? ' · காரணம்: ' + esc(d.cancelWhy) : ''}</small>` : '';
   return `<div class="swrap" data-sw="${esc(key)}"><div class="sacts"><button class="p" data-qa="print:${esc(key)}">${icon('printer', 20)}அச்சிடு</button>${d.cancelled ? '' : `<button class="e" data-qa="edit:${esc(key)}">${icon('edit', 20)}திருத்து</button>`}</div><div class="item billi bc"><button class="bmain" data-open="${esc(d.kind === 'sale' ? 'sale' : 'op')}:${esc(d.id)}"><span class="ki ${d.kind}">${icon(d.kind === 'parboil' ? 'paddy' : d.kind === 'exchange' ? 'swap' : 'cart', 22)}</span><span class="mid"><span class="top">${d.name ? `<b class="nmt">${esc(d.name)}</b>` : '<span class="nmt anon">நேரடி வாடிக்கையாளர்</span>'}<span class="amt"${d.cancelled ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${amt}</span></span><small>${esc(d.no)} · ${kindT} · ${dmy(d.date)}${d.town ? ' · ' + esc(d.town) : ''}${d.driver ? ' · டிரைவர் ' + esc(d.driver) : ''}</small>${cxl}<span class="pills">${P.join('')}</span></span></button>${billIcons(d)}</div></div>`;
@@ -1463,9 +1477,24 @@ function todayOut(t) { const o = { rice: {}, kur: 0, bran: 0, black: 0, karu: 0,
   DB.all('purch').forEach(p => { if (p.date === t) o.inBuy += num(p.kg); });
   return o; }
 function todayOutHTML() { const t = today(), o = todayOut(t), rT = Object.values(o.rice).reduce((a, v) => a + v, 0), cell = (n, v, sub) => `<div><span>${n}</span><b>${kg(v)}<small> கி</small></b>${sub ? `<small class="muted">${sub}</small>` : ''}</div>`;
-  return `<button class="card todayout" data-act="todayOut"><div class="between"><b>${icon('out', 20)} இன்று வெளியே போனது</b><small class="muted">விவரம் ›</small></div>
-   <div class="stkg">${cell('அரிசி', rT, Object.entries(o.rice).map(([k, v]) => esc(k) + ' ' + kg(v)).join(' · '))}${cell('குருணை', o.kur)}${cell('தவிடு', o.bran)}${o.black ? cell('கருப்பரிசி', o.black) : ''}${o.karu ? cell('கருக்காய்', o.karu) : ''}</div>
-   <small class="muted">நெல் வந்தது ${fmtM((o.inCust + o.inBuy) / mkg())} மூ${o.inBuy ? ' (கொள்முதல் ' + fmtM(o.inBuy / mkg()) + ' மூ)' : ''}${o.ret.good + o.ret.bad ? ' · திரும்ப வந்தது ' + kg(o.ret.good + o.ret.bad) + ' கி' : ''}</small></button>`; }
+  const bx = (k, n, v) => `<button class="stc" data-tout="${k}"><span>${n}</span><b>${kg(v)}<small> கி</small></b></button>`;
+  return `<div class="card todayout"><div class="between"><b>${icon('out', 20)} இன்று வெளியே போனது</b><button class="lnk" data-act="todayOut">விவரம் ›</button></div>
+   <div class="stkg">${bx('rice', 'அரிசி', rT)}${bx('kur', 'குருணை', o.kur)}${bx('bran', 'தவிடு', o.bran)}${o.black ? bx('black', 'கருப்பரிசி', o.black) : ''}${o.karu ? bx('karu', 'கருக்காய்', o.karu) : ''}</div>
+   <small class="muted">நெல் வந்தது ${fmtM((o.inCust + o.inBuy) / mkg())} மூ${o.inBuy ? ' (கொள்முதல் ' + fmtM(o.inBuy / mkg()) + ' மூ)' : ''}${o.ret.good + o.ret.bad ? ' · திரும்ப வந்தது ' + kg(o.ret.good + o.ret.bad) + ' கி' : ''}</small></div>`; }
+/* v52+ home: tap a stock box / a "went out today" box for the details */
+function miniSheet(title, body) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="card"><b>${title}</b>${body}<button class="btn o" data-x="no">மூடு</button></div>`;
+  m.onclick = e => { const b = e.target.closest('button'); if (e.target === m || (b && b.dataset.x === 'no')) return m.remove(); if (b && b.dataset.open) { m.remove(); const [k, id] = b.dataset.open.split(':'); view = { name: 'doc', t: k === 'sale' ? 'sales' : 'ops', id }; render(); window.scrollTo(0, 0); } if (b && b.dataset.act === 'goStock') { m.remove(); view = { name: 'more' }; moreTab = 'mill'; millTab = 'stock'; history.replaceState(history.state, '', '#more'); render(); window.scrollTo(0, 0); } if (b && b.dataset.act === 'todayOutAll') { m.remove(); todayOutSheet(); } };
+  document.body.appendChild(m); }
+function stockSheet(k) { const { st } = stockCalc(), B = bagStock(), row = (lab, v, sub) => `<div class="between"><span><b>${lab}</b>${sub ? `<small class="muted" style="display:block">${sub}</small>` : ''}</span><b class="num ${v < -0.5 ? 'red' : ''}">${kg(v)} கி</b></div>`; let h = '';
+  if (k === 'paddy') { const cp = custPaddy(), op = ownPaddy(), keys = [...new Set(Object.keys(cp).concat(Object.keys(op)))].filter(t => Math.abs(cp[t] || 0) > 0.5 || Math.abs(op[t] || 0) > 0.5).sort(); h = keys.map(t => row(esc(t), Math.max(0, cp[t] || 0) + Math.max(0, op[t] || 0), 'வாடிக்கையாளர் ' + fmtM(Math.max(0, cp[t] || 0) / mkg()) + ' மூ · சொந்தம் ' + fmtM(Math.max(0, op[t] || 0) / mkg()) + ' மூ')).join(''); }
+  else if (k === 'rice') h = Object.keys(st).filter(x => x.startsWith('rice:')).sort().map(x => { const I = bagInfo(x, B, st); return row(esc(bagKeyLab(x)), I.have, esc(bagLine(I.b, I.loose))); }).join('') + Object.keys(st).filter(x => x.startsWith('repol:')).map(x => { const v = st[x]; return row('ரீபாலிஷ் செய்ய வேண்டியது · ' + esc(x.split(':')[1]), r2(v.in + v.adj - v.out)); }).join('');
+  else { const x = st[k], I = bagInfo(k, B, st); h = x ? row(esc(outName(k)), I.have, esc(bagLine(I.b, I.loose))) : ''; }
+  miniSheet((({ paddy: 'நெல்', rice: 'அரிசி', kur: 'குருணை', bran: 'தவிடு', black: 'கருப்பரிசி', karu: 'கருக்காய்' })[k] || '') + ' இருப்பு', (h || '<small class="muted">இருப்பு இல்லை.</small>') + '<button class="btn sm o" data-act="goStock">முழு இருப்புப் பக்கம் ›</button>'); }
+function todayOutPart(k) { const o = todayOut(today()), prods = DB.all('products'); let h = '';
+  if (k === 'rice') { h = Object.entries(o.rice).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<div class="between"><b>${esc(t)}</b><b class="num">${kg(v)} கி</b></div>`).join(''); }
+  const L = o.L.filter(([d, what]) => k === 'rice' ? /அரிசி|rice/i.test(what) && !/குருணை/.test(what) : k === 'kur' ? /குருணை/.test(what) : k === 'bran' ? /தவிடு/.test(what) : k === 'black' ? /கருப்பு/.test(what) : /கருக்கா/.test(what));
+  h += L.map(([d, what, q]) => `<button class="item" data-open="${d.kind === 'sale' ? 'sale' : 'op'}:${esc(d.id)}" style="box-shadow:none;border:1px solid var(--line)"><span class="mid"><b>${esc(what)}</b><small>${esc(d.no)}${d.name ? ' · ' + esc(d.name) : ''}</small></span><span class="amt ${q < 0 ? 'amb' : ''}">${q < 0 ? '↩ ' + kg(-q) : kg(q)} கி</span></button>`).join('');
+  miniSheet('இன்று போனது · ' + (({ rice: 'அரிசி', kur: 'குருணை', bran: 'தவிடு', black: 'கருப்பரிசி', karu: 'கருக்காய்' })[k] || ''), (h || '<small class="muted">இன்று இல்லை.</small>') + '<button class="btn sm o" data-act="todayOutAll">முழு பட்டியல் ›</button>'); }
 function todayOutSheet() { const o = todayOut(today()), m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="card"><b>இன்று வெளியே போனது · ${dmy(today())}</b>${o.L.length ? o.L.map(([d, what, q]) => `<button class="item" data-open="${d.kind === 'sale' ? 'sale' : 'op'}:${esc(d.id)}" style="box-shadow:none;border:1px solid var(--line)"><span class="mid"><b>${esc(what)}</b><small>${esc(d.no)}${d.name ? ' · ' + esc(d.name) : ''}</small></span><span class="amt ${q < 0 ? 'amb' : ''}">${q < 0 ? '↩ ' + kg(-q) : kg(q)} கி</span></button>`).join('') : '<small class="muted">இன்று இன்னும் எதுவும் போகவில்லை.</small>'}<button class="btn o" data-x="no">மூடு</button></div>`;
   m.onclick = e => { const b = e.target.closest('button'); if (e.target === m || (b && b.dataset.x === 'no')) return m.remove(); if (b && b.dataset.open) { m.remove(); const [k, id] = b.dataset.open.split(':'); view = { name: 'doc', t: k === 'sale' ? 'sales' : 'ops', id }; render(); window.scrollTo(0, 0); } };
@@ -1495,7 +1524,7 @@ function purchListHTML() { const op = ownPaddy(), loads = DB.all('loads'), pay =
   return `<button class="btn" data-act="newLoad">+ புதிய கொள்முதல் (லோடு)</button>
    <div class="grid2"><div class="card stat"><span>சொந்த நெல் இருப்பு</span><b>${Object.entries(op).filter(x => x[1] > 0.5).map(([k, v]) => `${esc(k)} ${fmtM(v / mkg())} மூ`).join('<br>') || '0'}</b></div><button class="card stat tstat" data-act="farmDue"><span>விவசாயி பாக்கி</span><b class="${pay > 0 ? 'red' : ''}">${money(pay)}</b><small class="muted">தொட்டால் பட்டியல் ›</small></button></div>
    ${farmDueOpen ? farmDueHTML() : ''}
-   ${loads.length ? pg.slice.map(L => { const k = loadCalc(L); return rcHTML({ open: `data-mlo="${esc(L.id)}"`, av: picAv('paddy'), title: esc(L.no), right: fmtM(k.moo) + ' மூ', sub: dmy(L.date) + ' · ' + k.rows.length + ' பேர்' + (L.vehicle ? ' · ' + esc(L.vehicle) : ''), pills: [...new Set(k.rows.map(p => p.paddy))].map(p => pill(esc(p), 'pt')).join('') + (k.bal > 0.5 ? pill('கொடுக்க ' + money(k.bal), 'red') : pill('✓ கொடுத்தது', 'done')), icons: [qb(`data-mlo="${esc(L.id)}"`, 'pay', 'பணம் கொடு', k.bal > 0.5), qb(`data-mlo="${esc(L.id)}"`, 'view', 'விவரம்')] }); }).join('') + pg.html : '<div class="card muted">இன்னும் கொள்முதல் இல்லை.</div>'}`; }
+   ${loads.length ? pg.slice.map(L => { const k = loadCalc(L); return rcHTML({ open: `data-mlo="${esc(L.id)}"`, av: picAv('paddy'), title: esc(L.no), right: fmtM(k.moo) + ' மூ', sub: dmy(L.date) + ' · ' + k.rows.length + ' பேர்' + (L.vehicle ? ' · ' + esc(L.vehicle) : ''), pills: [...new Set(k.rows.map(p => p.paddy))].map(p => pill(esc(p), ptc(p))).join('') + (k.bal > 0.5 ? pill('கொடுக்க ' + money(k.bal), 'red') : pill('✓ கொடுத்தது', 'done')), icons: [qb(`data-mlo="${esc(L.id)}"`, 'pay', 'பணம் கொடு', k.bal > 0.5), qb(`data-mlo="${esc(L.id)}"`, 'view', 'விவரம்')] }); }).join('') + pg.html : '<div class="card muted">இன்னும் கொள்முதல் இல்லை.</div>'}`; }
 function loadDetailHTML() { const L = DB.get('loads', millOpen); if (!L) { millOpen = null; return purchListHTML(); } const k = loadCalc(L);
   return `<div class="row"><button class="btn o sm" data-act="millBack">‹ கொள்முதல்</button><button class="btn o sm" data-act="editLoad">திருத்து</button></div>
    <section class="hero"><div><div class="lbl">${esc(L.no)} · ${dmy(L.date)}</div><div class="big">${fmtM(k.moo)} மூட்டை</div></div><div class="split" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>நெல் தொகை</span><b>${money(k.amt)}</b></div><div><span>வண்டி + கூலி</span><b>${money(k.extra)}</b></div><div><span>மூட்டைக்கு அடக்கம்</span><b>${money(k.per)}</b></div></div></section>
@@ -1588,7 +1617,7 @@ function batchListHTML() { const all = DB.all('batches'), list = all.filter(b =>
    <div class="tabs wrap">${[['open', 'அரைக்க வேண்டியவை'], ['done', 'அரைத்தவை'], ['all', 'எல்லாம்']].map(t => `<button class="chip ${batchF === t[0] ? 'on' : ''}" data-bf="${t[0]}">${t[1]}</button>`).join('')}</div>
    ${batchF === 'open' && all.some(b => !b.mill) ? `<div class="card sumc"><span>அரைக்கக் காத்திருப்பது: <b>${fmtM(waitM)} மூட்டை</b></span></div>` : ''}
    ${batchF !== 'open' ? shortSumHTML(all) : ''}
-   ${list.length ? pg.slice.map(b => rcHTML({ open: `data-mbo="${esc(b.id)}"`, av: picAv(b.mill ? 'rice' : 'paddy'), title: esc(b.no), right: fmtM(num(b.kg) / mkg()) + ' மூ', sub: 'அவியல் ' + dmy(b.date) + (b.moist !== '' && b.moist != null ? ' · ஈரம் ' + esc(b.moist) + '%' : '') + (b.mill ? ' · அரவை ' + dmy(b.mill.date) : ''), pills: pill(esc(b.paddy), 'pt') + pill(b.owner === 'own' ? 'சொந்தம்' : 'வாடிக்கையாளர்') + (b.mill ? pill('அரிசி ' + yieldOf(b) + '% · ஷார்ட்டேஜ் ' + pct(shortOf(b), num(b.kg)) + '%', 'done') : pill('அரைக்க வேண்டும்', 'red')), icons: [qb(`data-mbo="${esc(b.id)}"`, 'mill', b.mill ? 'அரவை ✓' : 'அரவை', !b.mill), qb(`data-mbo="${esc(b.id)}"`, 'view', 'விவரம்')] })).join('') + pg.html : '<div class="card muted">பேட்ச் எதுவும் இல்லை.</div>'}`; }
+   ${list.length ? pg.slice.map(b => rcHTML({ open: `data-mbo="${esc(b.id)}"`, av: picAv(b.mill ? 'rice' : 'paddy'), title: esc(b.no), right: fmtM(num(b.kg) / mkg()) + ' மூ', sub: 'அவியல் ' + dmy(b.date) + (b.moist !== '' && b.moist != null ? ' · ஈரம் ' + esc(b.moist) + '%' : '') + (b.mill ? ' · அரவை ' + dmy(b.mill.date) : ''), pills: pill(esc(b.paddy), ptc(b.paddy)) + pill(b.owner === 'own' ? 'சொந்தம்' : 'வாடிக்கையாளர்') + (b.mill ? pill('அரிசி ' + yieldOf(b) + '% · ஷார்ட்டேஜ் ' + pct(shortOf(b), num(b.kg)) + '%', 'done') : pill('அரைக்க வேண்டும்', 'red')), icons: [qb(`data-mbo="${esc(b.id)}"`, 'mill', b.mill ? 'அரவை ✓' : 'அரவை', !b.mill), qb(`data-mbo="${esc(b.id)}"`, 'view', 'விவரம்')] })).join('') + pg.html : '<div class="card muted">பேட்ச் எதுவும் இல்லை.</div>'}`; }
 const batchLeft = f => (ownPaddy()[f.paddy] || 0) + (f.id ? num((DB.get('batches', f.id) || {}).kg) * (((DB.get('batches', f.id) || {}).owner === 'own' && (DB.get('batches', f.id) || {}).paddy === f.paddy) ? 1 : 0) : 0);
 function millSumHTML(f) { const out = millOut(f), pk = num(f.bkg), sh = r2(pk - out);
   return `<div><span>அவியல் போட்ட நெல்</span><b>${kg(pk)} கி</b></div><div><span>மொத்த வெளியீடு</span><b>${kg(out)} கி</b></div>` + (out > pk + 0.5 ? `<div class="red" style="font-weight:700">நெல் எடையைவிட ${kg(out - pk)} கி அதிகம் — சரிபாருங்கள்</div>` : `<div style="font-size:17px"><span>ஷார்ட்டேஜ்</span><b>${kg(sh)} கி (${pct(sh, pk)}%)</b></div>`); }
@@ -1618,8 +1647,10 @@ function batchDetailHTML() { const b = DB.get('batches', millOpen); if (!b) { mi
 /* ----- கையிருப்பு ----- */
 function stockSummary() { const { st } = stockCalc(), o = { paddy: Object.values(ownPaddy()).reduce((a, v) => a + Math.max(0, v), 0) + Object.values(custPaddy()).reduce((a, v) => a + Math.max(0, v), 0) }; OUTS.forEach(([k]) => o[k] = 0);
   Object.entries(st).forEach(([k, v]) => { const it = k.split(':')[0]; o[it] = (o[it] || 0) + v.in + v.adj - v.out; }); return o; }
-function stockStripHTML(go) { const o = stockSummary(), cell = (n, v) => `<div><span>${n}</span><b class="${v < -0.5 ? 'red' : ''}">${kg(v)}<small> கி</small></b></div>`;
-  return `<button class="card stkstrip" ${go ? 'data-act="goStock"' : 'disabled'}><div class="between"><b>${ficon('stock', 20)} இருப்பு</b>${go ? '<small class="muted">விவரம் ›</small>' : ''}</div><div class="stkg"><div><span>நெல்</span><b class="${o.paddy < -0.5 ? 'red' : ''}">${kg(o.paddy)}<small> கி</small></b><small class="muted">(${fmtM(o.paddy / mkg())} மூ)</small></div>${cell('அரிசி', o.rice)}${cell('குருணை', o.kur)}${cell('தவிடு', o.bran)}${cell('கருப்பரிசி', o.black)}${o.karu ? cell('கருக்காய்', o.karu) : ''}</div>${go ? bagSumLine() : ''}</button>`; }
+function stockStripHTML(go) { const o = stockSummary(); if (go) { const c = (k, n, v, sub) => `<button class="stc" data-stk="${k}"><span>${n}</span><b class="${v < -0.5 ? 'red' : ''}">${kg(v)}<small> கி</small></b>${sub ? `<small class="muted">${sub}</small>` : ''}</button>`;
+    return `<div class="card stkstrip"><div class="between"><b>${ficon('stock', 20)} இருப்பு</b><button class="lnk" data-act="goStock">விவரம் ›</button></div><div class="stkg">${c('paddy', 'நெல்', o.paddy, '(' + fmtM(o.paddy / mkg()) + ' மூ)')}${c('rice', 'அரிசி', o.rice)}${c('kur', 'குருணை', o.kur)}${c('bran', 'தவிடு', o.bran)}${c('black', 'கருப்பரிசி', o.black)}${o.karu ? c('karu', 'கருக்காய்', o.karu) : ''}</div></div>`; }
+  const cell = (n, v) => `<div><span>${n}</span><b class="${v < -0.5 ? 'red' : ''}">${kg(v)}<small> கி</small></b></div>`;
+  return `<button class="card stkstrip" ${go ? 'data-act="goStock"' : 'disabled'}><div class="between"><b>${ficon('stock', 20)} இருப்பு</b>${go ? '<small class="muted">விவரம் ›</small>' : ''}</div><div class="stkg"><div><span>நெல்</span><b class="${o.paddy < -0.5 ? 'red' : ''}">${kg(o.paddy)}<small> கி</small></b><small class="muted">(${fmtM(o.paddy / mkg())} மூ)</small></div>${cell('அரிசி', o.rice)}${cell('குருணை', o.kur)}${cell('தவிடு', o.bran)}${cell('கருப்பரிசி', o.black)}${o.karu ? cell('கருக்காய்', o.karu) : ''}</div></button>`; }
 let stockOpenK = '';
 function paddyBreakHTML(k) { const kgOf = o => (o.rows || []).reduce((a, r) => a + num(r.kg), 0), M = v => fmtM(v / mkg()) + ' மூ';
   const ops = DB.all('ops').filter(o => !o.cancelled && !o.old && o.paddy === k), pb = DB.all('batches').filter(b => b.paddy === k), pu = DB.all('purch').filter(p => p.paddy === k), adj = DB.all('stockadj').filter(a => a.item === 'paddy' && a.variety === k);
@@ -2442,6 +2473,28 @@ function viewSales() {
   liveSearch('#salesQ', show); show(salesQ);
 }
 
+/* v52+ "மேலும்" page: one colour picture per job */
+const MIC = {
+  ricebook: ['#EAF3DE', '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="#97C459"/><path d="M8 20a3 3 0 0 1 0-6h11" fill="none" stroke="#3B6D11" stroke-width="1.6"/><path d="M9 7.5h6M9 10.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'],
+  oldpp: ['#FAEEDA', '<path d="M9 4.5Q12 2.5 15 4.5L14 7h-4z" fill="#BA7517"/><path d="M7.5 8Q5 14 6.5 19.5Q12 22 17.5 19.5Q19 14 16.5 8Z" fill="#FAC775" stroke="#854F0B" stroke-width="1.2"/><circle cx="12" cy="14" r="3.6" fill="#fff" stroke="#854F0B" stroke-width="1.1"/><path d="M12 12.3V14l1.2.9" stroke="#854F0B" stroke-width="1.1" fill="none" stroke-linecap="round"/>'],
+  dues: ['#FCEBEB', '<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z" fill="#F09595" stroke="#A32D2D" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.5 8h5M9.5 10.5h5M10 8c2.5 0 2.5 4 0 4h-.5l3.5 3" fill="none" stroke="#791F1F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>'],
+  report: ['#EEEDFE', '<path d="M4 20h16" stroke="#3C3489" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="11" width="3" height="7" rx="1" fill="#AFA9EC"/><rect x="10.5" y="7" width="3" height="11" rx="1" fill="#7F77DD"/><rect x="15" y="4" width="3" height="14" rx="1" fill="#534AB7"/>'],
+  mill: ['#FAECE7', '<path d="M3 20V11l5 3v-3l5 3v-3l5 3V20z" fill="#F0997B" stroke="#993C1D" stroke-width="1.2" stroke-linejoin="round"/><rect x="17" y="4" width="3" height="9" fill="#D85A30"/><path d="M7 20v-3h3v3" fill="#712B13"/>'],
+  retrice: ['#FBEAF0', '<path d="M9 7H5v-4" fill="none" stroke="#993556" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 7.5A8 8 0 1 1 4 13" fill="none" stroke="#D4537E" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="12" cy="13" rx="1.6" ry="2.6" fill="#993556"/><ellipse cx="15" cy="12" rx="1.4" ry="2.4" fill="#ED93B1" transform="rotate(25 15 12)"/>'],
+  products: ['#FAEEDA', '<path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="#FAC775" stroke="#854F0B" stroke-width="1.2" stroke-linejoin="round"/><path d="M4 8l8 4 8-4M12 12v9" fill="none" stroke="#854F0B" stroke-width="1.2"/>'],
+  traders: ['#E1F5EE', '<path d="M4 9h16l-1.5-4.5h-13z" fill="#5DCAA5" stroke="#0F6E56" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 9v11h14V9" fill="#fff" stroke="#0F6E56" stroke-width="1.2"/><rect x="9.5" y="13" width="5" height="7" fill="#1D9E75"/>'],
+  customers: ['#E6F1FB', '<circle cx="9" cy="8.5" r="3.2" fill="#378ADD"/><path d="M3.5 19c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5z" fill="#85B7EB"/><circle cx="17" cy="9.5" r="2.4" fill="#185FA5"/><path d="M15.5 14.2c2.6-.4 4.6 1 5 4.3h-4.6" fill="#B5D4F4"/>'],
+  drivers: ['#E6F1FB', '<path d="M2.5 6h11v10h-11z" fill="#378ADD"/><path d="M13.5 9h4l3 3.5V16h-7z" fill="#185FA5"/><circle cx="6.5" cy="17.5" r="2" fill="#042C53"/><circle cx="17" cy="17.5" r="2" fill="#042C53"/>'],
+  backup: ['#E1F5EE', '<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.3 1.5A3.8 3.8 0 0 1 17.5 18z" fill="#9FE1CB" stroke="#0F6E56" stroke-width="1.2"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2" fill="none" stroke="#085041" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'],
+  audit: ['#F1EFE8', '<path d="M6 3h9l4 4v14H6z" fill="#fff" stroke="#5F5E5A" stroke-width="1.2"/><path d="M15 3v4h4" fill="#D3D1C7" stroke="#5F5E5A" stroke-width="1.2"/><path d="M9 11h7M9 14h7M9 17h4" stroke="#888780" stroke-width="1.4" stroke-linecap="round"/>'],
+  settings: ['#F1EFE8', '<path d="M12 2.8l1.6 2.3 2.7-.6.6 2.7 2.3 1.6-1.3 2.4 1.3 2.4-2.3 1.6-.6 2.7-2.7-.6L12 21.2l-1.6-2.3-2.7.6-.6-2.7-2.3-1.6 1.3-2.4-1.3-2.4 2.3-1.6.6-2.7 2.7.6z" fill="#B4B2A9" stroke="#444441" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="#444441" stroke-width="1.2"/>']
+};
+const micHTML = id => { const m = MIC[id] || MIC.settings; return `<span class="mic" style="background:${m[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${m[1]}</svg></span>`; };
+const MSHORT = { oldpp: 'பழைய பாக்கி', retrice: 'அரிசி திரும்ப', audit: 'மாற்றப் பதிவேடு' };
+function moreSub(id) { try {
+  if (id === 'oldpp') { const L = DB.all('ops').filter(o => o.src === 'pp'), S = ppSum(L); return L.length ? S.open + ' பில் · அரிசி ' + kg(Math.round(Object.values(S.rice).reduce((a, v) => a + v, 0))) + ' கி' : 'Paddy+ பில்களைக் கொண்டு வர'; }
+  if (id === 'dues') { const S = duesSum(); return 'வர வேண்டியது ' + money(S.inTot) + ' · அரிசி ' + kg(Math.round(S.rice)) + ' கி'; }
+  return ({ ricebook: 'வந்தது · கொடுத்தது · மீதம்', report: 'நாள் · மாதம் · வருடம்', mill: 'கொள்முதல் · பேட்ச் · இருப்பு · பேக்கிங்', retrice: 'திரும்ப வந்தது · மாற்றிக் கொடுத்தது', products: 'விலை · பை அளவு · இருப்பு', traders: 'மொத்த வியாபாரிகள் கணக்கு', customers: 'பெயர் · போன் · பாக்கி', drivers: 'நெல் கொண்டு வருபவர் · கமிஷன்', backup: 'பதிவுகளைப் பத்திரப்படுத்த', audit: 'யார், எப்போது, என்ன செய்தார்', settings: 'பில், விலை, பயனர், தோற்றம்' })[id] || ''; } catch (e) { return ''; } }
 let moreTab = '', editing = null, custQ = '', custMode = 'all', custTown = '', custMin = 0;
 const MORE_GROUPS = [['தினசரி', ['ricebook', 'oldpp', 'dues', 'report', 'mill', 'retrice']], ['வியாபாரம் & தொடர்புகள்', ['products', 'traders', 'customers', 'drivers']], ['அமைப்பு', ['backup', 'audit', 'settings']]];
 const MORE_ITEMS = [['ricebook', 'அரிசி கணக்கு', 'ricebag', '#1E6B3A', '#DDF0DF'], ['oldpp', 'பழைய பாக்கி (Paddy+)', 'ricebag', '#8A5A2B', '#F6EBD0'], ['retrice', 'அரிசி திரும்ப / மாற்றி', 'ricebag', '#8A6620', '#F6EBD0'], ['customers', 'வாடிக்கையாளர்', 'users', '#0E3B2B', '#E3EEE7'], ['drivers', 'டிரைவர்கள்', 'truck', '#2D5F8A', '#E2ECF5'], ['traders', 'வியாபாரிகள்', 'store', '#8A6620', '#F6EBD0'], ['products', 'பொருட்கள்', 'box', '#B5462E', '#F8E3DC'], ['mill', 'ஆலை வேலை', 'mill', '#7A4E12', '#F3E6D2'], ['dues', 'நிலுவை', 'dues', '#A3341F', '#FBE4DD'], ['report', 'அறிக்கை', 'chart', '#5B4A8B', '#ECE8F5'], ['backup', 'Backup', 'cloud', '#1F7A7A', '#DFF1F0'], ['audit', 'மாற்றப் பதிவேடு', 'log', '#6B4E1F', '#F1E9DA'], ['settings', 'அமைப்புகள்', 'gear', '#4A4A4A', '#ECEAE4']];
@@ -2482,7 +2535,7 @@ function oldPPHTML() { const L = DB.all('ops').filter(o => o.src === 'pp'), S = 
    ${L.length ? `<label>தேடு (பெயர் / ஊர் / போன் / பில் எண்)<input id="ppQ" value="${esc(view.ppQ || '')}" autocomplete="off"></label>
    <div class="tabs" style="display:grid;grid-template-columns:1fr 1fr"><button class="chip ${view.ppAll ? '' : 'on'}" data-ppall="0">நிலுவை உள்ளவர்</button><button class="chip ${view.ppAll ? 'on' : ''}" data-ppall="1">எல்லோரும்</button></div>
    <div id="ppList">${pg.slice.map(({ k, bs, s: x }) => { const o = bs[0], open = bs.filter(b => b.status !== 'completed' && (riceBal(b) > 0.5 || kurBal(b) > 0.5)), first = (open[0] || bs.find(b => balOf(b) > 0.5) || bs[0]);
-      return rcHTML({ open: `data-ppc="${esc(k)}"`, av: avatar(o.name), title: esc(o.name), sub: esc([o.town, o.phone].filter(Boolean).join(' · ')) + ' · ' + bs.length + ' பில்', pills: Object.entries(x.rice).map(([t, v]) => pill(esc(t) + ' ' + kg(v) + ' கி', 'gold')).join('') + (x.kur > 0.5 ? pill('குருணை ' + kg(x.kur) + ' கி') : '') + (x.wage > 0.5 ? pill('கூலி ' + money(x.wage), 'red') : '') + (!x.open ? pill('✓ முடிந்தது', 'done') : ''),
+      return rcHTML({ open: `data-ppc="${esc(k)}"`, av: avatar(o.name), title: esc(o.name), sub: esc([o.town, o.phone].filter(Boolean).join(' · ')) + ' · ' + bs.length + ' பில்', pills: Object.entries(x.rice).map(([t, v]) => pill(esc(t) + ' ' + kg(v) + ' கி', ptc(t))).join('') + (x.kur > 0.5 ? pill('குருணை ' + kg(x.kur) + ' கி') : '') + (x.wage > 0.5 ? pill('கூலி ' + money(x.wage), 'red') : '') + (!x.open ? pill('✓ முடிந்தது', 'done') : ''),
         icons: [qb(`data-qa="give:op:${esc(first.id)}"`, 'give', 'கொடு', open.length > 0), qb(`data-qa="pay:op:${esc(first.id)}"`, 'pay', 'பணம்', x.wage > 0.5), qb(`data-qa="settle:op:${esc(first.id)}"`, 'done', 'நிறைவு', open.length > 0), qtel(o.phone), qb(`data-ppc="${esc(k)}"`, 'view', 'விவரம்')] }); }).join('') || '<div class="card muted">யாரும் இல்லை.</div>'}${pg.html}</div>` : ''}
    ${isOwner() ? ppImportHTML(L.length) : ''}`; }
 function ppCustHTML(k) { const bs = DB.all('ops').filter(o => o.src === 'pp' && !o.cancelled && ppKey(o) === k).sort((a, b) => String(a.date).localeCompare(String(b.date))); if (!bs.length) { view.ppCust = null; return oldPPHTML(); }
@@ -2842,7 +2895,8 @@ function viewMore() {
   setTitle('மேலும்');
   const MI = MORE_ITEMS.find(m => m[0] === moreTab);
   if (!MI) { const by = {}; MORE_ITEMS.forEach(m => by[m[0]] = m); const okI = id => by[id] && (isOwner() || (!['backup', 'audit'].includes(id) && (id !== 'report' || mgrCan('reports'))));
-    app.innerHTML = MORE_GROUPS.map(([g, ids]) => { const l = ids.filter(okI); return l.length ? `<div class="pm-h">${g}</div><div class="pg-grid">${l.map(id => `<button class="pg-tile" data-mt="${id}"><span class="pm-ic">${ficon(by[id][2], 28)}</span><span class="pg-l">${by[id][1]}</span></button>`).join('')}</div>` : ''; }).join('') + `<p class="muted" style="text-align:center;font-size:13px;margin-top:14px">ஆப் version ${APP_VER} · இந்த போன்: ${esc(devCode() || '—')}</p>`; fitText('.pg-l'); return; }
+    const list = store.get('rm_mlay', '') === 'list';
+    app.innerHTML = MORE_GROUPS.map(([g, ids]) => { const l = ids.filter(okI); return l.length ? `<div class="pm-h">${g}</div>` + (list ? `<div class="ml">${l.map(id => `<button class="ml-r" data-mt="${id}">${micHTML(id)}<span class="mid"><b>${by[id][1]}</b><small>${esc(moreSub(id))}</small></span><span class="chev">›</span></button>`).join('')}</div>` : `<div class="mg3">${l.map(id => `<button class="mg-t" data-mt="${id}">${micHTML(id)}<span class="mg-l">${MSHORT[id] || by[id][1]}</span></button>`).join('')}</div>`) : ''; }).join('') + `<p class="muted" style="text-align:center;font-size:13px;margin-top:14px">ஆப் version ${APP_VER} · இந்த போன்: ${esc(devCode() || '—')}</p>`; return; }
   const tabs = `<div class="mback"><button class="chip" data-mt="menu">‹ மேலும்</button><b style="color:${MI[3]}">${ficon(MI[2], 22)} ${MI[1]}</b></div>`;
   if (moreTab === 'report' && !isOwner() && !mgrCan('reports')) { app.innerHTML = tabs + '<div class="card muted">அறிக்கை பார்க்க மேலாளருக்கு அனுமதி இல்லை.</div>'; return; }
   if (moreTab === 'report') { app.innerHTML = tabs + reportHTML(); const on = (id, f) => { const e = $(id); if (e) e.onchange = () => { f(e.value); render(); }; }; on('#repDay', v => repDay = v || today()); on('#repMonth', v => repMonth = v || today().slice(0, 7)); on('#repYear', v => repYear = v); on('#repFrom', v => repFrom = v || today()); on('#repTo', v => repTo = v || today()); return; }
@@ -3031,7 +3085,9 @@ function hdrCardHTML() { const s = DB.settings(); if (!hdrDraft) hdrDraft = JSON
    <small id="hdrSaved" class="muted">மாற்றம் செய்தால் தானாகச் சேமிக்கப்படும்</small><div class="row"><button class="btn" data-act="hSave">சேமி</button><button class="btn o" data-act="hReset">பழையபடி</button></div></div>`; }
 function hdrPreview() { const s = DB.settings(); return `<div class="bill">${billTopHTML(s, 'அவியல் பில்', 'PB000001/26', dmy(today()), hdrDraft)}<div style="height:6px"></div></div>`; }
 function hdrPvUpdate() { const p = $('#hdrPv'); if (p) p.innerHTML = hdrPreview(); }
-const sizeChipsHTML = sz => `<span class="muted">எழுத்து அளவு (இந்த போனுக்கு மட்டும்)</span><div class="chips">${[['sm', 'சிறியது'], ['', 'சாதாரணம்'], ['lg', 'பெரியது']].map(([k, t]) => `<button class="chip ${(sz || '') === k ? 'on' : ''}" data-sizeset="${k}">${t}</button>`).join('')}</div>`;
+const sizeChipsHTML = sz => { const ish = store.get('rm_ishape', ''), ml = store.get('rm_mlay', ''); return `<span class="muted">எழுத்து அளவு (இந்த போனுக்கு மட்டும்)</span><div class="chips">${[['sm', 'சிறியது'], ['', 'சாதாரணம்'], ['lg', 'பெரியது']].map(([k, t]) => `<button class="chip ${(sz || '') === k ? 'on' : ''}" data-sizeset="${k}">${t}</button>`).join('')}</div>
+    <span class="muted">ஐகான் வடிவம்</span><div class="chips">${[['round', '● வட்டம்'], ['', '▢ மென்சதுரம்'], ['sq', '■ சதுரம்']].map(([k, t]) => `<button class="chip ${ish === k ? 'on' : ''}" data-ishape="${k}">${t}</button>`).join('')}</div>
+    <span class="muted">"மேலும்" பக்கம்</span><div class="chips">${[['', 'கட்டம் (3 ஐகான்)'], ['list', 'பட்டியல்']].map(([k, t]) => `<button class="chip ${ml === k ? 'on' : ''}" data-mlay="${k}">${t}</button>`).join('')}</div>`; };
 function lookCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get('rm_size', '');
   return `<div class="card"><b>தோற்றம் (இந்த போனுக்கு மட்டும்)</b><div class="chips">${THEMES.map(t => `<button class="chip ${cur === t[0] ? 'on' : ''}" data-themeset="${t[0]}"><span class="swatch" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</div>
     ${sizeChipsHTML(sz)}</div>`; }
@@ -3041,7 +3097,7 @@ function themeCardHTML() { const cur = store.get('rm_theme', ''), sz = store.get
     <span class="muted">பில் பக்கத்தில் WhatsApp பொத்தான்</span><div class="chips"><button class="chip ${!DB.settings().showWa ? 'on' : ''}" data-wa="0">வேண்டாம்</button><button class="chip ${DB.settings().showWa ? 'on' : ''}" data-wa="1">காட்டு</button></div>
     ${sizeChipsHTML(sz)}</div>`; }
 function applyLook() { const t = store.get('rm_theme', ''), z = store.get('rm_size', ''); const r = document.documentElement;
-  if (t) r.dataset.theme = t; else delete r.dataset.theme; if (z) r.dataset.size = z; else delete r.dataset.size;
+  if (t) r.dataset.theme = t; else delete r.dataset.theme; if (z) r.dataset.size = z; else delete r.dataset.size; { const ish = store.get('rm_ishape', ''); if (ish) r.dataset.ishape = ish; else delete r.dataset.ishape; }
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'maroon' ? '#5C1414' : t === 'blue' ? '#0F3358' : '#0E3B2B'; }
 /* ---------- driver page: loads, villages, commission ---------- */
 const DRV_CAT = 'டிரைவர் கமிஷன்';
@@ -3863,6 +3919,8 @@ app.addEventListener('click', e => {
   if (ds.bz) { const [id, z] = ds.bz.split(':'); view.bz = Object.assign({}, view.bz, { [id]: +z }); el.parentNode.querySelectorAll('[data-bz]').forEach(b => b.classList.toggle('on', b === el)); updBz(); return; }
   if (ds.rrr) { view.rrR = ds.rrr; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (ds.act === 'todayOut') return todayOutSheet();
+  if (ds.tout) return todayOutPart(ds.tout);
+  if (ds.stk) return stockSheet(ds.stk);
   if (ds.act === 'goRetRep') { view = { name: 'more' }; moreTab = 'retrice'; history.replaceState(history.state, '', '#more'); render(); return window.scrollTo(0, 0); }
   if (ds.trsale) { const tr = DB.get('traders', ds.trsale); if (!tr) return; newSale(); cart.mode = 'ws'; cart.traderId = tr.id; cart.cat = (trCats(tr)[0]) || cart.cat; history.replaceState(history.state, '', '#sales'); render(); return; }
   if (ds.cnew) { const c = DB.get('customers', ds.cnew); if (!c) return; newOp('parboil'); Object.assign(draft, { custId: c.id, name: c.nameEn || c.name, nameTa: c.name, phone: c.phone || '', town: c.townEn || c.town || '', townTa: c.town || '', nameFix: false, townFix: false }); render(); return; }
@@ -3952,6 +4010,8 @@ app.addEventListener('click', e => {
   if (ds.wa !== undefined) { const st = DB.settings(); st.showWa = ds.wa === '1'; DB.saveSettings(st); render(); return; }
   if (ds.themeset !== undefined) { store.set('rm_theme', ds.themeset); applyLook(); render(); return; }
   if (ds.sizeset !== undefined) { store.set('rm_size', ds.sizeset); applyLook(); render(); return; }
+  if (ds.ishape !== undefined) { store.set('rm_ishape', ds.ishape); applyLook(); render(); return; }
+  if (ds.mlay !== undefined) { store.set('rm_mlay', ds.mlay); render(); return; }
   if (ds.pickdrv) { const x = DB.get('drivers', ds.pickdrv); if (x && draft) { draft.driver = x.nameEn || x.name; draft.driverTa = x.name; draft.driverFix = false; draft.driverPhone = x.phone || ''; draft.vehicle = x.vehicle || draft.vehicle; render(); } return; }
   const act = ds.act; if (!act) return;
   const d = view.name === 'doc' ? DB.get(view.t, view.id) : null;
