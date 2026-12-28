@@ -273,6 +273,7 @@ a.qi{text-decoration:none}.row>label{min-width:0}
 .stkg>button.stc{background:#F6F1E6;border:0;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.stkg>button.stc:active{filter:brightness(.95)}
 .todayout .stkg>button.stc{background:#EEF4EA}
 .hero .hsub{display:block;opacity:.85;font-size:13px;margin-top:4px}.hero .split small{display:block;opacity:.8;font-size:12px;margin-top:2px}
+.tahelp{margin-top:4px}.tahelp .chip{min-height:38px;padding:0 12px;font-size:15px}
 .pptl{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:6px}.pptl .between{font-size:14px}
 .bzrow{display:flex;flex-direction:column;gap:4px}.bzrow .chips{gap:6px}.bzrow .chip{min-height:38px;padding:0 10px;font-size:13.5px}
 .todayout{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}.todayout .stkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.todayout .stkg>div{display:flex;flex-direction:column;min-width:0}.todayout .stkg span{font-size:12.5px;color:var(--mut)}.todayout .stkg b{font-size:18px}
@@ -362,7 +363,7 @@ function storeInit() {
 }
 async function storeUsage() { try { if (storeMode === 'ls') { let n = 0; for (const k in memStr) n += (memStr[k] || '').length + k.length; return { used: n * 2, quota: 10 * 1024 * 1024, mode: 'ls' }; }
   const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0, mode: 'idb' }; } catch (e) { return null; } }
-const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, convMargin: 50, expOut: 35.5, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'plough', defects: 'ஈரப்பதம், கருக்காய், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
+const DEFAULT_SETTINGS = { millName: 'ஸ்ரீ பொய்யாமொழி அம்மன் அரிசி ஆலை', place: 'வாணியக்குடி', address: 'சிவகங்கை மாவட்டம்', phone: '8610798914', rate: 110, mootaiKg: 62, riceKg: 31, convMargin: 50, expOut: 35.5, kurunaiKg: 2, kurunaiRatio: 2.5, paidLeave: 2, monthDays: 30, billBg: 'plough', defects: 'ஈரப்பதம், கருக்காய், பழைய நெல், மட்டை நெல் கலப்பு, நெல் கலப்பு, DPC', defectsOther: 'கரம்பை, அரிசி உடைப்பு', paddyTypes: 'RNR, NLR, DLX, KNM', gstOn: false, gstPct: 5, gstin: '' };
 const DEFAULT_PRODUCTS = [['NLR 25', 1150], ['RNR 25', 1450], ['DLX 25', 3000], ['KNM 50', 2000], ['குருணை 50', 1200], ['குருணை RNR', 1100], ['கருப்பரிசி & குருணை', 970], ['தவிடு', 750], ['தவிடு 50 (வாடிக்கையாளர்)', 400], ['NLR 1 கிலோ', 46], ['RNR அரிசி (கிலோ)', 58], ['DLX (கிலோ)', 54], ['குருணை (கிலோ)', 22], ['தவிடு 1 கிலோ', 15]];
 /* product names once written in English become Tamil (the category and stock link stay as they were) */
 const taProdName = n => String(n).replace(/black\s*rice/ig, 'கருப்பரிசி').replace(/broken\s*rice/ig, 'குருணை').replace(/\bkurunai\b/ig, 'குருணை').replace(/\bhusk\b/ig, 'தவிடு').replace(/\bblack\b/ig, 'கருப்பரிசி').replace(/\brice\b/ig, 'அரிசி').replace(/\bcustomer\b/ig, '(வாடிக்கையாளர்)').replace(/(\d)\s*kg\b/ig, '$1 கிலோ').replace(/\s+/g, ' ').trim();
@@ -381,7 +382,7 @@ const qKey = op => op && op.rec && !op.del && !op.photo && op.t ? op.t + '|' + o
 const compactQ = q => { const last = new Map(); q.forEach((o, i) => { const k = qKey(o); if (k) last.set(k, i); }); return q.filter((o, i) => { const k = qKey(o); return !k || last.get(k) === i; }).map(o => { if (o.t === 'meta' && o.rec && /^audit_/.test(o.rec.id) && Array.isArray(o.rec.data)) { let d = o.rec.data.slice(0, 400); while (d.length > 20 && JSON.stringify(d).length > 38000) d = d.slice(0, Math.floor(d.length * 0.8)); o.rec.data = d; } return o; }); };
 const queue = op => { let q = store.get('rm_queue', []); op.qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const k = qKey(op); if (k) q = q.filter(o => qKey(o) !== k); q.push(op); store.set('rm_queue', q); syncSoon(); };
 /* payments / deliveries added on two phones to the same bill are joined, never lost; removed ones are remembered in _rm */
-const APP_VER = '58';
+const APP_VER = '59';
 /* any app error is noted (last 30) and sent to the mill Sheet, so problems can be fixed before anyone reports them */
 let errQ = 0;
 function logErr(msg) { try { const l = store.get('rm_errlog', []); l.push({ at: new Date().toISOString(), v: APP_VER, dev: devCode(), view: (typeof view !== 'undefined' && view.name) || '', ua: navigator.userAgent.slice(0, 120), msg: String(msg).slice(0, 300) }); store.set('rm_errlog', l.slice(-30));
@@ -427,7 +428,10 @@ const DB = {
     store.set('rm_' + t, a); store.set('rm_queue', q); syncSoon(); },
   del(t, id) { const x = DB.raw(t).find(r => r.id === id); if (x) DB.put(t, Object.assign({}, x, { _del: true })); },
   get(t, id) { return DB.all(t).find(x => x.id === id); },
-  settings() { const st = store.get('rm_settings', {}); if (st.defects === 'ஈரப்பதம் அதிகம், கருக்காய், மணல், கரம்பை') delete st.defects; return Object.assign({}, DEFAULT_SETTINGS, st); },
+  settings() { const st = store.get('rm_settings', {}); if (st.defects === 'ஈரப்பதம் அதிகம், கருக்காய், மணல், கரம்பை') delete st.defects;
+    /* v59: "பழைய நெல்" joins a saved list once; after the owner saves the settings page, his own list is kept as he left it */
+    if (st.defects && !st._d52 && !/பழைய நெல்/.test(st.defects)) { const L = st.defects.split(',').map(x => x.trim()).filter(Boolean); L.splice(Math.min(2, L.length), 0, 'பழைய நெல்'); st.defects = L.join(', '); }
+    return Object.assign({}, DEFAULT_SETTINGS, st); },
   saveSettings(s) { const prev = store.get('rm_settings', {}), fu = store.get('rm_settings_fu', {}), now = Date.now(); new Set(Object.keys(prev).concat(Object.keys(s))).forEach(k => { if (JSON.stringify(prev[k]) !== JSON.stringify(s[k])) fu[k] = now; }); store.set('rm_settings', s); store.set('rm_settings_fu', fu); store.set('rm_settings_u', now); pushSettings(); }
 };
 if (!store.get('rm_seeded', false)) { store.set('rm_products', DEFAULT_PRODUCTS.map((p, i) => ({ id: 'p' + i, name: p[0], price: p[1], active: true }))); store.set('rm_seeded', true); }
@@ -740,6 +744,21 @@ function bindTa(obj, keys, after) {
       cands(); if (after) after(k); };
   });
 }
+
+/* v59: Tamil choices under note boxes — type in English, tap a Tamil choice and it replaces the English words */
+const TA_HELP = '[data-dl],#gNote,#dNote,#eNote,#rtN,#askTxt,#tpNote,#cutNote,#xNote,#advNote,#xfNote,#hoNote,#cNote,#of_note,#f_rem,[data-mf="note"],[data-ta]';
+function taHelp(el) {
+  const m = el.value.match(/([A-Za-z][A-Za-z ]*)$/); let box = el._taBox;
+  if (!m || !m[1].trim()) { if (box) box.remove(); el._taBox = null; return; }
+  const ph = m[1].trim(), first = toTa(ph), cands = [...new Set([first, ...taAlts(first)])].filter(a => a && !/[\u0bbe-\u0bcd]{2}/.test(a)).slice(0, 5);
+  if (!box || !box.isConnected) { box = document.createElement('div'); box.className = 'chips tahelp'; el._taBox = box; (el.closest('label') || el).insertAdjacentElement('afterend', box);
+    const keep = ev => ev.preventDefault(); box.addEventListener('mousedown', keep); box.addEventListener('pointerdown', keep);
+    box.addEventListener('click', ev => { const b = ev.target.closest('[data-tah]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+      el.value = el.value.replace(/([A-Za-z][A-Za-z ]*)$/, b.dataset.tah) + ' '; el.dispatchEvent(new Event('input', { bubbles: true })); try { el.focus(); } catch (x) { } }); }
+  box.innerHTML = '<small class="muted" style="width:100%">தமிழில் (தொட்டால் மாறும்):</small>' + cands.map(c => `<button type="button" class="chip" data-tah="${esc(c)}">${esc(c)}</button>`).join('');
+}
+document.addEventListener('input', e => { const el = e.target; if (el && el.matches && el.matches(TA_HELP)) taHelp(el); }, true);
+document.addEventListener('focusout', e => { const el = e.target; if (!el || !el.matches || !el.matches(TA_HELP)) return; setTimeout(() => { const b = el._taBox; if (b && !b.contains(document.activeElement) && document.activeElement !== el) { b.remove(); el._taBox = null; } }, 300); }, true);
 
 /* ---------- calculations ---------- */
 /* the settings a bill was made with: an old bill keeps its own rice / kurunai per moottai, moottai kg and rate, whatever the settings say today */
@@ -1327,6 +1346,7 @@ function itemHTML(d) {
   const amt = d.kind === 'exchange' ? kg(d.rice) + ' கி' : money(d.kind === 'sale' ? d.total : d.charge);
   const P = [];
   if (d.kind !== 'sale' && d.paddy) P.push(`<span class="pill ${ptc(d.paddy)}">${paddyLine(d)}</span>`);
+  if (d.kind !== 'sale' && condsOf(d).includes('பழைய நெல்')) P.push('<span class="pill gold" style="white-space:nowrap">⚠ பழைய நெல்</span>');
   if (d.cancelled) P.push('<span class="pill red">ரத்து</span>');
   else {
     if (d.kind !== 'sale' && d.status === 'completed') P.push('<span class="pill done">முடிந்தது</span>');
@@ -1870,12 +1890,12 @@ function viewOps() {
   app.innerHTML = `<div class="tabs kindtabs" style="display:grid;grid-template-columns:1fr 1fr">${[['parboil', 'அவியல்', 'paddy'], ['exchange', 'மாற்று', 'swap']].map(t => `<button class="chip ${opsKind === t[0] ? 'on' : ''}" data-okind="${t[0]}">${icon(t[2], 18)} ${t[1]} <small>${act(t[0])} செயலில்</small></button>`).join('')}</div>
   <div class="row"><button class="btn sm" data-go="newParboil">+ அவியல்</button><button class="btn sm o" data-go="newExchange">+ மாற்று</button></div>
   ${searchBox('opsQ', opsQ)}
-  ${filterBox('ops', opsF, opsFOpen, [{ type: 'sel', k: 'town', lab: 'ஊர்', opts: uniq(mine.map(x => x.town)).map(t => [t, t]) }, { type: 'sel', k: 'driver', lab: 'டிரைவர்', opts: uniq(mine.map(x => x.driver)).map(t => [t, t]) }, { type: 'sel', k: 'paddy', lab: 'நெல் வகை', opts: uniq(mine.map(x => x.paddy)).map(t => [t, t]) }, { type: 'chk', k: 'due', lab: 'நிலுவை உள்ளவை' }, { type: 'chk', k: 'rice', lab: 'அரிசி மீதம் உள்ளவை' }])}
+  ${filterBox('ops', opsF, opsFOpen, [{ type: 'sel', k: 'town', lab: 'ஊர்', opts: uniq(mine.map(x => x.town)).map(t => [t, t]) }, { type: 'sel', k: 'driver', lab: 'டிரைவர்', opts: uniq(mine.map(x => x.driver)).map(t => [t, t]) }, { type: 'sel', k: 'paddy', lab: 'நெல் வகை', opts: uniq(mine.map(x => x.paddy)).map(t => [t, t]) }, { type: 'sel', k: 'cond', lab: 'நெல்லின் நிலை', opts: uniq(mine.flatMap(condsOf)).map(t => [t, t]) }, { type: 'chk', k: 'due', lab: 'நிலுவை உள்ளவை' }, { type: 'chk', k: 'rice', lab: 'அரிசி மீதம் உள்ளவை' }])}
   <div class="tabs sttabs" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">${[['active', 'செயலில்'], ['completed', 'முடிந்தவை'], ['all', 'எல்லாம்'], ['cancelled', 'ரத்து']].map(t => `<button class="chip ${opsFilter === t[0] ? 'on' : ''}" data-of="${t[0]}">${t[1]}<b class="tc">${mine.filter(x => opsStatusOk(x, t[0])).length}</b></button>`).join('')}</div>
   <div id="opsRes" style="display:flex;flex-direction:column;gap:10px"></div>`;
   const show = q => {
     if (opsQ !== q) PAGE.ops = 1; opsQ = q;
-    const F = opsF, fil = x => opsStatusOk(x, opsFilter) && dateIn(x.date, F) && (!F.town || x.town === F.town) && (!F.driver || x.driver === F.driver) && (!F.paddy || x.paddy === F.paddy) && (!F.due || balOf(x) > 0) && (!F.rice || riceBal(x) > 0 || kurBal(x) > 0);
+    const F = opsF, fil = x => opsStatusOk(x, opsFilter) && dateIn(x.date, F) && (!F.town || x.town === F.town) && (!F.driver || x.driver === F.driver) && (!F.paddy || x.paddy === F.paddy) && (!F.cond || condsOf(x).includes(F.cond)) && (!F.due || balOf(x) > 0) && (!F.rice || riceBal(x) > 0 || kurBal(x) > 0);
     const base = mine.filter(fil), list = (q.trim() ? searchList(base, q) : base).slice().sort(byNoDesc), pg = pager(list, 'ops');
     const otherK = opsKind === 'exchange' ? 'parboil' : 'exchange', otherN = q.trim() ? searchList(all.filter(x => opKind(x) === otherK && fil(x)), q).length : 0;
     const hint = otherN ? `<button class="btn sm o" data-okind="${otherK}">${otherK === 'exchange' ? 'மாற்று' : 'அவியல்'} பில்களில் ${otherN} உள்ளது ›</button>` : '';
@@ -1974,7 +1994,13 @@ function fillDriver() {
   if (!draft.vehicle && c.vehicle) { draft.vehicle = c.vehicle; $('#f_veh').value = c.vehicle; }
   if (!draft.driverPhone && c.phone) { draft.driverPhone = c.phone; const p = $('#f_dphone'); if (p) p.value = c.phone; }
 }
-const defectNames = (s, key) => String(s[key || 'defects'] || '').split(',').map(x => x.trim()).filter(Boolean);
+const defectNames = (s, key) => { const L = String(s[key || 'defects'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (key === 'defectsOther') { const main = defectNames(s); (s.defCustom || []).forEach(n => { if (n && !L.includes(n) && !main.includes(n)) L.push(n); }); } return L; };
+/* v59: the conditions on a bill, without the moisture % ("ஈரப்பதம் 18%" → "ஈரப்பதம்") */
+const condsOf = x => x && x.quality === 'bad' ? (x.defList || []).map(n => String(n).replace(/\s*[\d.]+\s*%$/, '').trim()).filter(Boolean) : [];
+/* conditions written by hand on a bill are remembered, so they show under "மற்றவை" next time on every phone */
+function learnConds(labels) { const st = DB.settings(), have = new Set(defectNames(st).concat(defectNames(st, 'defectsOther'))), add = labels.map(x => String(x || '').trim()).filter(x => x && !have.has(x));
+  if (!add.length) return; const nst = Object.assign({}, st, { defCustom: [...new Set((st.defCustom || []).concat(add))].slice(-30) }); DB.saveSettings(nst); }
 const otherOpen = (d, s) => !!d.otherOpen || Object.keys(d.defects || {}).some(k => d.defects[k].on && (k.startsWith('c:') || defectNames(s, 'defectsOther').includes(k)));
 const isMoist = k => /ஈர/.test(String(k));
 function defRow(d, k, custom) {
@@ -2027,6 +2053,7 @@ function saveOp() {
     if (!c.defKeys.length) return blockBox('"⚠ நெல்லின் நிலை" தேர்வு செய்துள்ளீர்கள்.\nஈரப்பதம், கருக்காய் போன்ற எதையாவது டிக் செய்யுங்கள். அல்லது "✓ தரமானது" அழுத்துங்கள்.\n\nபில் இன்னும் சேமிக்கப்படவில்லை.', 'நெல்லின் நிலை தேர்வு செய்யவில்லை');
     if (c.defKeys.some(k => k.startsWith('c:') && !String(d.defects[k].label || '').trim())) return blockBox('"வேறு நிலை" என்று டிக் செய்தீர்கள், ஆனால் அதன் பெயர் எழுதவில்லை.\n\nபில் இன்னும் சேமிக்கப்படவில்லை.', 'நிலையின் பெயர் இல்லை');
     const miss = c.defKeys.find(k => num(d.defects[k].kg) <= 0); if (miss) { const nm = d.defects[miss].label || miss; setTimeout(() => { const el = [...document.querySelectorAll('[data-dk]')].find(x => x.dataset.dk === miss); if (el) { el.style.borderColor = 'var(--red)'; el.style.boxShadow = '0 0 0 3px rgba(181,70,46,.25)'; el.scrollIntoView({ block: 'center' }); } }, 50); return blockBox(nm + ' டிக் செய்துள்ளீர்கள். அதற்கு ஒரு மூட்டைக்கு எத்தனை கிலோ அரிசி கொடுப்பது என்று பக்கத்தில் உள்ள "கி / மூட்டை" பெட்டியில் போடுங்கள் (சிவப்புப் பெட்டி).\n\nபில் இன்னும் சேமிக்கப்படவில்லை.', 'மூட்டைக்கு அரிசி கிலோ போடவில்லை'); }
+  learnConds(c.defKeys.filter(k => k.startsWith('c:')).map(k => d.defects[k].label));
   }
   if (!String(d.paddy || '').trim()) return toast('நெல் வகையைக் கொடுங்கள்');
   const MORE = !d.id ? (d.more || []).filter(m => m.paddy || num(m.kg) > 0) : [];
@@ -4179,7 +4206,7 @@ app.addEventListener('click', e => {
   else if (act === 'gAdd') { const G = pgroups().map(g => Object.assign({}, g)); G.push({ id: uid(), name: 'குழு ' + (G.length + 1), price: '' }); saveTypes(null, G); render(); }
   else if (act === 'saveSettings') {
     const s = DB.settings();
-    app.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set; s[k] = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'expOut', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim(); });
+    s._d52 = 1; app.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set; s[k] = i.type === 'checkbox' ? i.checked : ['rate', 'mootaiKg', 'riceKg', 'expOut', 'kurunaiKg', 'kurunaiRatio', 'gstPct', 'paidLeave', 'monthDays'].includes(k) ? num(i.value) : i.value.trim(); });
     if (s.mootaiKg <= 0) return toast('மூட்டை கிலோ 0 ஆக இருக்கக் கூடாது');
     DB.saveSettings(s); render(); toast('அமைப்புகள் சேமிக்கப்பட்டன');
   }
